@@ -1,10 +1,12 @@
 import pytest
 
 from pakka.data import load_pages
-from pakka.decide import decide
-from pakka.fit import PROMISE, binomial_upper, freeze
+from pakka.decide import FEATURES, decide
+from pakka.fit import PROMISE, SIGNALS, binomial_upper, choose_line, freeze
+from pakka.reading import empty
 from pakka.score import judge, rates
 from pakka.stub import stub_reads
+from pakka.values import CELLS, Value
 
 
 def test_binomial_upper_matches_the_rule_of_three():
@@ -20,3 +22,26 @@ def test_line_keeps_its_promise_on_other_pages():
     reads = stub_reads(other)
     r = rates([judge(a[c], p["truth"][c]) for p in other for a in [decide(reads[p["page"]], frozen)] for c in p["cells"]])
     assert r["accepted_share"] > 0.3 and r["wrong_among_accepted"] < 2 * PROMISE
+
+
+def test_a_signal_switched_off_has_no_weight():
+    fit, line = load_pages("fit")[:80], load_pages("line")[:80]
+    frozen = freeze(fit, stub_reads(fit), line, stub_reads(line))
+    assert set(frozen["without"]) == set(SIGNALS)
+    for name, f in frozen["without"].items():
+        off = [w for feature, w in zip(FEATURES, f["weights"]) if feature in SIGNALS[name]]
+        assert off and not any(off) and any(f["weights"])
+
+
+def test_the_line_is_the_loosest_one_that_keeps_the_promise():
+    """One early slip among few answers must not end the search: more right answers after it bring the limit back under the promise."""
+    good = {"value": Value(5.0, "g"), "unclear": False}
+    pages, reads = [], {}
+    for i in range(60):
+        first = {c: {**good, "probability": 0.99 if i < 5 else 0.9} for c in CELLS}
+        if i == 0:
+            first["fat|100g"] = {**first["fat|100g"], "value": Value(6.0, "g")}
+        pages.append({"page": str(i), "truth": {c: good["value"] for c in CELLS}, "cells": CELLS})
+        reads[str(i)] = {"first": first, "second": first, "look": empty(), "check": lambda values: ({}, {})}
+    best = choose_line(pages, reads, [0.0, 1.0] + [0.0] * (len(FEATURES) - 2))
+    assert best["wrong"] == 1 and best["answers"] == 1200 and best["upper_limit"] <= PROMISE

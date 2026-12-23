@@ -3,7 +3,7 @@
 Writes data/sets/<split>.jsonl with draft labels and copies the photos to data/cache/images/.
 Drafts come from the dataset's own field labels; their text was machine-read, so every final-test value is checked by eye later.
 """
-import csv, hashlib, io, json, pathlib, re
+import csv, hashlib, io, json, pathlib, re, urllib.request
 
 import duckdb
 from PIL import Image, ImageOps
@@ -14,6 +14,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data/cache"
 ENGLISH = {"protein", "proteins", "carbohydrate", "carbohydrates", "fat", "sugars", "sugar", "saturates", "saturated",
            "fibre", "fiber", "salt", "sodium", "energy", "serving", "typical", "values", "per", "calories"}
+HUB = "https://huggingface.co/datasets/openfoodfacts/nutrient-detection-layout/resolve/main/"
+SOURCES = {"nutrient_readme.md": "README.md", "nutr_train0.parquet": "data/train-00000-of-00002.parquet",
+           "nutr_train1.parquet": "data/train-00001-of-00002.parquet", "nutr_test.parquet": "data/test-00000-of-00001.parquet"}
 TAGS = ("ENERGY_KJ ENERGY_KCAL FAT SATURATED_FAT CARBOHYDRATES SUGARS FIBER PROTEINS SALT SODIUM").split()
 FIELD = dict(zip(TAGS, ["energy_kj", "energy_kcal", "fat", "saturated_fat", "carbohydrate", "sugars", "fibre", "protein", "salt", "sodium"]))
 SPLITS = [("fit", 240), ("line", 240), ("stress_base", 44), ("heldout", 10**6)]  # of the train half, in hash order
@@ -85,6 +88,10 @@ def correct(page, fixes):
 
 
 def main():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for ours, theirs in SOURCES.items():
+        if not (CACHE / ours).exists():
+            urllib.request.urlretrieve(HUB + theirs, CACHE / ours)
     names = tag_names()
     pages = []
     for part in ("train0", "train1", "test"):

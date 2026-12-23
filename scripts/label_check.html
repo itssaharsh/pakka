@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check 30 answers</title>
+<style>
+  :root { --ink: #1d2320; --soft: #5b655f; --line: #d5dbd7; --paper: #fbfcfb; --yes: #0b6e4f; --no: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; height: 100vh; }
+  #view { overflow: auto; background: #e9eeeb; position: relative; }
+  #frame { position: relative; margin: 0 auto; width: fit-content; }
+  #photo { display: block; max-width: 100%; max-height: 100vh; cursor: zoom-in; }
+  .big #photo { max-width: none; max-height: none; width: 1500px; cursor: zoom-out; }
+  #mark { position: absolute; border: 3px solid #e0402f; border-radius: 4px; pointer-events: none; }
+  aside { padding: 1.5rem; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 1rem; overflow: auto; }
+  h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+  p { margin: 0; }
+  .soft { color: var(--soft); font-size: .95rem; }
+  #what { font-size: 1.15rem; }
+  #answer { font-size: 2.1rem; line-height: 1.2; font-weight: 700; }
+  button { font: inherit; font-weight: 600; padding: .8rem 1rem; border: 2px solid; border-radius: 8px; background: #fff; cursor: pointer; text-align: left; width: 100%; }
+  button kbd { float: right; font: inherit; font-weight: 400; color: var(--soft); }
+  #right { color: var(--yes); } #wrong { color: var(--no); } #unsure, #back, #copy { color: var(--ink); border-color: var(--line); }
+  #save { color: #fff; background: var(--yes); border-color: var(--yes); }
+  button:focus-visible, input:focus-visible { outline: 3px solid #f0a92e; outline-offset: 2px; }
+  input, textarea { font: inherit; width: 100%; padding: .6rem; border: 2px solid var(--line); border-radius: 8px; }
+  progress { width: 100%; accent-color: var(--yes); }
+  [hidden] { display: none !important; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; height: auto; } #view { max-height: 60vh; } aside { border: 0; } }
+</style>
+<main>
+  <div id="view"><div id="frame"><img id="photo" alt="The page to check"><div id="mark" hidden></div></div></div>
+  <aside>
+    <section id="ask">
+      <h1 id="count" aria-live="polite"></h1>
+      <progress id="bar" max="30" value="0" aria-label="Answers checked"></progress>
+      <p class="soft" style="margin-top:.8rem">Look at the photo. Is this what it says?</p>
+      <p id="what" style="margin-top:.8rem"></p>
+      <p id="answer"></p>
+    </section>
+    <section id="keys" style="display:grid;gap:.6rem">
+      <button id="right">Right <kbd>R or right arrow</kbd></button>
+      <button id="wrong">Wrong <kbd>W</kbd></button>
+      <button id="unsure">I cannot tell <kbd>U</kbd></button>
+      <button id="back">Go back one <kbd>B or left arrow</kbd></button>
+      <p class="soft">Click the photo to make it bigger. A red box, where there is one, marks the spot. "Sugars" means total sugars, not added sugars.</p>
+    </section>
+    <form id="fix" hidden>
+      <label for="says">What does the photo say? You can leave this empty.</label>
+      <input id="says" autocomplete="off">
+      <button style="margin-top:.6rem;color:var(--ink)">Next <kbd>Enter</kbd></button>
+    </form>
+    <section id="done" hidden style="display:grid;gap:.8rem">
+      <h1>Done. Thank you.</h1>
+      <p id="sum"></p>
+      <button id="save">Save the result as a file</button>
+      <p class="soft">Or copy this line and send it back:</p>
+      <textarea id="line" rows="6" readonly></textarea>
+      <button id="copy">Copy</button>
+    </section>
+  </aside>
+</main>
+<script>
+const items = /*ITEMS*/[], seed = "SEED", key = "label-check-" + seed, $ = id => document.getElementById(id);
+let state = { at: 0, said: [], seconds: 0 };
+try { state = JSON.parse(localStorage.getItem(key)) || state; } catch {}
+let shown = Date.now();
+
+function show() {
+  const over = state.at >= items.length, item = items[state.at];
+  $("ask").hidden = $("keys").hidden = over; $("done").hidden = !over; $("fix").hidden = true; $("view").classList.remove("big");
+  $("view").style.visibility = over ? "hidden" : "visible";
+  shown = Date.now();
+  if (over) return finish();
+  $("count").textContent = `${state.at + 1} of ${items.length}`;
+  $("bar").max = items.length; $("bar").value = state.at;
+  $("what").textContent = item.what[0].toUpperCase() + item.what.slice(1) + ":";
+  $("answer").textContent = item.answer;
+  $("photo").src = item.photo;
+}
+
+function mark() {
+  const box = items[state.at]?.box;
+  $("mark").hidden = !box;
+  if (!box) return;
+  const [x0, y0, x1, y1] = box.map(v => v / 10);
+  Object.assign($("mark").style, { left: x0 - .5 + "%", top: y0 - .5 + "%", width: x1 - x0 + 1 + "%", height: y1 - y0 + 1 + "%" });
+}
+
+function say(verdict, says = "") {
+  state.said[state.at] = { page: items[state.at].page, cell: items[state.at].cell, ours: items[state.at].answer, verdict, says };
+  state.seconds += Math.round((Date.now() - shown) / 1000);
+  state.at++;
+  try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+  show();
+}
+
+function result() {
+  const n = v => state.said.filter(s => s.verdict === v).length;
+  return { seed, checked: state.said.length, right: n("right"), wrong: n("wrong"), cannot_tell: n("unsure"), seconds: state.seconds,
+           not_right: state.said.filter(s => s.verdict !== "right"), finished: new Date().toISOString() };
+}
+
+function finish() {
+  const r = result();
+  $("sum").textContent = `You checked ${r.checked}: ${r.right} right, ${r.wrong} wrong, ${r.cannot_tell} you could not tell.`;
+  $("line").value = JSON.stringify(r);
+}
+
+const ask = () => { $("keys").hidden = true; $("fix").hidden = false; $("says").value = ""; $("says").focus(); };
+const back = () => { if (state.at) { state.at--; state.said.length = state.at; show(); } };
+$("right").onclick = () => say("right"); $("wrong").onclick = ask; $("unsure").onclick = () => say("unsure"); $("back").onclick = back;
+$("fix").onsubmit = e => { e.preventDefault(); say("wrong", $("says").value.trim()); };
+$("photo").onload = mark;
+$("photo").onclick = e => {
+  const view = $("view"), x = e.offsetX / $("photo").width, y = e.offsetY / $("photo").height;
+  if (view.classList.toggle("big")) view.scrollTo(x * $("photo").width - view.clientWidth / 2, y * $("photo").height - view.clientHeight / 2);
+};
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(result(), null, 1)], { type: "application/json" }));
+  a.download = "label-check-result.json"; a.click();
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("line").value); } catch { $("line").select(); document.execCommand("copy"); }
+  $("copy").textContent = "Copied";
+};
+addEventListener("keydown", e => {
+  if (state.at >= items.length || !$("fix").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  const act = { r: () => say("right"), arrowright: () => say("right"), w: ask, u: () => say("unsure"), b: back, arrowleft: back }[e.key.toLowerCase()];
+  if (act) { e.preventDefault(); act(); }
+});
+show();
+</script>
+</html>

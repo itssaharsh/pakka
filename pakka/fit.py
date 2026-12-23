@@ -1,21 +1,27 @@
-"""Learn the trust weights on the 'fit' pages, then set the accept line on the 'line' pages. Never touches a final page."""
-import random
+"""Learn the trust weights on the 'fit' pages, then set the accept line on the 'line' pages. Never touches a final page.
 
-from pakka.decide import FEATURES, decide, signals, trust
-from pakka.score import ACCEPT, judge, rates
+  python -m pakka.fit      from the answers in reads/, write pakka/frozen.json and say what each signal is worth
+"""
+import json, math, random
+
+from pakka.data import load_pages, load_reads
+from pakka.decide import FEATURES, FROZEN, decide, signals, trust
+from pakka.score import ACCEPT, count, judge
 from pakka.values import same
 
 PROMISE = 0.01  # wrong among accepted, upper 95% limit
+SIGNALS = {"token probability": ["token_probability"], "two ways of asking": ["second_reading_agrees", "page_agreement"],
+           "the packet's own sums": ["backed_once", "backed_twice", "breaks_a_rule"], "the second look": ["look_agrees", "look_differs"]}
 
 
-def fit_weights(pages, reads):
+def fit_weights(pages, reads, without=()):
     from sklearn.linear_model import LogisticRegression
     x, y = [], []
     for p in pages:
         r = reads[p["page"]]
         for c, f in signals(r)[0].items():
             if c in p["cells"]:
-                x.append(f)
+                x.append([0.0 if name in without else v for name, v in zip(FEATURES, f)])
                 y.append(same(r["first"][c]["value"], p["truth"][c]))
     if len(set(y)) < 2:
         raise SystemExit("cannot learn trust: every reading is right, or every reading is wrong")
@@ -30,30 +36,50 @@ def binomial_upper(wrong, n, level=0.95):
 
 
 def choose_line(pages, reads, weights, rounds=1000):
-    """Walk from strict to loose and stop at the first cut-off whose upper limit breaks the promise.
+    """The loosest cut-off whose upper limit still keeps the promise.
     The limit is the larger of the plain binomial one and one that redraws whole pages."""
-    trusts = sorted({round(trust(f, weights), 3) for p in pages for f in signals(reads[p["page"]])[0].values()}, reverse=True)
+    trusts = sorted({math.floor(1000 * trust(f, weights)) / 1000 for p in pages for f in signals(reads[p["page"]])[0].values()}, reverse=True)
     steps = trusts[:: max(1, len(trusts) // 150)]
     rng = random.Random(0)
     draws = [rng.choices(range(len(pages)), k=len(pages)) for _ in range(rounds)]
-    best = None
+    judged, printed, best = [], sum(p["truth"][c] is not None for p in pages for c in p["cells"]), None
+    for p in pages:  # with the line at 0 every value that could ever be accepted is; None marks answers the line does not touch
+        a = decide(reads[p["page"]], {"weights": weights, "line": 0.0})
+        judged.append([(a[c]["trust"] if a[c]["status"] == ACCEPT else None, judge(a[c], p["truth"][c])) for c in p["cells"]])
     for line in steps:
         per_page = []
-        for p in pages:
-            a = decide(reads[p["page"]], {"weights": weights, "line": line})
-            r = rates([judge(a[c], p["truth"][c]) for c in p["cells"]])
-            per_page.append((r["silent"], r["alone"] - r["empty_ok"], r["accepted"]))
-        wrong, shown = sum(s for s, _, _ in per_page), sum(n for _, n, _ in per_page)
-        if sum(n for *_, n in per_page) < 100:
-            continue  # too few answers to say anything yet
+        for page in judged:
+            r = count([j for t, j in page if t is None or t >= line])
+            per_page.append((r["silent"], r["alone"] - r["empty_ok"], r["printed_accepted"]))
+        wrong, shown, accepted = map(sum, zip(*per_page))
+        if accepted < 100 or binomial_upper(wrong, shown) > PROMISE:
+            continue
         redrawn = sorted(sum(per_page[i][0] for i in d) / max(1, sum(per_page[i][1] for i in d)) for d in draws)
         upper = max(binomial_upper(wrong, shown), redrawn[int(0.95 * rounds)])
         if upper > PROMISE:
-            break
-        best = {"line": line, "upper_limit": round(upper, 5), "wrong": wrong, "answers": shown}
-    return best or {"line": 1.01, "upper_limit": None, "wrong": 0, "answers": 0}  # the promise cannot be kept: accept nothing
+            continue
+        best = {"line": line, "upper_limit": round(upper, 5), "wrong": wrong, "answers": shown, "accepted_share": round(accepted / printed, 4)}
+    return best or {"line": 1.01, "upper_limit": None, "wrong": 0, "answers": 0, "accepted_share": 0.0}  # the promise cannot be kept: accept nothing
 
 
 def freeze(fit_pages, fit_reads, line_pages, line_reads):
-    weights = fit_weights(fit_pages, fit_reads)
-    return {"features": FEATURES, "weights": weights, "promise": PROMISE, **choose_line(line_pages, line_reads, weights)}
+    """Everything together, and the same again with one signal switched off, so nothing is left to choose once the final pages are open."""
+    def one(without=()):
+        weights = fit_weights(fit_pages, fit_reads, without)
+        return {"weights": weights, **choose_line(line_pages, line_reads, weights)}
+    return {"features": FEATURES, "promise": PROMISE, **one(), "without": {name: one(features) for name, features in SIGNALS.items()}}
+
+
+def main():
+    if FROZEN.exists():
+        raise SystemExit(f"{FROZEN} is already there. The line is set once.")
+    fit, line = load_pages("fit"), load_pages("line")
+    frozen = freeze(fit, load_reads("fit", fit), line, load_reads("line", line))
+    FROZEN.write_text(json.dumps(frozen, indent=1) + "\n")
+    print(f"Accept line {frozen['line']}: {frozen['wrong']} wrong in {frozen['answers']} answers, {frozen['accepted_share']:.1%} of printed values accepted.")
+    for name, f in frozen["without"].items():
+        print(f"  without {name:22s} {f['accepted_share']:.1%} accepted under the same promise")
+
+
+if __name__ == "__main__":
+    main()

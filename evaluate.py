@@ -34,7 +34,11 @@ def methods(r, frozen):
     }
 
 
-def report(name, pages, reads, frozen):
+def one_signal_off(r, frozen):
+    return {f"without {name}": decide(r, f) for name, f in frozen["without"].items()}
+
+
+def report(name, pages, reads, frozen, methods=methods):
     judged = {}
     for p in pages:
         for m, answers in methods(reads[p["page"]], frozen).items():
@@ -113,6 +117,8 @@ def main():
         reads = get(name, pages)
         everything[name] = report(name, pages, reads, frozen)
         draw(name, everything[name], curves(pages, reads, frozen), out / f"{name}.png")
+        if name == "heldout":
+            everything["heldout, one signal off"] = report("Held-out packets, one signal switched off", pages, reads, frozen, one_signal_off)
         if name == "stress":
             for kind in sorted({p["kind"] for p in pages}):
                 some = [p for p in pages if p["kind"] == kind]
