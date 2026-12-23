@@ -38,14 +38,15 @@ def parse_answers(answers, form=food):
     """[{call, text, tokens}] for one page -> {call: reading}. A question that got no answer comes back as 'cannot be read'."""
     out, looks, said = dict.fromkeys(CALLS, unread(form.CELLS)), [], ""
     for a in answers:
-        reading = (form.parse_rows_reading if a["call"] == "second" else form.parse_json_reading)(a["text"], a["tokens"])
+        reading = form.parse_json_reading(a["text"], a["tokens"])
         if a["call"] == "first":
             said = a["text"]
         if a["call"].startswith("look"):
             looks.append(reading)
         else:
             out[a["call"]] = reading
-    return {**out, "look": merge_looks(looks, form.CELLS), "check": lambda values: form.check(values, said)}
+    found = {c for c, v in out["first"].items() if v["value"] is not None}
+    return {**out, "look": merge_looks(looks, form.CELLS), "expected": form.expected(found), "check": lambda values: form.check(values, said)}
 
 
 def load_reads(name, pages, folder=ROOT / "reads"):

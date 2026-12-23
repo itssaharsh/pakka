@@ -16,7 +16,7 @@ def disputed(r):
 
 
 def signals(r):
-    """r: {"first", "second", "look"}, each {cell: {"value": Value or None, "probability": float, "unclear": bool}}, and "check", the page's own sums.
+    """r: {"first", "second", "look"}, each {cell: {"value": Value or None, "probability": float, "unclear": bool}}, and "check", the page's own sums, and "expected", the cells such a page nearly always fills.
     Returns {cell: feature list} for every cell the first reading has a number for."""
     first, second, look = r["first"], r["second"], r["look"]
     values = {c: first[c]["value"] for c in first if first[c]["value"] is not None}
@@ -47,6 +47,8 @@ def decide(r, frozen=None):
         if a["value"] is None:
             if a["unclear"] or b["unclear"]:
                 answers[c] = {"status": ABSTAIN, "value": None, "reason": UNREADABLE, "trust": 0.0}
+            elif b["value"] is None and c in r.get("expected", ()):
+                answers[c] = {"status": REVIEW, "value": None, "reason": "nearly every page prints this, and neither reading found it", "trust": 0.0}
             elif b["value"] is None:
                 answers[c] = {"status": ABSTAIN, "value": None, "reason": NOT_PRINTED, "trust": None}
             else:

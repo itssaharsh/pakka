@@ -20,8 +20,8 @@ Someone with diabetes or kidney disease eats by these numbers. A label that says
 
 | Set | What it is | Pages | Used for |
 |---|---|---|---|
-| fit | Open Food Facts nutrient labels, English pages, from the public training half | 240 | learning how much to trust each signal |
-| line | same source, other packets | 240 | choosing the line above which we accept |
+| fit | Open Food Facts nutrient labels, English pages, from the public training half | 237 | learning how much to trust each signal |
+| line | same source, other packets | 238 | choosing the line above which we accept |
 | held-out | same source, other packets | 158 | final test, run once |
 | benchmark test | the dataset's own test half, English pages | 43 | final test, run once |
 | Indian packets | phone photos of packets sold in India, Open Food Facts | 158 | final test on 106 packets, tuning on 52 |
@@ -40,7 +40,7 @@ Someone with diabetes or kidney disease eats by these numbers. A label that says
 The benchmark's people marked *where* each value is. The text of each value was machine-read, so it contains slips such as "0.69" for "0.6g". So:
 
 1. We start from the dataset's own field labels.
-2. Every value in the final test sets is checked against the photo, enlarged where the print is small or doubtful. Each correction is in `data/sets/corrections.csv`. This happens before Patram's answers on those pages are opened. The checking was done by an AI agent (Claude) looking at the photos, not by a person. If a person re-checks a sample, we will say how many and what they found.
+2. Every value in the fit, line and final test sets is checked against the photo, enlarged where the print is small or doubtful. Each correction is in `data/sets/corrections.csv`. For the line and final sets this happens before Patram has answered anything on those pages. The checking was done by an AI agent (Claude) looking at the photos, not by a person. If a person re-checks a sample, we will say how many and what they found.
 3. After the final run we look again at every value where Patram and the label differ, **and** at a random 200 where they agree. If the second look changes a label, both numbers, before and after, are published.
 
 Four rules for odd cases, set before any Patram answer was seen:
@@ -83,7 +83,7 @@ We also switch off one signal at a time to see what each is worth.
 | Signal | How we get it | What it should catch |
 |---|---|---|
 | Patram's own doubt | the question allows "unclear" and "not printed" | covered, cut or missing values |
-| Two ways of asking | the same table asked for in two different forms | slips that change with the question |
+| Two ways of asking | the same table asked for twice, the second time from the last row to the first and with the columns swapped | slips that change with the question |
 | The packet's own sums | kJ against kcal, calories against fat, carbohydrate and protein, part against whole, salt against sodium, and the two columns against each other | lost decimal points, wrong rows, wrong column |
 | Token probability | the least certain piece of each number, from the same answer | single doubtful digits |
 | A second look | the spot is cut out, enlarged and read again, only where the packet's own sums fail or the two ways of asking disagree | small or blurred print |
@@ -108,3 +108,5 @@ On the **line** set only, we take the loosest cut-off at which the upper 95% lim
 - 23 December, before any Patram run: how receipts are scored is written down in full (the "Receipts" paragraph above). The weights and the line are not learned again for them, which makes it a harder and plainer test of whether the method carries over.
 - 23 December, before any Patram run: the program that sets the line stopped at the first cut-off that failed, which is not what this page says. It now does what is written above and takes the loosest cut-off that keeps the promise. The versions with one signal switched off are now frozen in the same file as the main one, so nothing is left to choose after the final pages are opened.
 - 23 December, before any Patram run: a gate before the final sets, because they are run once. They are opened only if, on the line set, Pakka keeps the promise and accepts more there than any of the four baselines that also keeps it (`python evaluate.py --gate`). For this, the plain question of baseline 1 is asked on the line pages too.
+- 23 December, after Patram's first 30 fit pages and before any answer on a line page: the right answers of all fit and line pages are now checked against the photos, as those of the final sets already were. On those 30 pages Patram and the label differed at 59 values, and some of the slips were in the dataset's machine-read text; against the checked labels 46 are left. An AI agent (Claude) read all 480 pages again without seeing the labels or any Patram answer. Wherever its reading and the label differed, we looked at the photo, enlarged, and settled it: 316 rows in `data/sets/corrections.csv`. Of 111 values picked at random where the two agreed, all 111 matched the photo. Five pages were left out: four where one serving is exactly 100 g, and one with two tables that say different things.
+- 23 December, on fit pages only, after looking at Patram's raw answers there and before any answer on a line page: (1) The second question is new. The first version asked for plain lines, and Patram then filled both columns on packets that print only one. We tried nine wordings on up to 50 fit pages. The new one asks for the same JSON as the first question, but from the last row to the first and with the per-serving column first. Where it agreed with the first question, 273 of 274 values were right. The receipt's second question was changed in the same way. (2) A blank is no longer called "not printed" when nearly every table prints that row: energy, fat, carbohydrate, protein, and salt or sodium. When Patram slips by one row it loses the last one, usually salt, and both questions then miss it. Such a blank now goes to a person. The "plain" question, the first question and the second look are unchanged.

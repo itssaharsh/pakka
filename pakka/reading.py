@@ -4,7 +4,6 @@ import json, math, re
 from pakka.values import CELLS, COLUMNS, NUTRIENTS, parse, same
 
 KEYS = {"100g": "per_100g", "serving": "per_serving"}
-ROW_NAMES = {n.replace("_", " "): n for n in reversed(NUTRIENTS)}  # the second question runs backwards: other order, other column first
 UNCLEAR_WORDS = re.compile(r"unclear|illegible|unreadable|i don.?t know|cannot (?:be )?read", re.I)
 
 
@@ -58,24 +57,6 @@ def between(tokens, start, end):
             inside.append(logp)
         at += len(piece)
     return math.exp(min(inside)) if inside else 0.0
-
-
-def parse_rows_reading(text, tokens):
-    """The second way of asking: lines of 'name | per serving | per 100 g'."""
-    out, seen = empty(), set()
-    for line in re.finditer(r"[^\n]+", text):
-        parts = [(m.group().strip(" *`"), line.start() + m.start(), line.start() + m.end()) for m in re.finditer(r"[^|]+", line.group()) if m.group().strip()]
-        n = ROW_NAMES.get(re.sub(r"[\s_]+", " ", parts[0][0].lower())) if len(parts) == 3 else None
-        if n is None or n in seen:
-            continue
-        seen.add(n)
-        for column, (said, a, b) in zip(("serving", "100g"), parts[1:]):
-            cell = out[f"{n}|{column}"]
-            if UNCLEAR_WORDS.search(said):
-                cell["unclear"] = True
-            elif said.lower() not in ("", "none", "null", "-"):
-                cell["value"], cell["probability"] = parse(said, n), between(tokens, a, b)
-    return out if seen else unread()
 
 
 def merge_looks(looks, cells=CELLS):

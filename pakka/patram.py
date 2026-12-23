@@ -45,7 +45,7 @@ def open_photo(path):
 
 class Server:
     """A vLLM server on this machine, or at the end of a tunnel."""
-    many = 8
+    many = 3  # pages at once: what a 24 GB card can hold, so that it keeps each picture for all its questions
 
     def __init__(self, url):
         self.url = url.rstrip("/") + "/v1/chat/completions"
@@ -74,8 +74,9 @@ class Local:
         self.model = AutoModelForImageTextToText.from_pretrained(name, trust_remote_code=True, torch_dtype=torch.bfloat16, device_map="auto").eval()
 
     def ask(self, image, prompt):
-        message = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": prompt}]}]
-        inputs = self.processor.apply_chat_template(message, tokenize=True, add_generation_prompt=True, return_tensors="pt", return_dict=True).to(self.model.device)
+        message = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}]
+        text = self.processor.tokenizer.apply_chat_template(message, tokenize=False, add_generation_prompt=True)
+        inputs = self.processor(text=text, images=[image], return_tensors="pt").to(self.model.device)
         with self.torch.inference_mode():
             out = self.model.generate(**inputs, max_new_tokens=MOST_TOKENS, do_sample=False, return_dict_in_generate=True, output_logits=True)
         ids, tokens, text = out.sequences[0, inputs["input_ids"].shape[1]:].tolist(), [], ""
@@ -100,7 +101,7 @@ def collect(name, folder, patram, pages=None):
     if name in FINAL and not FROZEN.exists():
         raise SystemExit(f"{name} is a final set. It stays closed until the accept line is frozen.")
     folder.mkdir(parents=True, exist_ok=True)
-    path, lock, failed = folder / f"{name}.jsonl", threading.Lock(), []
+    path, lock, failed, read = folder / f"{name}.jsonl", threading.Lock(), [], []
     done = {json.loads(line)["page"] for line in open(path)} if path.exists() else set()
     todo = [p["page"] for p in pages or load_pages(name) if p["page"] not in done]
 
@@ -113,6 +114,9 @@ def collect(name, folder, patram, pages=None):
             return
         with lock, open(path, "a") as f:
             f.writelines(json.dumps({"page": page, **a}, ensure_ascii=False) + "\n" for a in answers)
+            read.append(page)
+            if len(read) % 10 == 0:
+                print(f"  {name}: {len(read)} of {len(todo)}", flush=True)
 
     with ThreadPoolExecutor(patram.many) as pool:
         list(pool.map(one, todo))

@@ -6,7 +6,7 @@ from PIL import Image
 from pakka import food, receipt
 from pakka.data import CALLS, parse_answers
 from pakka.patram import read_page
-from pakka.reading import KEYS, ROW_NAMES
+from pakka.reading import KEYS
 from pakka.values import NUTRIENTS, Value
 
 
@@ -33,16 +33,10 @@ def answer(page, prompt, truth):
             said[c] = rng.choice([_print(v._replace(number=v.number * 10)), _print(v._replace(number=v.number + 1)), _print(other) if other else None, "unclear"])
         sure[c] = math.log(rng.betavariate(5, 2) if slip else rng.betavariate(30, 1))
     tokens = []
-    if prompt == receipt.PROMPTS["second"]:
-        for c in reversed(receipt.CELLS):
-            tokens += [[f"{c} | ", 0.0], [said[c] or "none", sure[c]], ["\n", 0.0]]
-    elif "receipt" in prompt:
+    if "receipt" in prompt:
         for i, c in enumerate(c for c in receipt.CELLS if f'"{c}"' in prompt):
             tokens += [[("{" if i == 0 else ", ") + f'"{c}": ', 0.0], [json.dumps(said[c]), sure[c]]]
         tokens.append(["}", 0.0])
-    elif prompt == food.PROMPTS["second"]:
-        for name, n in ROW_NAMES.items():
-            tokens += [[f"{name} | ", 0.0], [said[f"{n}|serving"] or "none", sure[f"{n}|serving"]], [" | ", 0.0], [said[f"{n}|100g"] or "none", sure[f"{n}|100g"]], ["\n", 0.0]]
     else:
         asked = [n for n in NUTRIENTS if f'"{n}"' in prompt]
         for i, n in enumerate(asked):

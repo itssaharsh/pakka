@@ -7,9 +7,10 @@ from PIL import Image
 import check
 from pakka import patram
 from pakka.data import CALLS, load_pages, load_reads, parse_answers
-from pakka.decide import FEATURES, disputed
+from pakka.decide import FEATURES, decide, disputed
 from pakka.food import PROMPTS, look_prompt
 from pakka.patram import Server, collect, pieces, read_page
+from pakka.score import NOT_PRINTED, REVIEW
 from pakka.stub import answer
 from pakka.values import CELLS, Value
 from tests.test_rules import values
@@ -21,7 +22,7 @@ PHOTO = Image.new("RGB", (400, 600), "white")
 def clean(prompt, truth=TRUTH):
     """The stub on a page where it makes no slip."""
     call = "second" if prompt == PROMPTS["second"] else "first"
-    asked = {c: v for c, v in truth.items() if call == "second" or f'"{c.split("|")[0]}"' in prompt}
+    asked = {c: v for c, v in truth.items() if f'"{c.split("|")[0]}"' in prompt}
     for i in range(500):
         out = answer(str(i), prompt, truth)
         read = parse_answers([{"call": call, **out}])[call]
@@ -36,12 +37,21 @@ def test_both_questions_read_back_the_same_table():
     assert all(0 < r["second"][c]["probability"] < 1 for c in CELLS if TRUTH[c])
 
 
-def test_second_question_keeps_its_columns_apart():
-    said = "| Fat | 2.1 g | 8 g |\nsugars | none | unclear\nsalt | 0.1 g\n"
+def test_second_question_runs_backwards_and_keeps_its_columns_apart():
+    assert PROMPTS["second"].index('"sodium"') < PROMPTS["second"].index('"energy_kj"') and PROMPTS["second"].index("per_serving") < PROMPTS["second"].index("per_100g")
+    said = '{"salt": {"per_serving": null, "per_100g": "unclear"}, "fat": {"per_serving": "2.1 g", "per_100g": "8 g"}}'
     r = parse_answers([{"call": "second", "text": said, "tokens": [[ch, -0.1] for ch in said]}])["second"]
     assert r["fat|serving"]["value"] == Value(2.1, "g") and r["fat|100g"]["value"] == Value(8, "g") and r["fat|100g"]["probability"] > 0.9
-    assert r["sugars|serving"]["value"] is None and not r["sugars|serving"]["unclear"] and r["sugars|100g"]["unclear"]
-    assert r["salt|serving"]["value"] is None  # a line with a part missing is not guessed at
+    assert r["salt|serving"]["value"] is None and not r["salt|serving"]["unclear"] and r["salt|100g"]["unclear"]
+
+
+def test_a_lost_row_is_not_called_not_printed():
+    lost = {c: None if c.startswith("salt") else v for c, v in TRUTH.items()}
+    r = parse_answers([{"call": c, **clean(PROMPTS[c], lost)} for c in CALLS])
+    answers = decide(r, {"weights": [0.0] * len(FEATURES), "line": 2})
+    assert answers["salt|100g"]["status"] == REVIEW and answers["salt|100g"]["value"] is None
+    r = parse_answers([{"call": c, **clean(PROMPTS[c], {c: v if c.startswith("fat") else None for c, v in TRUTH.items()})} for c in CALLS])
+    assert decide(r, {"weights": [0.0] * len(FEATURES), "line": 2})["salt|100g"]["reason"] == NOT_PRINTED  # two numbers are no table
 
 
 def test_a_broken_answer_is_never_not_printed():
