@@ -1,0 +1,114 @@
+import json, threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import pytest
+from PIL import Image
+
+import check
+from pakka import patram
+from pakka.data import CALLS, load_pages, load_reads, parse_answers
+from pakka.decide import FEATURES, disputed
+from pakka.patram import PROMPTS, Server, collect, look_prompt, pieces, read_page
+from pakka.stub import answer
+from pakka.values import CELLS, Value
+from tests.test_rules import values
+
+TRUTH = {c: values().get(c) for c in CELLS}
+PHOTO = Image.new("RGB", (400, 600), "white")
+
+
+def clean(prompt, truth=TRUTH):
+    """The stub on a page where it makes no slip."""
+    return next(a for a in (answer(str(i), prompt, truth) for i in range(500)) if all(
+        parse_answers([{"call": "second" if prompt == PROMPTS["second"] else "first", **a}])["second" if prompt == PROMPTS["second"] else "first"][c]["value"] == v for c, v in truth.items()))
+
+
+def test_both_questions_read_back_the_same_table():
+    r = parse_answers([{"call": c, **clean(PROMPTS[c])} for c in CALLS])
+    assert all(r[call][c]["value"] == TRUTH[c] for call in CALLS for c in CELLS)
+    assert all(0 < r["second"][c]["probability"] < 1 for c in CELLS if TRUTH[c])
+
+
+def test_second_question_keeps_its_columns_apart():
+    said = "| Fat | 2.1 g | 8 g |\nsugars | none | unclear\nsalt | 0.1 g\n"
+    r = parse_answers([{"call": "second", "text": said, "tokens": [[ch, -0.1] for ch in said]}])["second"]
+    assert r["fat|serving"]["value"] == Value(2.1, "g") and r["fat|100g"]["value"] == Value(8, "g") and r["fat|100g"]["probability"] > 0.9
+    assert r["sugars|serving"]["value"] is None and not r["sugars|serving"]["unclear"] and r["sugars|100g"]["unclear"]
+    assert r["salt|serving"]["value"] is None  # a line with a part missing is not guessed at
+
+
+def test_a_broken_answer_is_never_not_printed():
+    for call in CALLS:
+        for text in ("", '{"fat": {"per_100g": "3 g"', "[1, 2]", "{}", "Sorry, no table here."):
+            assert all(c["unclear"] and c["value"] is None for c in parse_answers([{"call": call, "text": text, "tokens": []}])[call].values())
+
+
+def test_only_sums_or_disagreement_set_off_a_second_look():
+    asked = []
+
+    def ask(image, prompt, first=TRUTH, second=TRUTH):
+        asked.append(prompt)
+        out = clean(prompt, second if prompt == PROMPTS["second"] else first)
+        return {"text": out["text"], "tokens": [[t, -5.0] for t, _ in out["tokens"]]}  # very unsure of everything
+
+    read_page(ask, PHOTO)
+    assert len(asked) == 3  # low token probability alone never does
+    asked.clear()
+    other = {**TRUTH, "protein|100g": TRUTH["protein|100g"]._replace(number=15.0)}
+    answers = read_page(lambda i, p: ask(i, p, second=other), PHOTO)
+    assert [a["call"] for a in answers[3:]] == ["look1", "look2", "look3"] and asked[3] == look_prompt(["protein|100g"])
+    r = parse_answers(answers)
+    assert disputed(r) == ["protein|100g"] and r["look"]["protein|100g"]["value"] == TRUTH["protein|100g"]
+
+
+def test_pieces_cover_the_whole_photo():
+    assert [p.size for p in pieces(PHOTO)] == [(800, 540)] * 3
+    assert all(p.height == 200 for p in pieces(Image.new("RGB", (1000, 100))))
+
+
+@pytest.fixture
+def server():
+    seen = []
+
+    class Fake(BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            seen.append(body)
+            a = clean(body["messages"][0]["content"][1]["text"])
+            reply = {"choices": [{"message": {"content": a["text"]}, "logprobs": {"content": [{"token": t, "logprob": p} for t, p in a["tokens"]]}}]}
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps(reply).encode())
+
+        def log_message(self, *a):
+            pass
+
+    s = HTTPServer(("127.0.0.1", 0), Fake)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    yield Server(f"http://127.0.0.1:{s.server_port}"), seen
+    s.shutdown()
+
+
+def test_collect_saves_goes_on_and_keeps_failures_visible(server, tmp_path, monkeypatch):
+    ask, seen = server
+    pages = load_pages("fit")[:3]
+    monkeypatch.setattr(patram, "open_photo", lambda path: PHOTO)
+    assert collect("fit", tmp_path, ask, pages[:2]) == [] and len(seen) == 4
+    assert seen[0]["temperature"] == 0 and seen[0]["messages"][0]["content"][0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
+    monkeypatch.setattr(patram, "open_photo", lambda path: 1 / 0)
+    assert collect("fit", tmp_path, ask, pages) == [pages[2]["page"]]
+    reads = load_reads("fit", pages, tmp_path)
+    assert reads[pages[0]["page"]]["first"]["fat|100g"]["value"] == TRUTH["fat|100g"]
+    assert all(c["unclear"] for c in reads[pages[2]["page"]]["first"].values())
+
+
+def test_final_sets_stay_closed_until_the_line_is_frozen(tmp_path, monkeypatch):
+    monkeypatch.setattr(patram, "FROZEN", tmp_path / "frozen.json")
+    with pytest.raises(SystemExit):
+        collect("heldout", tmp_path, None)
+
+
+def test_check_prints_a_status_for_every_cell():
+    frozen = {"weights": [5.0] + [0.0] * (len(FEATURES) - 1), "line": 0.5}
+    out = check.table(check.check(lambda image, prompt: clean(prompt), PHOTO, frozen))
+    assert len(out.splitlines()) == len(CELLS) and "accept" in out and "not printed" in out

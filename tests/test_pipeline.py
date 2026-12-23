@@ -1,9 +1,9 @@
 import math
 
 from pakka.decide import FEATURES, decide
-from pakka.reading import parse_json_reading
+from pakka.reading import empty, parse_json_reading
 from pakka.score import judge
-from pakka.stub import read
+from pakka.stub import stub_reads
 from pakka.values import CELLS, Value, same
 from tests.test_rules import values
 
@@ -28,10 +28,9 @@ def test_broken_or_odd_answers_never_become_values():
 
 def test_every_cell_gets_one_legal_answer():
     truth = {c: values().get(c) for c in CELLS}
-    for page in range(40):
-        a, b = (parse_json_reading(**read(str(page), call, truth)) for call in "ab")
+    for r in stub_reads([{"page": str(i), "truth": truth} for i in range(40)]).values():
         for frozen in (TRUST_ALL, TRUST_NONE):
-            answers = decide(a, b, frozen)
+            answers = decide(r, frozen)
             assert set(answers) == set(CELLS)
             judged = [judge(answers[c], truth[c]) for c in CELLS]
             if frozen is TRUST_NONE:
@@ -41,6 +40,6 @@ def test_every_cell_gets_one_legal_answer():
 def test_perfect_reading_is_accepted_whole():
     truth = {c: values().get(c) for c in CELLS}
     good = {c: {"value": v, "probability": 0.999, "unclear": False} for c, v in truth.items()}
-    answers = decide(good, good, TRUST_ALL)
+    answers = decide({"first": good, "second": good, "look": empty()}, TRUST_ALL)
     assert all((answers[c]["status"] == "accept") == (truth[c] is not None) for c in CELLS)
     assert all(same(Value(*answers[c]["value"]), truth[c]) for c in CELLS if truth[c])

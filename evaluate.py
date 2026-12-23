@@ -1,14 +1,14 @@
 """Prints every number in the write-up and draws the main chart.
 
   python evaluate.py          use Patram's saved answers in reads/ (no graphics card needed)
+  python evaluate.py --live   ask Patram about every final page again first (see pakka/patram.py for where it runs)
   python evaluate.py --stub   test the plumbing with a make-believe reader; the numbers mean nothing
 """
 import argparse, json, pathlib
 
-from pakka.data import CALLS, NAMES, ROOT, complete, load_pages, load_reads
+from pakka.data import FINAL, ROOT, load_pages, load_reads
 from pakka.decide import FROZEN, decide, signals, trust
 from pakka.fit import freeze
-from pakka.reading import parse_json_reading
 from pakka.score import ABSTAIN, ACCEPT, NOT_PRINTED, REVIEW, UNREADABLE, curve, judge, with_ranges
 from pakka.values import CELLS, same
 
@@ -30,7 +30,7 @@ def methods(r, frozen):
         "Patram alone, always accepted": simple(r["plain"], lambda c: True),
         "Patram with its own 'unclear'": simple(r["first"], lambda c: True),
         "Two ways of asking agree": simple(r["first"], lambda c: same(r["first"][c]["value"], r["second"][c]["value"])),
-        "Pakka (ours)": decide(r["first"], r["second"], frozen),
+        "Pakka (ours)": decide(r, frozen),
     }
 
 
@@ -39,7 +39,7 @@ def report(name, pages, reads, frozen):
     for p in pages:
         for m, answers in methods(reads[p["page"]], frozen).items():
             judged.setdefault(m, {})[p["page"]] = [judge(answers[c], p["truth"][c]) for c in p["cells"]]
-    print(f"\n{NAMES.get(name, name)}: {len(pages)} pages, {sum(v is not None for p in pages for v in p['truth'].values())} printed values")
+    print(f"\n{FINAL.get(name, name)}: {len(pages)} pages, {sum(v is not None for p in pages for v in p['truth'].values())} printed values")
     print(f"  {'method':32s} {'accepted':>9s} {'wrong among accepted':>28s} {'sent to a person':>17s}")
     out = {}
     for m, by_page in judged.items():
@@ -53,13 +53,13 @@ def curves(pages, reads, frozen):
     """Risk against coverage for the two methods that have a dial: token probability alone, and everything together."""
     single, ours, printed = [], [], 0
     for p in pages:
-        first, second = reads[p["page"]]["first"], reads[p["page"]]["second"]
+        r = reads[p["page"]]
         printed += sum(v is not None for v in p["truth"].values())
-        for c, f in signals(first, second)[0].items():
+        for c, f in signals(r)[0].items():
             if c not in p["cells"]:
                 continue
-            bad, real = not same(first[c]["value"], p["truth"][c]), p["truth"][c] is not None
-            single.append((first[c]["probability"], bad, real))
+            bad, real = not same(r["first"][c]["value"], p["truth"][c]), p["truth"][c] is not None
+            single.append((r["first"][c]["probability"], bad, real))
             ours.append((trust(f, frozen["weights"]), bad, real))
     return {"Token probability alone": curve((single, printed)), "Pakka (ours)": curve((ours, printed))}
 
@@ -75,7 +75,7 @@ def draw(name, results, lines, path):
     for (m, r), mark in zip(results.items(), ("X", "s", "D", "o")):
         ax.scatter(100 * r["accepted_share"], 100 * r["wrong_among_accepted"], marker=mark, s=90, zorder=3,
                    color="#0b6e4f" if "ours" in m else "#c0392b" if "always" in m else "#d08a1d", label=m + (" at our frozen line" if "ours" in m else ""))
-    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{NAMES.get(name, name)}: fewer wrong answers slip through", ylim=(0, None), xlim=(0, 101))
+    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{FINAL.get(name, name)}: fewer wrong answers slip through", ylim=(0, None), xlim=(0, 101))
     ax.grid(alpha=0.25)
     ax.legend(frameon=False)
     fig.tight_layout()
@@ -83,29 +83,32 @@ def draw(name, results, lines, path):
     plt.close(fig)
 
 
-def stub_reads(pages):
-    from pakka.stub import read
-    return {p["page"]: {call: parse_json_reading(**read(p["page"], call, p["truth"])) for call in CALLS} for p in pages}
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stub", action="store_true")
+    ap.add_argument("--live", action="store_true")
     ap.add_argument("--out", type=pathlib.Path, default=None)
     args = ap.parse_args()
     out = args.out or ROOT / ("data/cache/stub_results" if args.stub else "results")
     out.mkdir(parents=True, exist_ok=True)
     if args.stub:
         print("STUB READER: this tests the plumbing. It is not Patram and these numbers mean nothing.")
+        from pakka.stub import stub_reads
         fit, line = load_pages("fit"), load_pages("line")
         frozen, get = freeze(fit, stub_reads(fit), line, stub_reads(line)), lambda name, pages: stub_reads(pages)
     else:
         if not FROZEN.exists():
             raise SystemExit("The accept line is not frozen yet, so the final pages stay closed.")
-        frozen, get = json.loads(FROZEN.read_text()), lambda name, pages: complete(pages, load_reads(name))
+        folder = ROOT / "reads"
+        if args.live:
+            from pakka.patram import collect, reader
+            folder, patram = ROOT / "data/cache/live", reader()  # stopped halfway? run it again and it goes on where it was
+            for name in FINAL:
+                collect(name, folder, patram)
+        frozen, get = json.loads(FROZEN.read_text()), lambda name, pages: load_reads(name, pages, folder)
     print(f"Accept line {frozen['line']}, set on tuning pages so that at most {frozen['promise']:.0%} of accepted answers are wrong.")
     everything = {}
-    for name in NAMES:
+    for name in FINAL:
         pages = load_pages(name)
         reads = get(name, pages)
         everything[name] = report(name, pages, reads, frozen)

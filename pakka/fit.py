@@ -12,11 +12,11 @@ def fit_weights(pages, reads):
     from sklearn.linear_model import LogisticRegression
     x, y = [], []
     for p in pages:
-        first, second = reads[p["page"]]["first"], reads[p["page"]]["second"]
-        for c, f in signals(first, second)[0].items():
+        r = reads[p["page"]]
+        for c, f in signals(r)[0].items():
             if c in p["cells"]:
                 x.append(f)
-                y.append(same(first[c]["value"], p["truth"][c]))
+                y.append(same(r["first"][c]["value"], p["truth"][c]))
     if len(set(y)) < 2:
         raise SystemExit("cannot learn trust: every reading is right, or every reading is wrong")
     model = LogisticRegression(fit_intercept=False, max_iter=1000).fit(x, y)
@@ -32,7 +32,7 @@ def binomial_upper(wrong, n, level=0.95):
 def choose_line(pages, reads, weights, rounds=1000):
     """Walk from strict to loose and stop at the first cut-off whose upper limit breaks the promise.
     The limit is the larger of the plain binomial one and one that redraws whole pages."""
-    trusts = sorted({round(trust(f, weights), 3) for p in pages for f in signals(reads[p["page"]]["first"], reads[p["page"]]["second"])[0].values()}, reverse=True)
+    trusts = sorted({round(trust(f, weights), 3) for p in pages for f in signals(reads[p["page"]])[0].values()}, reverse=True)
     steps = trusts[:: max(1, len(trusts) // 150)]
     rng = random.Random(0)
     draws = [rng.choices(range(len(pages)), k=len(pages)) for _ in range(rounds)]
@@ -40,7 +40,7 @@ def choose_line(pages, reads, weights, rounds=1000):
     for line in steps:
         per_page = []
         for p in pages:
-            a = decide(reads[p["page"]]["first"], reads[p["page"]]["second"], {"weights": weights, "line": line})
+            a = decide(reads[p["page"]], {"weights": weights, "line": line})
             r = rates([judge(a[c], p["truth"][c]) for c in p["cells"]])
             per_page.append((r["silent"], r["alone"] - r["empty_ok"], r["accepted"]))
         wrong, shown = sum(s for s, _, _ in per_page), sum(n for _, n, _ in per_page)

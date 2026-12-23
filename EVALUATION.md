@@ -83,7 +83,7 @@ We also switch off one signal at a time to see what each is worth.
 | Two ways of asking | the same table asked for in two different forms | slips that change with the question |
 | The packet's own sums | kJ against kcal, calories against fat, carbohydrate and protein, part against whole, salt against sodium, and the two columns against each other | lost decimal points, wrong rows, wrong column |
 | Token probability | the least certain piece of each number, from the same answer | single doubtful digits |
-| A second look | the spot is cut out, enlarged and read again, only where something above disagrees | small or blurred print |
+| A second look | the spot is cut out, enlarged and read again, only where the packet's own sums fail or the two ways of asking disagree | small or blurred print |
 
 The wrong column is the trap we care about most: per-serving numbers pass every sum. Only the link between the two columns gives them away.
 
@@ -100,3 +100,4 @@ On the **line** set only, we take the loosest cut-off at which the upper 95% lim
 ## Changes
 
 - 23 December, after the first version of this plan and before any Patram run: four final pages left out because a serving is exactly 100 g (held-out 161 to 158, benchmark test 44 to 43), and the three rules for odd cases added.
+- 23 December, before any Patram run: the second look is set off only by the packet's own sums failing or by the two ways of asking disagreeing, never by token probability. This is a simpler rule, set before any result. Token probability stays as one plain signal in the final score and as baseline 3.
