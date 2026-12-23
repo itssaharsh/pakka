@@ -47,7 +47,7 @@ def draft_cells(ents):
         if nutrient not in FIELD:
             continue
         cell = f"{FIELD[nutrient]}|{column.lower()}"
-        text = re.sub(r"^[Oo](?=\s*m?g)", "0", e["text"].strip().lstrip(".… "))
+        text = re.sub(r"^O(?=\s*m?g)", "0", e["text"].strip().lstrip(".… "), flags=re.I)
         if nutrient == "ENERGY_KJ":
             text = re.sub(r"(\d)\s*[kK](?![cC])[^\d\s/]?", r"\1 kJ", text)  # the machine text often says kl or k) for kJ
         value = parse(text, FIELD[nutrient])
