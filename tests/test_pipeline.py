@@ -2,6 +2,7 @@ import math
 
 from pakka.decide import FEATURES, decide
 from pakka.reading import empty, parse_json_reading
+from pakka.rules import check
 from pakka.score import judge
 from pakka.stub import stub_reads
 from pakka.values import CELLS, Value, same
@@ -40,6 +41,6 @@ def test_every_cell_gets_one_legal_answer():
 def test_perfect_reading_is_accepted_whole():
     truth = {c: values().get(c) for c in CELLS}
     good = {c: {"value": v, "probability": 0.999, "unclear": False} for c, v in truth.items()}
-    answers = decide({"first": good, "second": good, "look": empty()}, TRUST_ALL)
+    answers = decide({"first": good, "second": good, "look": empty(), "check": check}, TRUST_ALL)
     assert all((answers[c]["status"] == "accept") == (truth[c] is not None) for c in CELLS)
     assert all(same(Value(*answers[c]["value"]), truth[c]) for c in CELLS if truth[c])

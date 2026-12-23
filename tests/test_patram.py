@@ -8,7 +8,8 @@ import check
 from pakka import patram
 from pakka.data import CALLS, load_pages, load_reads, parse_answers
 from pakka.decide import FEATURES, disputed
-from pakka.patram import PROMPTS, Server, collect, look_prompt, pieces, read_page
+from pakka.food import PROMPTS, look_prompt
+from pakka.patram import Server, collect, pieces, read_page
 from pakka.stub import answer
 from pakka.values import CELLS, Value
 from tests.test_rules import values

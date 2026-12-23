@@ -65,7 +65,7 @@ def same(a: Optional[Value], b: Optional[Value]) -> bool:
         x, y = a.number, b.number
     else:
         return False
-    return abs(x - y) <= 1e-9 + 1e-6 * max(x, y)
+    return abs(x - y) <= 1e-9 * max(1, x, y)
 
 
 def grams(v: Value) -> float:

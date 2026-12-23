@@ -25,7 +25,7 @@ Someone with diabetes or kidney disease eats by these numbers. A label that says
 | held-out | same source, other packets | 158 | final test, run once |
 | benchmark test | the dataset's own test half, English pages | 43 | final test, run once |
 | Indian packets | phone photos of packets sold in India, Open Food Facts | 158 | final test on 106 packets, tuning on 52 |
-| receipts | CORD v2: validation half for tuning, test half for the final run | 100 + 100 | does the same method carry over to another kind of page |
+| receipts | CORD v2: validation half for tuning, test half for the final run | 100 + 100 | does the same method carry over to another kind of page, with nothing learned again |
 | stress | our own damaged copies of 44 other packets | 44 x 8 | final test on 32 packets, tuning on 12 |
 
 - **Benchmark:** [openfoodfacts/nutrient-detection-layout](https://huggingface.co/datasets/openfoodfacts/nutrient-detection-layout). Its page says: "The dataset (including the images) are licensed under the Creative Commons Attribution Share Alike license (CC-BY-SA 3.0)."
@@ -51,6 +51,8 @@ Four rules for odd cases, set before any Patram answer was seen:
 - Some packets do not add up. We keep what is printed, not what it should have been.
 
 A value is right only if the number, the unit and any "<" sign all match what is printed. 500 mg equals 0.5 g. Nothing else is forgiven.
+
+**Receipts.** Seven amounts are read: subtotal, discount, service, tax, total, cash and change. The trust weights and the accept line come from the food packets and are used as they are. Only the questions and the sums are the receipt's own (`pakka/receipt.py`): the parts must add up to the total, cash minus total must be the change, and the line prices must add up to the subtotal. The tuning half is for wording the questions and testing the sums. CORD's own labels are the draft. All 100 final receipts were checked against the photos by the same AI agent, and each correction is in `data/sets/receipts_corrections.csv`. An amount is not scored where two answers can be defended, such as a discount printed only on a single line item.
 
 ## The stress set
 
@@ -103,3 +105,4 @@ On the **line** set only, we take the loosest cut-off at which the upper 95% lim
 - 23 December, after the first version of this plan and before any Patram run: four final pages left out because a serving is exactly 100 g (held-out 161 to 158, benchmark test 44 to 43), and the three rules for odd cases added.
 - 23 December, before any Patram run: the second look is set off only by the packet's own sums failing or by the two ways of asking disagreeing, never by token probability. This is a simpler rule, set before any result. Token probability stays as one plain signal in the final score and as baseline 3.
 - 23 December, before any Patram run: the Indian set has 158 packets and not "up to 120", because that many usable photos came out of the first 180, and more pages make the final numbers firmer. Its right answers were read from the photos by an AI agent (Claude), then compared with the values volunteers had typed on Open Food Facts; where the two differed and it was not clear why, we looked at the photo again. The sugar rule was added to the odd cases, and all questions to Patram now say that sugars means total sugars.
+- 23 December, before any Patram run: how receipts are scored is written down in full (the "Receipts" paragraph above). The weights and the line are not learned again for them, which makes it a harder and plainer test of whether the method carries over.

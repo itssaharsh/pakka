@@ -5,15 +5,15 @@ from pakka.values import CELLS, COLUMNS, NUTRIENTS, parse, same
 
 KEYS = {"100g": "per_100g", "serving": "per_serving"}
 ROW_NAMES = {n.replace("_", " "): n for n in reversed(NUTRIENTS)}  # the second question runs backwards: other order, other column first
-_UNCLEAR = re.compile(r"unclear|illegible|unreadable|i don.?t know|cannot (?:be )?read", re.I)
+UNCLEAR_WORDS = re.compile(r"unclear|illegible|unreadable|i don.?t know|cannot (?:be )?read", re.I)
 
 
-def empty():
-    return {c: {"value": None, "probability": 0.0, "unclear": False} for c in CELLS}
+def empty(cells=CELLS):
+    return {c: {"value": None, "probability": 0.0, "unclear": False} for c in cells}
 
 
-def unread():
-    return {c: {"value": None, "probability": 0.0, "unclear": True} for c in CELLS}
+def unread(cells=CELLS):
+    return {c: {"value": None, "probability": 0.0, "unclear": True} for c in cells}
 
 
 def parse_json_reading(text, tokens):
@@ -36,7 +36,7 @@ def parse_json_reading(text, tokens):
             if said is None or said == "":
                 continue
             cell = out[f"{n}|{column}"]
-            if _UNCLEAR.search(str(said)):
+            if UNCLEAR_WORDS.search(str(said)):
                 cell["unclear"] = True
                 continue
             cell["value"] = parse(said, n)
@@ -47,10 +47,11 @@ def parse_json_reading(text, tokens):
 def _least_sure(text, tokens, nutrient, column, written):
     """Probability of the least certain piece inside this value. 0 when we cannot find it, which never helps a value through."""
     m = re.search(rf'"{nutrient}"\s*:\s*\{{[^}}]*?"{column}"\s*:\s*({re.escape(written)})', text)
-    return _between(tokens, m.start(1), m.end(1)) if m else 0.0
+    return between(tokens, m.start(1), m.end(1)) if m else 0.0
 
 
-def _between(tokens, start, end):
+def between(tokens, start, end):
+    """Probability of the least certain piece between two places in the answer."""
     at, inside = 0, []
     for piece, logp in tokens:
         if at < end and at + len(piece) > start:
@@ -70,16 +71,16 @@ def parse_rows_reading(text, tokens):
         seen.add(n)
         for column, (said, a, b) in zip(("serving", "100g"), parts[1:]):
             cell = out[f"{n}|{column}"]
-            if _UNCLEAR.search(said):
+            if UNCLEAR_WORDS.search(said):
                 cell["unclear"] = True
             elif said.lower() not in ("", "none", "null", "-"):
-                cell["value"], cell["probability"] = parse(said, n), _between(tokens, a, b)
+                cell["value"], cell["probability"] = parse(said, n), between(tokens, a, b)
     return out if seen else unread()
 
 
-def merge_looks(looks):
+def merge_looks(looks, cells=CELLS):
     """One answer from the enlarged pieces. Two pieces that disagree make the cell unclear."""
-    out = empty()
+    out = empty(cells)
     for c, cell in out.items():
         found = [r[c] for r in looks if r[c]["value"] is not None]
         if any(not same(f["value"], found[0]["value"]) for f in found):

@@ -1,9 +1,8 @@
 """Turn Patram's readings of one page into accept, send for review, or abstain, with a reason a person can act on."""
 import json, math, pathlib
 
-from pakka.rules import check
 from pakka.score import ABSTAIN, ACCEPT, NOT_PRINTED, REVIEW, UNREADABLE
-from pakka.values import CELLS, same
+from pakka.values import same
 
 FROZEN = pathlib.Path(__file__).with_name("frozen.json")
 FEATURES = ["bias", "token_probability", "second_reading_agrees", "backed_once", "backed_twice", "breaks_a_rule", "page_agreement", "look_agrees", "look_differs"]
@@ -17,13 +16,13 @@ def disputed(r):
 
 
 def signals(r):
-    """r: {"first", "second", "look"}, each {cell: {"value": Value or None, "probability": float, "unclear": bool}}.
+    """r: {"first", "second", "look"}, each {cell: {"value": Value or None, "probability": float, "unclear": bool}}, and "check", the page's own sums.
     Returns {cell: feature list} for every cell the first reading has a number for."""
     first, second, look = r["first"], r["second"], r["look"]
-    values = {c: first[c]["value"] for c in CELLS if first[c]["value"] is not None}
-    backed, broken = check(values)
-    agree = {c: same(first[c]["value"], second[c]["value"]) for c in CELLS}
-    seen = [c for c in CELLS if first[c]["value"] is not None or second[c]["value"] is not None]
+    values = {c: first[c]["value"] for c in first if first[c]["value"] is not None}
+    backed, broken = r["check"](values)
+    agree = {c: same(first[c]["value"], second[c]["value"]) for c in first}
+    seen = [c for c in first if first[c]["value"] is not None or second[c]["value"] is not None]
     page = sum(agree[c] for c in seen) / len(seen) if seen else 0.0
     out = {}
     for c in values:
@@ -43,7 +42,7 @@ def decide(r, frozen=None):
     frozen = frozen or json.loads(FROZEN.read_text())
     feats, broken, agree = signals(r)
     answers = {}
-    for c in CELLS:
+    for c in r["first"]:
         a, b = r["first"][c], r["second"][c]
         if a["value"] is None:
             if a["unclear"] or b["unclear"]:

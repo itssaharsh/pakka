@@ -10,13 +10,13 @@ from pakka.data import FINAL, ROOT, load_pages, load_reads
 from pakka.decide import FROZEN, decide, signals, trust
 from pakka.fit import freeze
 from pakka.score import ABSTAIN, ACCEPT, NOT_PRINTED, REVIEW, UNREADABLE, curve, judge, with_ranges
-from pakka.values import CELLS, same
+from pakka.values import same
 
 
 def simple(first, accept):
     """A baseline: take the first reading, accept where accept(cell) says so, send the rest to a person."""
     out = {}
-    for c in CELLS:
+    for c in first:
         a = first[c]
         if a["value"] is None:
             out[c] = {"status": ABSTAIN, "value": None, "reason": UNREADABLE if a["unclear"] else NOT_PRINTED}

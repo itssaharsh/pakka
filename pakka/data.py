@@ -1,16 +1,22 @@
 """Pages, their right answers, and Patram's saved raw answers."""
 import json, pathlib
 
-from pakka.reading import merge_looks, parse_json_reading, parse_rows_reading, unread
-from pakka.values import CELLS, Value
+from pakka import food, receipt
+from pakka.reading import merge_looks, unread
+from pakka.values import Value
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CALLS = ["plain", "first", "second"]  # plain: no way out offered. first and second: two ways of asking, "unclear" allowed.
-FINAL = {"heldout": "Held-out packets", "bench_test": "Benchmark test half", "india": "Indian packets", "stress": "Stress set"}  # closed until the line is frozen
+FINAL = {"heldout": "Held-out packets", "bench_test": "Benchmark test half", "india": "Indian packets", "stress": "Stress set", "receipts": "Receipts"}  # closed until the line is frozen
+
+
+def form_of(name):
+    """The kind of page in a set: which cells it has, how to ask for them, and which sums it must obey."""
+    return receipt if name.startswith("receipts") else food
 
 
 def load_pages(name):
-    """[{page, kind, truth: {cell: Value or None}, cells: the ones we score}]. 'stress' and 'india' are their final parts, 'stress_tune' and 'india_tune' the parts for tuning.
+    """[{page, kind, truth: {cell: Value or None}, cells: the ones we score}]. 'stress', 'india' and 'receipts' are their final parts; 'stress_tune' and so on are the parts for tuning.
     A value that is printed but that no person can read is not scored: nobody knows the right answer."""
     file, wanted = name.removesuffix("_tune"), "tune" if name.endswith("_tune") else "final"
     out = []
@@ -18,26 +24,28 @@ def load_pages(name):
         p = json.loads(line)
         if p.get("part", wanted) != wanted:
             continue
-        truth, unknown = dict.fromkeys(CELLS), set()
+        truth, unknown = dict.fromkeys(form_of(name).CELLS), set()
         for c, v in p["cells"].items():
             v = v["value"] if isinstance(v, dict) else v
             truth[c] = Value(*v) if v else None
             if v is None and c not in p.get("lost", ()):
                 unknown.add(c)
-        out.append({"page": p["page"], "kind": p.get("kind", "photo"), "truth": truth, "cells": [c for c in CELLS if c not in unknown]})
+        out.append({"page": p["page"], "kind": p.get("kind", "photo"), "truth": truth, "cells": [c for c in truth if c not in unknown]})
     return out
 
 
-def parse_answers(answers):
+def parse_answers(answers, form=food):
     """[{call, text, tokens}] for one page -> {call: reading}. A question that got no answer comes back as 'cannot be read'."""
-    out, looks = dict.fromkeys(CALLS, unread()), []
+    out, looks, said = dict.fromkeys(CALLS, unread(form.CELLS)), [], ""
     for a in answers:
-        reading = (parse_rows_reading if a["call"] == "second" else parse_json_reading)(a["text"], a["tokens"])
+        reading = (form.parse_rows_reading if a["call"] == "second" else form.parse_json_reading)(a["text"], a["tokens"])
+        if a["call"] == "first":
+            said = a["text"]
         if a["call"].startswith("look"):
             looks.append(reading)
         else:
             out[a["call"]] = reading
-    return {**out, "look": merge_looks(looks)}
+    return {**out, "look": merge_looks(looks, form.CELLS), "check": lambda values: form.check(values, said)}
 
 
 def load_reads(name, pages, folder=ROOT / "reads"):
@@ -47,4 +55,4 @@ def load_reads(name, pages, folder=ROOT / "reads"):
         a = json.loads(line)
         if a["page"] in answers:
             answers[a["page"]].append(a)
-    return {page: parse_answers(a) for page, a in answers.items()}
+    return {page: parse_answers(a, form_of(name)) for page, a in answers.items()}
