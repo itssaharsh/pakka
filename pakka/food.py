@@ -37,7 +37,7 @@ LAST_ROWS = ("fibre", "protein", "salt", "sodium")
 
 
 def only_serving(values):
-    """Numbers per serving and none per 100 g, on a packet that prints kJ. Every country that asks for kJ also asks for the amounts per 100 g, so the column was probably put in the wrong place."""
+    """Numbers per serving and none per 100 g, on a packet that prints kJ. Most countries that ask for kJ, all of the EU among them, also ask for the amounts per 100 g, so the column may be in the wrong place."""
     return len(values) >= 3 and "energy_kj|serving" in values and all(c.endswith("|serving") for c in values)
 
 
@@ -49,7 +49,7 @@ def check(values, first_answer):
                 broken.setdefault(c, []).append("a row nearly every table prints is missing, so the rows may have slipped")
     if only_serving(values):
         for c in values:
-            broken.setdefault(c, []).append("a packet with kJ also prints amounts per 100 g, so this may be the wrong column")
+            broken.setdefault(c, []).append("a packet with kJ nearly always prints amounts per 100 g too, so this may be the wrong column")
     return backed, broken
 
 
