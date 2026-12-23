@@ -82,22 +82,23 @@ def curves(pages, reads, frozen):
     return out
 
 
-def second_version(pages, reads, first, second, name, out):
+def second_version(pages, reads, first, second, name, out, when=""):
     """Version 2 next to version 1 on the same answers, and version 1 with a stricter cut-off that accepts as much as version 2."""
     def both(r, frozen):
         m = methods(r, first)
         ours = m.pop("Pakka (ours)")
         return {**m, "Pakka, version 1": ours, "Pakka, version 2": decide(r, second)}
-    results = {name: report(name, pages, reads, first, both)}
+    results = {name: report(NEW[name] + when, pages, reads, first, both)}
     lines = {f"Version {i}, any cut-off": curves(pages, reads, f)["Pakka (ours)"] for i, f in ((1, first), (2, second))}
     share = results[name]["Pakka, version 2"]["accepted_share"]
     near = min(lines["Version 1, any cut-off"], key=lambda q: abs(q[0] - share))
     results[name]["version 1 made stricter"] = {"accepted_share": near[0], "wrong_among_accepted": near[1], "line": near[2]}
     print(f"  Version 1 made stricter until it accepts {near[0]:.1%}: {near[1]:.2%} wrong among accepted (cut-off {near[2]:.3f}).")
-    draw(name, results[name], lines, out / f"{name}.png")
+    if not when:  # the chart keeps the right answers from before the second look, like the others
+        draw(name, results[name], lines, out / f"{name}.png")
     shown = [p for p in pages if any(p["truth"].values())]
     if len(shown) < len(pages):
-        results[f"{name}, without packets that do not say the amount"] = report(f"{NEW[name]}, without the {len(pages) - len(shown)} that do not show what amount the numbers are for", shown, reads, first, both)
+        results[f"{name}, without packets that do not say the amount"] = report(f"{NEW[name]}{when}, without the {len(pages) - len(shown)} that do not show what amount the numbers are for", shown, reads, first, both)
     return results
 
 
@@ -180,7 +181,7 @@ def main():
                 everything |= second_version(pages, reads, frozen, second, name, out)
                 checked = after_second_look(pages)
                 if checked != pages:
-                    everything[f"{name}, after the second look"] = second_version(checked, reads, frozen, second, name, out)[name]
+                    everything[f"{name}, after the second look"] = second_version(checked, reads, frozen, second, name, out, ", after the second look at the right answers")[name]
     (out / "results.json").write_text(json.dumps(everything, indent=1))
     print(f"\nCharts and results.json are in {out}")
 

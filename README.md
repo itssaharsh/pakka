@@ -26,6 +26,17 @@ Patram does all the reading. Plain code then decides how far to trust each numbe
 
 Our first check, on other pages, failed with 4.2% wrong. What that taught us, where Pakka fails now, and how the right answers were checked is in [EVALUATION.md](EVALUATION.md). Patram's raw answers are in `reads/`.
 
+### Version 2, on 237 other new packets
+
+We then wrote two rules for the two faults we had found: do not believe an empty table when the column headings show numbers, and send a column to a person when nothing says what amount it is for. Rules, accept line and right answers were committed first. Patram then read the new packets once.
+
+| New packets | Patram alone, wrong | Version 1, wrong among accepted | Version 2, wrong among accepted (95% range) | Accepted, version 1 and 2 |
+|---|---|---|---|---|
+| Indian, 129 | 39.8% | 14.5% | **3.3%** (0.6 to 7.6) | 62.7%, 51.9% |
+| Others, 108 | 10.4% | 2.0% | **0.7%** (0.0 to 1.7) | 80.7%, 68.5% |
+
+**Indian packets are still above 1%, and only about half of their printed values are accepted.** `check.py` uses version 2.
+
 ## Try it
 
 Python 3.12. Patram needs a graphics card with about 24 GB.
@@ -35,7 +46,7 @@ pip install -r requirements.txt
 export PYTHONPATH=.
 
 # 1. fetch the photos (about 1.1 GB) and build the same test pages
-python scripts/build_sets.py && python scripts/build_new_line.py && python scripts/build_india.py && python scripts/build_receipts.py && python scripts/make_stress.py
+python scripts/build_sets.py && python scripts/build_new_line.py && python scripts/build_india.py && python scripts/build_version2.py && python scripts/build_receipts.py && python scripts/make_stress.py
 
 # 2. start Patram as its own page shows (vllm_patch/launch_vllm.sh), then
 export PATRAM_URL=http://localhost:8000
@@ -50,6 +61,6 @@ python evaluate.py --live          # ask Patram about every test page again and 
 - The code here is under the [Apache License 2.0](LICENSE).
 - Reading is done by BharatGen Patram 1.5 7B, Apache 2.0, Copyright 2026 BharatGen Technology Foundation. Its weights are not in this repo and were not changed. BharatGen did not make or check Pakka.
 - Label pages: [openfoodfacts/nutrient-detection-layout](https://huggingface.co/datasets/openfoodfacts/nutrient-detection-layout), CC BY-SA 3.0. Our corrected answers in `data/sets` for these pages carry the same licence.
-- New line set and Indian packets: photos from [Open Food Facts](https://world.openfoodfacts.org), CC BY-SA; its database is under the Open Database License.
+- New line set, Indian packets and the packets for version 2: photos from [Open Food Facts](https://world.openfoodfacts.org), CC BY-SA; its database is under the Open Database License.
 - Receipts: [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2), CC BY 4.0.
 - No photos are stored in this repo. The scripts fetch them from their sources.

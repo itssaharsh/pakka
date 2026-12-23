@@ -45,13 +45,18 @@ Patram does all the reading. Plain code does the deciding. Nothing in Patram was
 
 ## Version 2: two rules for the two faults
 
-> **[PLACE FOR THE VERSION 2 NUMBERS. Not measured yet. New Indian packets and other new packets, version 1 and version 2 side by side on the same answers. If this is empty on 25 December, noon, take the section out.]**
+An empty table is no longer believed when the headings question found numbers. A column goes to a person when no heading says what amount it is for. Plan, code, accept line and right answers were committed before Patram read the new packets, once.
 
-An empty table is no longer believed when the headings question found numbers. A column goes to a person when no heading says what amount it is for. Both rules, the new packets and the measure were written down before the code and before anyone had looked at those packets. The version 1 results above stay as they are.
+| New packets | Patram alone, wrong | Version 1, wrong among accepted | Version 2, wrong among accepted (95% range) | Printed values accepted, 1 and 2 | Sent to a person, 1 and 2 |
+|---|---|---|---|---|---|
+| Indian, 129 | 39.8% | 14.5% | **3.3%** (0.6 to 7.6) | 62.7%, 51.9% | 55.7%, 70.8% |
+| Others, 108 | 10.4% | 2.0% | **0.7%** (0.0 to 1.7) | 80.7%, 68.5% | 33.0%, 46.5% |
+
+Indian packets still miss the 1%, and on 47 of the 129 nothing is accepted at all. The rules do more than make Pakka stricter: version 1, held to the same 51.9%, would still be wrong in 13.4%. On the other packets most of the gain is strictness (1.1% against 0.7%). 9 of the 18 Indian errors are zeros on one drink, which Patram also wrote into a column that is not printed. The version 1 results above stay as they are.
 
 ## How the right answers were made
 
-AI agents (Claude) read the photos, blind to Patram's answers, and settled doubtful values on enlarged photos. After the final run, other AI agents looked again at all 1,129 values where the label and a reading differed and at 200 where they agreed. They gave the label's answer on 1,099 and 199 of these. After those changes, held-out errors are 1.2% (0.3 to 2.2); we quote the number from before. **No person has checked these labels.** Photos come from Open Food Facts and its public benchmark, receipts from CORD. All are public. No final page was used to learn or choose anything before version 1 was tested on it.
+AI agents (Claude) read the photos, blind to Patram's answers, and settled doubtful values on enlarged photos. After the final run, other AI agents looked again at all 1,129 values where the label and a reading differed and at 200 where they agreed. They gave the label's answer on 1,099 and 199 of these. After those changes, held-out errors are 1.2% (0.3 to 2.2); we quote the number from before. On the version 2 packets they agreed on 762 of 765, and no result changed. **No person has checked these labels.** Photos come from Open Food Facts and its public benchmark, receipts from CORD. All are public. No final page was used to learn or choose anything before version 1 was tested on it.
 
 ## Next steps
 

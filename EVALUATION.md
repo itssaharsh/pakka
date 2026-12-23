@@ -218,3 +218,30 @@ A small bug goes with this: Patram sometimes returns the headings as a bare list
 - One Indian packet does not show what amount its numbers are for, because a thumb covers the heading. It stays in, with "not printed" as the right answer everywhere.
 - **These pages are not like the held-out ones.** 56 of the 108 other packets print only a serving column, against 33 of 158 in the held-out set, because here nothing was picked by layout. Compare version 1 and version 2 on the same pages, not with the tables above.
 - No person has checked these labels.
+
+## Version 2, what came out
+
+Run once, 24 December 2026, 4:10 to 5:01 AM in India. Patram's raw answers were committed in `31fdb87` before the labels were looked at again. No rule, weight or line changed after `1a01ddb`.
+
+**Version 2 still misses the promise on Indian packets: 3.3% of what it accepts is wrong, and it accepts only half of the printed values. It is far better than version 1 there. On the other new packets 0.7% is wrong, but the upper end of the range is 1.7%, so the 1% is not proven there either.**
+
+| New packets, run once | Method | Printed values accepted | Wrong among accepted (95% range) | Sent to a person |
+|---|---|---|---|---|
+| Indian, 129 | Patram alone | 74.4% | 39.8%, 475 of 1,194 (32.2 to 47.2) | 0% |
+| | Two ways of asking agree | 68.7% | 28.5%, 278 of 974 (20.6 to 36.9) | 30.0% |
+| | Pakka, version 1 | 62.7% | 14.5%, 108 of 743 (8.5 to 21.9) | 55.7% |
+| | **Pakka, version 2** | 51.9% | **3.3%**, 18 of 544 (0.6 to 7.6) | 70.8% |
+| Others, 108 | Patram alone | 97.0% | 10.4%, 115 of 1,101 (5.7 to 15.8) | 0% |
+| | Two ways of asking agree | 71.5% | 8.1%, 65 of 804 (3.9 to 12.6) | 29.8% |
+| | Pakka, version 1 | 80.7% | 2.0%, 17 of 864 (0.5 to 3.9) | 33.0% |
+| | **Pakka, version 2** | 68.5% | **0.7%**, 5 of 724 (0.0 to 1.7) | 46.5% |
+
+- **Is it only stricter?** Not on Indian packets. Version 1, made strict enough to accept the same 51.9%, is still wrong in 13.4%. On the other packets most of the gain is strictness: version 1 at the same 68.5% is wrong in 1.1%, against 0.7%.
+- **What the rules cost.** On 47 of the 129 Indian packets nothing is accepted at all. A person has to read those. On the others it is 20 of 108.
+- **What is still wrong.** 18 Indian errors on 7 packets. 9 are on one drink that prints zeros per 100 ml; Patram wrote the same zeros under "per serving", which is not printed, and Pakka accepted them. 4 are on another drink, where Patram left four printed rows out and Pakka said "not printed". The last 5 are single values, such as 11.4 mg of sodium where 257.8 is printed. The 5 errors on other packets are all sodium or fibre, on 3 packets.
+- **Without the packet that shows no amount**, the Indian numbers are the same to a tenth: 14.5% and 3.3%.
+- **The card was another one.** No A10G was free, so these pages were read on an NVIDIA L4 (g6.xlarge), same software and settings. Version 1 and version 2 are compared on the same answers. To see what the card changes we read 12 held-out pages again: 58 of 63 texts were the same, and 3 of 240 version 1 decisions changed. The server restarted once; no page was lost.
+- **The labels, looked at again.** Three AI agents (Claude Sonnet), who saw only photos and value names, read 765 values: all 665 where Patram or Pakka differed from the label, and 100 random ones where they agreed. They gave the label's answer on 662 and on 100. The other 3 are too blurred to be sure and are no longer scored. After that, wrong among accepted is the same on both sets: 3.3% and 0.7%. No person has checked these labels.
+- After the run we changed only how `evaluate.py` names its tables.
+
+There is no version 3. The numbers of version 1 at the top stay the result of the entry; these stand next to them.
