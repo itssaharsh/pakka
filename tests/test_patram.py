@@ -55,6 +55,16 @@ def test_a_lost_row_is_not_called_not_printed():
     assert decide(r, {"weights": [0.0] * len(FEATURES), "line": 2})["salt|100g"]["reason"] == NOT_PRINTED  # two numbers are no table
 
 
+def test_a_lone_serving_column_with_kj_goes_to_a_person():
+    moved = {c: TRUTH[c.replace("serving", "100g")] if c.endswith("serving") else None for c in CELLS}
+    r = parse_answers([{"call": c, **clean(PROMPTS[c], moved)} for c in CALLS])
+    answers = decide(r, {"weights": [9.0] + [0.0] * (len(FEATURES) - 1), "line": 0.5})
+    assert all(answers[c]["status"] == REVIEW and answers[c.replace("serving", "100g")]["status"] == REVIEW for c in CELLS if moved[c])
+    r = parse_answers([{"call": c, **clean(PROMPTS[c], {**moved, "energy_kj|serving": None})} for c in CALLS])  # a US label prints no kJ and only a serving
+    answers = decide(r, {"weights": [9.0] + [0.0] * (len(FEATURES) - 1), "line": 0.5})
+    assert answers["fat|serving"]["status"] == "accept" and answers["fat|100g"]["reason"] == NOT_PRINTED
+
+
 def test_a_broken_answer_is_never_not_printed():
     for call in CALLS:
         for text in ("", '{"fat": {"per_100g": "3 g"', "[1, 2]", "{}", "Sorry, no table here."):

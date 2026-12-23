@@ -21,7 +21,8 @@ Someone with diabetes or kidney disease eats by these numbers. A label that says
 | Set | What it is | Pages | Used for |
 |---|---|---|---|
 | fit | Open Food Facts nutrient labels, English pages, from the public training half | 237 | learning how much to trust each signal |
-| line | same source, other packets | 238 | choosing the line above which we accept |
+| line | same source, other packets | 238 | first choosing the line above which we accept; since the failed gate, learning, together with fit |
+| new line | public Open Food Facts table, **not from the benchmark**, other packets | 350 | choosing the line above which we accept |
 | held-out | same source, other packets | 158 | final test, run once |
 | benchmark test | the dataset's own test half, English pages | 43 | final test, run once |
 | Indian packets | phone photos of packets sold in India, Open Food Facts | 158 | final test on 106 packets, tuning on 52 |
@@ -31,6 +32,7 @@ Someone with diabetes or kidney disease eats by these numbers. A label that says
 - **Benchmark:** [openfoodfacts/nutrient-detection-layout](https://huggingface.co/datasets/openfoodfacts/nutrient-detection-layout). Its page says: "The dataset (including the images) are licensed under the Creative Commons Attribution Share Alike license (CC-BY-SA 3.0)."
 - **Receipts:** [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2), marked cc-by-4.0 there. [Its makers' page](https://github.com/clovaai/cord) says: "This work is licensed under a Creative Commons Attribution 4.0 International License."
 - **Indian packets:** Open Food Facts photos, "available under the Creative Commons Attribution ShareAlike licence"; the database is under the Open Database License. We took packets with India as their only country and a barcode starting 890, in the order of a hash of the barcode, from a part of the public dump, and looked at the first 180. Of these, 22 were left out: 10 photos show no nutrition table, 5 have a serving of 100 g or ml or one column that means both, 2 do not show what amount the numbers are for, 2 are too dark or blurred for anyone, 2 carry the same label as an earlier packet, and 1 was not a photo of a packet. Each reason is in `data/sets/india_picks.csv`.
+- **New line set:** photos from the public [Open Food Facts](https://world.openfoodfacts.org) table, same licences as the Indian packets. It was made after the first gate failed. How it was made and how it differs from the benchmark is under "Changes", 23 December.
 - **English page** means: at least three words from a fixed list of English label words appear on it (the list is in `scripts/build_sets.py`). Patram's model card lists English and mixed-English pages. We did not look at any Patram output to choose pages.
 - **Splits are by packet,** in the order of a hash of the barcode. A packet never sits in two sets.
 - Nothing is trained on test pages. Patram's weights are not changed at all.
@@ -94,7 +96,7 @@ A signal stays only if it helps on the tuning pages. Which ones stayed, and what
 
 ## Choosing the line
 
-On the **line** set only, we take the loosest cut-off at which the upper 95% limit of *wrong among accepted* is at most 1%. Then it is frozen in `pakka/frozen.json` and committed. The final sets are run after that commit. If the promise fails on the final sets, we say so.
+On the **new line** set only (until the failed gate: the line set), we take the loosest cut-off at which the upper 95% limit of *wrong among accepted* is at most 1%. Then it is frozen in `pakka/frozen.json` and committed. The final sets are run after that commit. If the promise fails on the final sets, we say so.
 
 ## Running it again
 
@@ -122,3 +124,10 @@ On the **line** set only, we take the loosest cut-off at which the upper 95% lim
   - **Numbers without a zero.** Some packets print ".4g". Our code read that as 4 g, for the label as well as for the answer. It is now 0.4 g. No value in any set already in use changes; we compared all of them.
   - **Impossible units.** If Patram gives fat in kcal, our sums stopped with an error. Such a value now goes to a person.
   - **Daily amounts.** A column in which three or more numbers are the daily amounts for an adult (8400 kJ, 2000 kcal, 70 g of fat and so on) is marked as not being the food, and goes to a person. The amounts are the published ones for the EU and the UK (Regulation 1169/2011, Annex XIII), the US (21 CFR 101.9) and India (FSSAI Labelling and Display Regulations 2020), not only the set we met.
+  - **The only column is "per serving", on a packet that prints kJ.** Countries that ask for kJ also ask for the amounts per 100 g, so Patram has probably put the column in the wrong place. The whole column goes to a person, and the per 100 g cells are not called "not printed". This comes from the three packets in the first gate.
+  - **What the old pages say with these rules.** Ten groups, whole packets left out in turn, 475 pages: with a cut-off of 0.955 Pakka accepts 77.8% of the printed values with 13 of 3,781 wrong, upper limit 0.6%. Without the two column rules no cut-off on these pages keeps even 1%. Three values are still called "not printed" although they are printed. We also tried five more signals, among them "the second question left it blank" and "the second look left it blank". None helped, so none is in.
+- 23 December, still before Patram has read any new page: **the new line set is finished, 350 packets with 3,545 values.**
+  - Two sets of AI agents (Claude), each blind to the other, read 720 photos. They left out the same 29 pages and differed on 6 more. On the 685 pages both read, 666 were the same in every cell; 28 cells on 19 pages differed. We enlarged all of those and settled them by eye. Where two readings can be defended the value is not scored; that is so for 19 values in the set. No person has checked these labels.
+  - 30 of the 720 were left out: 16 have a serving of exactly 100 g, 9 do not show what amount the numbers are for, 2 have no table, 2 are pictures of a web page, 1 has two tables that differ. The reasons are in `data/sets/line2_picks.csv`.
+  - Checks on what was left: 16 random pages against the photo, 173 values, all right. For 907 values someone had also typed the number on Open Food Facts: 789 were the same. Most of the others are kJ, which that site works out itself, or belong to another recipe. We looked at the photo for 16 of those pages and our label was right each time.
+  - **How these pages differ from the benchmark.** The benchmark's pages were picked and marked by people for reading tables. These are whatever volunteers uploaded. Half of them print only a serving column, against a quarter of the old pages. That column is where Patram failed, so a plain sample would have tested something else than the final sets do. We therefore kept the same share of each layout as in the 475 old pages (per 100 only 52%, serving only 24%, both 23%), in the order of the hash, and left 340 usable pages aside. This was decided before Patram read any of them. After that the two sets are alike in values per page (10.2 against 10.3) and in packets from North America (23% against 24%). The English word rule used Open Food Facts' own machine-read text here, not the benchmark's.

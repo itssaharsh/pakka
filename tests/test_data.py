@@ -20,6 +20,6 @@ def test_indian_packets_are_split_and_unread_values_are_left_out():
 
 
 def test_no_packet_sits_in_two_sets():
-    names = ["fit", "line", "heldout", "bench_test", "india_tune", "india", "stress_tune", "stress"]
-    barcodes = [{p["page"].replace("india-", "off-").split("-")[1].split("_")[0] for p in load_pages(n)} for n in names]
+    names = ["fit", "line", "line2", "heldout", "bench_test", "india_tune", "india", "stress_tune", "stress"]
+    barcodes = [{p["page"].replace("india-", "off-").split("-")[1].split("_")[0].lstrip("0") for p in load_pages(n)} for n in names]
     assert sum(map(len, barcodes)) == len(set().union(*barcodes))

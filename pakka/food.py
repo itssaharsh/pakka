@@ -36,12 +36,20 @@ def look_prompt(cells):
 LAST_ROWS = ("fibre", "protein", "salt", "sodium")
 
 
+def only_serving(values):
+    """Numbers per serving and none per 100 g, on a packet that prints kJ. Every country that asks for kJ also asks for the amounts per 100 g, so the column was probably put in the wrong place."""
+    return len(values) >= 3 and "energy_kj|serving" in values and all(c.endswith("|serving") for c in values)
+
+
 def check(values, first_answer):
     backed, broken = rules.check(values)
     for column in {c.split("|")[1] for c in expected(values, SLIPPED)}:  # a lost row pulls the numbers of the last rows into the wrong places
         for c in (f"{n}|{column}" for n in LAST_ROWS):
             if c in values:
                 broken.setdefault(c, []).append("a row nearly every table prints is missing, so the rows may have slipped")
+    if only_serving(values):
+        for c in values:
+            broken.setdefault(c, []).append("a packet with kJ also prints amounts per 100 g, so this may be the wrong column")
     return backed, broken
 
 
@@ -52,4 +60,6 @@ def expected(values, rows=ALWAYS):
         got = {n for n in NUTRIENTS if f"{n}|{column}" in values}
         if len(got) >= 3:
             out |= {f"{n}|{column}" for group in rows if not got & set(group) for n in group}
+    if only_serving(values):
+        out |= {c.replace("serving", "100g") for c in values}
     return out

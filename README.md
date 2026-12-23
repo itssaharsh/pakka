@@ -19,7 +19,7 @@ pip install -r requirements.txt
 export PYTHONPATH=.
 
 # 1. fetch the photos (about 1.1 GB) and build the same test pages
-PYTHONPATH=. python scripts/build_sets.py && PYTHONPATH=. python scripts/build_india.py && PYTHONPATH=. python scripts/build_receipts.py && PYTHONPATH=. python scripts/make_stress.py
+python scripts/build_sets.py && python scripts/build_new_line.py && python scripts/build_india.py && python scripts/build_receipts.py && python scripts/make_stress.py
 
 # 2. start Patram as its own page shows (vllm_patch/launch_vllm.sh), then
 export PATRAM_URL=http://localhost:8000
@@ -34,6 +34,6 @@ python evaluate.py --live          # ask Patram about every test page again and 
 - The code here is under the [Apache License 2.0](LICENSE).
 - Reading is done by BharatGen Patram 1.5 7B, Apache 2.0, Copyright 2026 BharatGen Technology Foundation. Its weights are not in this repo and were not changed. BharatGen did not make or check Pakka.
 - Label pages: [openfoodfacts/nutrient-detection-layout](https://huggingface.co/datasets/openfoodfacts/nutrient-detection-layout), CC BY-SA 3.0. Our corrected answers in `data/sets` for these pages carry the same licence.
-- Indian packets: photos from [Open Food Facts](https://world.openfoodfacts.org), CC BY-SA; its database is under the Open Database License.
+- New line set and Indian packets: photos from [Open Food Facts](https://world.openfoodfacts.org), CC BY-SA; its database is under the Open Database License.
 - Receipts: [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2), CC BY 4.0.
 - No photos are stored in this repo. The scripts fetch them from their sources.
