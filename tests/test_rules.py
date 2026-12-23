@@ -35,6 +35,13 @@ def test_wrong_column_adds_up_but_the_link_breaks():
     assert "protein|100g" in check(mixed)[1]
 
 
+def test_one_column_read_into_both_is_not_backed_up():
+    copied = {c: v for n in LABEL for v in [values()[f"{n}|100g"]] for c in (f"{n}|100g", f"{n}|serving")}
+    backed, broken = check(copied)
+    assert set(broken) == {f"{n}|serving" for n in LABEL}
+    assert backed["fat|100g"] == 1  # its own calories, and nothing from the copy
+
+
 def test_part_larger_than_whole():
     _, broken = check({"fat|100g": parse("3 g", "fat"), "saturated_fat|100g": parse("13 g", "saturated_fat")})
     assert "saturated_fat|100g" in broken

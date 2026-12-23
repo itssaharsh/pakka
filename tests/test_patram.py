@@ -7,7 +7,7 @@ from PIL import Image
 import check
 from pakka import patram
 from pakka.data import CALLS, load_pages, load_reads, parse_answers
-from pakka.decide import FEATURES, decide, disputed
+from pakka.decide import FEATURES, decide, disputed, signals
 from pakka.food import PROMPTS, look_prompt
 from pakka.patram import Server, collect, pieces, read_page
 from pakka.score import NOT_PRINTED, REVIEW
@@ -50,6 +50,7 @@ def test_a_lost_row_is_not_called_not_printed():
     r = parse_answers([{"call": c, **clean(PROMPTS[c], lost)} for c in CALLS])
     answers = decide(r, {"weights": [0.0] * len(FEATURES), "line": 2})
     assert answers["salt|100g"]["status"] == REVIEW and answers["salt|100g"]["value"] is None
+    assert signals(r)[1]["protein|100g"][0].startswith("a row nearly every table prints is missing")
     r = parse_answers([{"call": c, **clean(PROMPTS[c], {c: v if c.startswith("fat") else None for c, v in TRUTH.items()})} for c in CALLS])
     assert decide(r, {"weights": [0.0] * len(FEATURES), "line": 2})["salt|100g"]["reason"] == NOT_PRINTED  # two numbers are no table
 

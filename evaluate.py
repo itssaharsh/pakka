@@ -8,30 +8,17 @@
 import argparse, json, pathlib
 
 from pakka.data import FINAL, ROOT, load_pages, load_reads
-from pakka.decide import FROZEN, decide, signals, trust
+from pakka.decide import FROZEN, by_token_probability, decide, simple
 from pakka.fit import PROMISE, freeze, redraws, upper_limit
-from pakka.score import ABSTAIN, ACCEPT, NOT_PRINTED, REVIEW, UNREADABLE, count, curve, judge, with_ranges
+from pakka.score import count, curve, judge, with_ranges
 from pakka.values import same
 
 
-def simple(first, accept):
-    """A baseline: take the first reading, accept where accept(cell) says so, send the rest to a person."""
-    out = {}
-    for c in first:
-        a = first[c]
-        if a["value"] is None:
-            out[c] = {"status": ABSTAIN, "value": None, "reason": UNREADABLE if a["unclear"] else NOT_PRINTED}
-        else:
-            out[c] = {"status": ACCEPT if accept(c) else REVIEW, "value": list(a["value"]), "reason": ""}
-    return out
-
-
 def methods(r, frozen):
-    only = frozen["probability_only"]  # its cut-off was set on the same tuning pages, with the same promise
     return {
         "Patram alone, always accepted": simple(r["plain"], lambda c: True),
         "Patram with its own 'unclear'": simple(r["first"], lambda c: True),
-        "Token probability, with a cut-off": simple(r["first"], lambda c: trust(signals(r)[0][c], only["weights"]) >= only["line"]),
+        "Token probability, with a cut-off": by_token_probability(r, frozen["probability_only"]),  # its cut-off was set on the same tuning pages, with the same promise
         "Two ways of asking agree": simple(r["first"], lambda c: same(r["first"][c]["value"], r["second"][c]["value"])),
         "Pakka (ours)": decide(r, frozen),
     }

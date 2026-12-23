@@ -4,7 +4,7 @@ check() takes the values read from one page and says, for each cell, how many pr
 """
 from collections import defaultdict
 
-from pakka.values import COLUMNS, NUTRIENTS, Value, grams
+from pakka.values import COLUMNS, NUTRIENTS, Value, grams, same
 
 PER_GRAM = {"fat": 9, "carbohydrate": 4, "protein": 4}
 
@@ -71,6 +71,13 @@ def _g(v):
     return grams(Value(1, v.unit))
 
 
+def _same_numbers_twice(values):
+    """One column read into both places. It is the serving that is marked: the law in the EU and in India asks for the amounts per 100 g."""
+    both = [(values[f"{n}|100g"], values[f"{n}|serving"]) for n in NUTRIENTS if f"{n}|100g" in values and f"{n}|serving" in values]
+    both = [same(a, b) for a, b in both if a.number > 0 and not a.less_than]
+    return sum(both) >= 2 and sum(both) > len(both) / 2
+
+
 def _columns_agree(values, backed, broken):
     """Per serving divided by per 100 g must be the same number on every row."""
     rows = {}
@@ -80,6 +87,11 @@ def _columns_agree(values, backed, broken):
             scale = 1.0 if n.startswith("energy") else _g(b) / _g(a)
             (alo, ahi), (blo, bhi) = span(a), span(b)
             rows[n] = (blo / ahi * scale * 0.99, bhi / alo * scale * 1.01 if alo > 0 else float("inf"))
+    if _same_numbers_twice(values):
+        for n in NUTRIENTS:
+            if f"{n}|serving" in values:
+                broken[f"{n}|serving"].append("the same numbers stand in both columns, so the packet probably prints only one")
+        return
     if len(rows) < 3:
         return
     best = max((lo for lo, _ in rows.values()), key=lambda f: sum(lo <= f <= hi for lo, hi in rows.values()))

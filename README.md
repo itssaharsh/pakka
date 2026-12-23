@@ -19,7 +19,7 @@ pip install -r requirements.txt
 export PYTHONPATH=.
 
 # 1. fetch the photos (about 1.1 GB) and build the same test pages
-python scripts/build_sets.py && python scripts/build_india.py && python scripts/build_receipts.py && python scripts/make_stress.py
+PYTHONPATH=. python scripts/build_sets.py && PYTHONPATH=. python scripts/build_india.py && PYTHONPATH=. python scripts/build_receipts.py && PYTHONPATH=. python scripts/make_stress.py
 
 # 2. start Patram as its own page shows (vllm_patch/launch_vllm.sh), then
 export PATRAM_URL=http://localhost:8000

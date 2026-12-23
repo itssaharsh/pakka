@@ -5,7 +5,7 @@
 import json, math, random
 
 from pakka.data import load_pages, load_reads
-from pakka.decide import FEATURES, FROZEN, decide, signals, trust
+from pakka.decide import FEATURES, FROZEN, by_token_probability, decide, signals, trust
 from pakka.score import ACCEPT, count, judge
 from pakka.values import same
 
@@ -46,14 +46,14 @@ def upper_limit(per_page, draws):
     return max(binomial_upper(sum(p[0] for p in per_page), sum(p[1] for p in per_page)), redrawn[int(0.95 * len(draws))])
 
 
-def choose_line(pages, reads, weights):
+def choose_line(pages, reads, weights, method=decide, **how):
     """The loosest cut-off whose upper limit still keeps the promise."""
     trusts = sorted({math.floor(1000 * trust(f, weights)) / 1000 for p in pages for f in signals(reads[p["page"]])[0].values()}, reverse=True)
     steps = trusts[:: max(1, len(trusts) // 150)]
     draws = redraws(pages)
     judged, printed, best = [], sum(p["truth"][c] is not None for p in pages for c in p["cells"]), None
     for p in pages:  # with the line at 0 every value that could ever be accepted is; None marks answers the line does not touch
-        a = decide(reads[p["page"]], {"weights": weights, "line": 0.0})
+        a = method(reads[p["page"]], {"weights": weights, "line": 0.0, **how})
         judged.append([(a[c]["trust"] if a[c]["status"] == ACCEPT else None, judge(a[c], p["truth"][c])) for c in p["cells"]])
     for line in steps:
         per_page = []
@@ -72,11 +72,11 @@ def choose_line(pages, reads, weights):
 
 def freeze(fit_pages, fit_reads, line_pages, line_reads):
     """Everything together, and the same again with one signal switched off, so nothing is left to choose once the final pages are open."""
-    def one(without=()):
+    def one(without=(), method=decide, **how):
         weights = fit_weights(fit_pages, fit_reads, without)
-        return {"weights": weights, **choose_line(line_pages, line_reads, weights)}
-    return {"features": FEATURES, "promise": PROMISE, **one(), "without": {name: one(features) for name, features in SIGNALS.items()},
-            "probability_only": one([f for f in FEATURES if f not in ("bias", "token_probability")])}
+        return {"weights": weights, **how, **choose_line(line_pages, line_reads, weights, method, **how)}
+    return {"features": FEATURES, "promise": PROMISE, **one(), "without": {name: one(features, **({"rules": False} if "breaks_a_rule" in features else {})) for name, features in SIGNALS.items()},
+            "probability_only": one([f for f in FEATURES if f not in ("bias", "token_probability")], by_token_probability)}
 
 
 def main():
