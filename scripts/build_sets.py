@@ -3,7 +3,7 @@
 Writes data/sets/<split>.jsonl with draft labels and copies the photos to data/cache/images/.
 Drafts come from the dataset's own field labels; their text was machine-read, so every final-test value is checked by eye later.
 """
-import hashlib, io, json, pathlib, re
+import csv, hashlib, io, json, pathlib, re
 
 import duckdb
 from PIL import Image, ImageOps
@@ -48,10 +48,39 @@ def draft_cells(ents):
             continue
         cell = f"{FIELD[nutrient]}|{column.lower()}"
         text = re.sub(r"^[Oo](?=\s*m?g)", "0", e["text"].strip().lstrip(".… "))
+        if nutrient == "ENERGY_KJ":
+            text = re.sub(r"(\d)\s*[kK](?![cC])[^\d\s/]?", r"\1 kJ", text)  # the machine text often says kl or k) for kJ
         value = parse(text, FIELD[nutrient])
         if cell not in cells:  # a page can print the table twice; the first one counts
             cells[cell] = {"text": text, "value": value and list(value), "box": e["box"]}
+    for column in ("100g", "serving"):  # '1099kJ/266kcal' is often marked once, as kJ only
+        kj, kcal = cells.get(f"energy_kj|{column}"), cells.get(f"energy_kcal|{column}")
+        both = kj and re.search(r"(\d[\d ]*)\s*k?cal", kj["text"].split("/")[-1], re.I)
+        if both and "/" in kj["text"] and (kcal is None or kcal["value"] is None):
+            cells[f"energy_kcal|{column}"] = {"text": kj["text"], "value": list(parse(both[1] + " kcal", "energy_kcal")), "box": kj["box"]}
     return cells
+
+
+def corrections():
+    """What the photo really says, wherever the draft label had it wrong. An empty 'printed' means the value is not on the page."""
+    out = {}
+    with open(ROOT / "data/sets/corrections.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            out.setdefault(r["page"], []).append(r)
+    return out
+
+
+def correct(page, fixes):
+    for r in fixes:
+        nutrient, cell = r["cell"].split("|")[0], r["cell"]
+        if not r["printed"]:
+            page["cells"].pop(cell)
+            continue
+        value = parse(r["printed"], nutrient)
+        if value is None:
+            raise ValueError(f"cannot read the correction {r}")
+        old = page["cells"].get(cell) or page["cells"][r["box_of"]]  # a value nobody marked borrows a neighbour's box
+        page["cells"][cell] = {"text": r["printed"], "value": list(value), "box": old["box"], "corrected": True}
 
 
 def main():
@@ -80,11 +109,16 @@ def main():
     for name, n in SPLITS:
         groups[name] = train[at:at + n]
         at += n
+    fixes = corrections()
+    unknown = set(fixes) - {p["page"] for g in groups.values() for p in g}
+    if unknown:
+        raise SystemExit(f"corrections for pages we do not have: {sorted(unknown)}")
     (CACHE / "images").mkdir(exist_ok=True)
     for name, group in groups.items():
         with open(ROOT / f"data/sets/{name}.jsonl", "w") as f:
             for p in group:
                 raw = p.pop("raw")
+                correct(p, fixes.get(p["page"], []))
                 image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
                 p["size"] = image.size
                 image.save(CACHE / "images" / f"{p['page']}.jpg", quality=95)

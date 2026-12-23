@@ -8,7 +8,7 @@ CELLS = [f"{n}|{c}" for c in COLUMNS for n in NUTRIENTS]
 DEFAULT_UNIT = {"energy_kj": "kj", "energy_kcal": "kcal", "sodium": "mg"}  # everything else is grams
 
 _NUM = r"\d{1,3}(?:[ .,]\d{3})+(?!\d)|\d+(?:[.,]\d+)?"
-_VAL = re.compile(rf"(?P<lt><|≤|less than)?\s*(?P<num>{_NUM})\s*(?P<unit>kj|kcal|cal|mcg|µg|μg|ug|mg|gr|g|ml)?\b", re.I)
+_VAL = re.compile(rf"(?P<lt><|≤|less than)?\s*(?P<num>{_NUM})\s*(?:(?P<unit>kj|kcal|cal|mcg|µg|μg|ug|mg|gr|g|ml)(?![a-z]))?(?![.,]?\d)", re.I)
 
 
 class Value(NamedTuple):

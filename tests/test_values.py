@@ -16,6 +16,8 @@ from pakka.values import Value, parse, same
     ("62", "sodium", Value(62, "mg")),
     ("1546 kJ", "energy_kcal", None),
     ("0 gr", "fat", Value(0, "g")),
+    ("65.6q", "carbohydrate", Value(65.6, "g")),  # a misread unit must not eat the last digit
+    ("12.5gfat", "fat", Value(12.5, "g")),
     ("Traces", "salt", Value(0, "trace")),
     ("not printed", "fat", None),
     (None, "fat", None),
