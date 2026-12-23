@@ -5,7 +5,7 @@
 
   python -m pakka.patram fit line stress_tune india_tune receipts_tune      collect answers for the tuning pages into reads/
 """
-import argparse, base64, io, json, os, threading, urllib.request
+import argparse, base64, io, json, os, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageOps
@@ -59,8 +59,15 @@ class Server:
             {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(jpg.getvalue()).decode()}},
             {"type": "text", "text": prompt}]}]}
         request = urllib.request.Request(self.url, json.dumps(body).encode(), {"Content-Type": "application/json"})
-        with urllib.request.urlopen(request, timeout=600) as r:
-            choice = json.load(r)["choices"][0]
+        for left in range(60, -1, -1):  # vLLM can stop in the middle of a set and needs some minutes to come back
+            try:
+                with urllib.request.urlopen(request, timeout=600) as r:
+                    choice = json.load(r)["choices"][0]
+                break
+            except OSError as e:
+                if not left or getattr(e, "code", 500) < 500:
+                    raise
+                time.sleep(10)
         return {"text": choice["message"]["content"], "tokens": [[t["token"], round(t["logprob"], 5)] for t in choice["logprobs"]["content"]]}
 
 

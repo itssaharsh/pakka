@@ -160,6 +160,17 @@ def test_collect_saves_goes_on_and_keeps_failures_visible(server, tmp_path, monk
     assert all(c["unclear"] for c in reads[pages[2]["page"]]["first"].values())
 
 
+def test_a_server_that_comes_back_is_asked_again(server, monkeypatch):
+    ask, seen = server
+    real, fails, slept = patram.urllib.request.urlopen, [ConnectionResetError(), patram.urllib.error.HTTPError("", 500, "", {}, None)], []
+    monkeypatch.setattr(patram.time, "sleep", slept.append)
+    monkeypatch.setattr(patram.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(fails.pop()) if fails else real(*a, **k))
+    assert ask.ask(PHOTO, PROMPTS["first"])["text"] and len(seen) == 1 and slept == [10, 10]
+    fails.append(patram.urllib.error.HTTPError("", 400, "", {}, None))
+    with pytest.raises(patram.urllib.error.HTTPError):  # a question it refuses is not asked again
+        ask.ask(PHOTO, PROMPTS["first"])
+
+
 def test_final_sets_stay_closed_until_the_line_is_frozen(tmp_path, monkeypatch):
     monkeypatch.setattr(patram, "FROZEN", tmp_path / "frozen.json")
     with pytest.raises(SystemExit):
