@@ -1,9 +1,9 @@
 """Pages, their right answers, and Patram's saved raw answers."""
-import json, pathlib
+import csv, json, pathlib
 
 from pakka import food, receipt
 from pakka.reading import merge_looks, unread
-from pakka.values import Value
+from pakka.values import Value, parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CALLS = ["plain", "first", "second"]  # plain: no way out offered. first and second: two ways of asking, "unclear" allowed.
@@ -31,6 +31,20 @@ def load_pages(name):
             if v is None and c not in p.get("lost", ()):
                 unknown.add(c)
         out.append({"page": p["page"], "kind": p.get("kind", "photo"), "truth": truth, "cells": [c for c in truth if c not in unknown]})
+    return out
+
+
+def after_second_look(pages):
+    """The same pages with the right answers that changed when we checked them again after the final run. '?' is not scored, and cell '*' leaves the page out."""
+    changed = {}
+    for r in csv.DictReader(open(ROOT / "data/sets/second_look.csv")):
+        changed.setdefault(r["page"], {})[r["cell"]] = r["printed"]
+    out = []
+    for p in pages:
+        new = changed.get(p["page"], {})
+        if "*" not in new:
+            truth = {**p["truth"], **{c: None if text == "?" else parse(text, c.split("|")[0]) for c, text in new.items()}}
+            out.append({**p, "truth": truth, "cells": [c for c in p["cells"] if new.get(c) != "?"]})
     return out
 
 

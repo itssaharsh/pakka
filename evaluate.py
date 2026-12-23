@@ -7,7 +7,7 @@
 """
 import argparse, json, pathlib
 
-from pakka.data import FINAL, ROOT, load_pages, load_reads
+from pakka.data import FINAL, ROOT, after_second_look, load_pages, load_reads
 from pakka.decide import FROZEN, by_token_probability, decide, simple
 from pakka.fit import PROMISE, freeze, redraws, upper_limit
 from pakka.score import count, curve, judge, with_ranges
@@ -87,16 +87,18 @@ def draw(name, results, lines, path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(8, 5))
+    results = {m: r for m, r in results.items() if r["accepted_share"] > 0}  # a method that accepts nothing is in the table only
     left = min([0.3] + [r["accepted_share"] for r in results.values()])  # below this a few missed values swamp a handful of answers
     for (label, points), colour in zip(lines.items(), ("#8a8f98", "#0b6e4f")):
         points = [q for q in points if q[0] >= left]
         ax.plot([100 * q[0] for q in points], [100 * q[1] for q in points], color=colour, lw=2, label=label)
-    for (m, r), mark in zip(results.items(), ("X", "s", "^", "D", "o")):
-        ax.scatter(100 * r["accepted_share"], 100 * r["wrong_among_accepted"], marker=mark, s=90, zorder=3,
+    marks = {"Patram alone, always accepted": "X", "Patram with its own 'unclear'": "s", "Token probability, with a cut-off": "^", "Two ways of asking agree": "D", "Pakka (ours)": "o"}
+    for m, r in results.items():
+        ax.scatter(100 * r["accepted_share"], 100 * r["wrong_among_accepted"], marker=marks[m], s=90, zorder=3,
                    color="#0b6e4f" if "ours" in m else "#c0392b" if "always" in m else "#d08a1d", label=m + (" at our frozen line" if "ours" in m else ""))
     ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{FINAL.get(name, name)}: wrong answers against answers accepted", ylim=(0, None), xlim=(100 * left - 1, 101))
     ax.grid(alpha=0.25)
-    ax.legend(frameon=False)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
@@ -140,6 +142,9 @@ def main():
         reads = get(name, pages)
         everything[name] = report(name, pages, reads, frozen)
         draw(name, everything[name], curves(pages, reads, frozen), out / f"{name}.png")
+        checked = after_second_look(pages)
+        if checked != pages:
+            everything[f"{name}, after the second look"] = report(f"{FINAL[name]}, after the second look at the right answers", checked, reads, frozen)
         if name == "heldout":
             everything["heldout, one signal off"] = report("Held-out packets, one signal switched off", pages, reads, frozen, one_signal_off)
         if name == "stress":

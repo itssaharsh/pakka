@@ -1,6 +1,37 @@
 # How we test, written before any result
 
-Written 23 December 2026, before Patram 1.5 had been run once on any page here. Later changes are listed at the bottom, with the reason.
+Written 23 December 2026, before Patram 1.5 had been run once on any page here. Later changes are listed at the bottom, with the reason. Only the next section was added afterwards.
+
+## Results, 24 December 2026
+
+**The promise of 1% was kept on the pages where we set the cut-off, but not on the final pages.** On 158 held-out packets Patram alone is wrong in 11.1% of its answers. With Pakka 2.2% of the accepted answers are wrong, and 78.7% of the printed values are accepted. That is a fifth of the error rate, and still twice what we promised.
+
+| Final set, run once | Patram alone, wrong | Pakka, wrong among accepted | Printed values accepted | Sent to a person |
+|---|---|---|---|---|
+| **Held-out packets**, 158 | 189 of 1,703 = 11.1% (7.5 to 15.1) | **29 of 1,313 = 2.2%** (0.5 to 4.8) | 78.7% | 33.7% |
+| Benchmark test half, 43 | 42 of 468 = 9.0% (2.2 to 18.2) | 0 of 392 | 87.1% | 27.9% |
+| Indian packets, 106 | 309 of 935 = 33.0% (24.3 to 42.1) | **74 of 631 = 11.7%** (6.3 to 17.8) | 66.2% | 45.7% |
+| Damaged copies, 256 | 650 of 2,628 = 24.7% (20.4 to 29.6) | 39 of 1,561 = 2.5% (1.4 to 3.8) | 65.0% | 54.0% |
+| Receipts, 100, nothing learned again | 55 of 366 = 15.0% (10.1 to 20.2) | 7 of 260 = 2.7% (1.1 to 4.7) | 74.1% | 38.7% |
+
+In brackets: 95% ranges. All sets ran on one NVIDIA A10G with the same settings. All other methods, the damaged copies one by one, and each signal switched off are printed by `python evaluate.py`.
+
+- **Against the best simple rule.** If token probability alone accepts the same share of the held-out values, 9.6% of its answers are wrong, against 2.2%. No simple rule kept 1% on the line pages.
+- **Where it fails, held-out.** The 29 errors sit on 8 of the 158 packets, and 14 of them on one bag of rice. Its table never says what amount the numbers are for. Patram put them under "per serving", and Pakka accepted them. It should have asked a person. Five more, on two packets, are a "g" read as a "9": 6,9 g comes back as 6.99 in every way of asking, so agreement does not help.
+- **Where it fails, India.** Our promise does not hold there at all. 43 of the 74 errors come from 7 packets where Patram returned an empty table and Pakka said "not printed". (There were 15 empty tables; the other 8 went to a person.) On 6 of the 7 the third question, about the headings, did bring back numbers, so the warning was in our hands and the code did not use it. We saw this only in the final run and have not changed it, because after the final run nothing is tuned.
+- **What each signal is worth, held-out.** Without the packet's own sums almost nothing can be accepted under the same promise. Without the second look 75.9% is accepted, without the second way of asking 72.5%, without token probability 69.1%.
+- **What we would do next.** Never say "not printed" when the headings question returned numbers, and send a table to a person when no heading says what amount it is for.
+
+**The right answers, looked at again.** As promised below, we checked every value where the label differed from Patram or Pakka (1,129) and 200 random ones where all agreed, mixed, on 292 photos. The readers were AI agents (Claude) that did not see the label and did not know which kind a value was. They gave the same answer as the label on 1,099 of the 1,129 and on 199 of the 200. We looked at the other 31 ourselves (again Claude, by eye). One label was right. Three had missed a value that is printed: the sodium of one packet and two energy values at the edge of a photo. For the other 27 two answers can be defended, or the print is cut off, so they are not scored. 19 of those are on three packets that do not show what amount the numbers are for. We had left such packets out of the Indian set and the new line set, and missed them in the held-out set. To treat all pages alike, all 339 final food photos were checked for this; there are only these three. All changes are in `data/sets/second_look.csv`. No person has checked these labels yet.
+
+| | Before (our main numbers) | After the second look |
+|---|---|---|
+| Held-out, Pakka | 29 of 1,313 = 2.2% (0.5 to 4.8), 78.7% accepted | 15 of 1,290 = 1.2% (0.3 to 2.2), 79.3% accepted |
+| Held-out, Patram alone | 11.1% (7.5 to 15.1) | 10.0% (6.6 to 14.0) |
+| Damaged copies, Pakka | 39 of 1,561 = 2.5% | 41 of 1,563 = 2.6% |
+| Receipts, Pakka | 7 of 260 = 2.7% | 6 of 258 = 2.3% |
+
+We quote the numbers from before, because the largest change, leaving out the bag of rice, helps us and was decided after we had seen the result. 1% is not kept either way.
 
 ## The task
 

@@ -1,4 +1,4 @@
-from pakka.data import load_pages
+from pakka.data import after_second_look, load_pages
 from pakka.values import CELLS, Value
 
 
@@ -17,6 +17,15 @@ def test_indian_packets_are_split_and_unread_values_are_left_out():
     milk = next(p for p in tune + final if p["page"] == "india-8901542011702")  # its only sugar row says "sucrose", so sugars is not scored
     assert milk["truth"]["carbohydrate|serving"] == Value(31.5, "g") and "sugars|100g" not in milk["cells"]
     assert "salt|100g" in milk["cells"] and milk["truth"]["salt|100g"] is None  # not printed, and that is scored
+
+
+def test_second_look_changes_only_what_it_lists():
+    before = {p["page"]: p for p in load_pages("heldout")}
+    after = {p["page"]: p for p in after_second_look(list(before.values()))}
+    assert set(before) - set(after) == {"off-3760184322172-2", "off-3700798004767-2", "off-5034444115452-3"}  # they do not say what amount the numbers are for
+    pot = after["off-20961749-2"]
+    assert pot["truth"]["energy_kcal|serving"] == Value(236.0, "kcal") and "fat|serving" not in pot["cells"]
+    assert sum(after[n] != before[n] for n in after) == 2
 
 
 def test_no_packet_sits_in_two_sets():

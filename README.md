@@ -8,7 +8,23 @@ Pakka reads the nutrition table on a food packet with [Patram 1.5](https://huggi
 
 Patram does all the reading. Plain code then decides how far to trust each number: do two ways of asking agree, do the packet's own sums add up, and does a second, enlarged look show the same thing.
 
-**State on 24 December 2026: the second check passed, and the final test is running.** Our first check failed: on 238 tuning pages Pakka accepted 82.8% of the values with 4.2% wrong, and our promise is at most 1%. Patram had filled columns without knowing what they are for. We now ask it for the printed headings as well. On 350 new packets Pakka accepts 81.2% with 0.66% wrong (upper limit just under 1%), where Patram alone is wrong in 11.5% of its answers. The whole story is in [EVALUATION.md](EVALUATION.md) under "Changes". Patram's raw answers are in `reads/`.
+## What came out
+
+**On 158 packets nobody had tuned on, Patram alone is wrong in 11.1% of its answers. Of the answers Pakka accepts, 2.2% are wrong. We had promised 1%, so we missed our own mark.** Pakka accepts 78.7% of the printed values and sends the rest to a person.
+
+| Final set, run once | Patram alone, wrong | Pakka, wrong among accepted (95% range) | Printed values accepted |
+|---|---|---|---|
+| Held-out packets, 158 | 11.1% | **2.2%** (0.5 to 4.8) | 78.7% |
+| Benchmark test half, 43 | 9.0% | 0 of 392 | 87.1% |
+| Indian packets, 106 | 33.0% | **11.7%** (6.3 to 17.8) | 66.2% |
+| Blurred, cut, stamped and other damaged copies, 256 | 24.7% | 2.5% (1.4 to 3.8) | 65.0% |
+| Shop receipts, 100, nothing learned again | 15.0% | 2.7% (1.1 to 4.7) | 74.1% |
+
+**Do not rely on it for Indian packets yet.** Most errors there come from 7 packets where Patram returned an empty table and Pakka believed it.
+
+![Wrong answers against answers accepted, held-out packets](results/heldout.png)
+
+Our first check, on other pages, failed with 4.2% wrong. What that taught us, where Pakka fails now, and how the right answers were checked is in [EVALUATION.md](EVALUATION.md). Patram's raw answers are in `reads/`.
 
 ## Try it
 
