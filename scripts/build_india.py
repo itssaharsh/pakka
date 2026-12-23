@@ -42,8 +42,8 @@ def cells(pick):
     return out
 
 
-def fetch(pick):
-    path = ROOT / f"data/cache/images/india-{pick['barcode']}.jpg"
+def fetch(pick, prefix="india"):
+    path = ROOT / f"data/cache/images/{prefix}-{pick['barcode']}.jpg"
     for wait in (1, 5, 0):
         if path.exists():
             return path
@@ -55,19 +55,20 @@ def fetch(pick):
     raise SystemExit(f"could not fetch {pick['source']}")
 
 
-def main():
-    with open(ROOT / "data/sets/india_picks.csv", newline="") as f:
+def write_set(name, prefix, tuning=None):
+    """From data/sets/<name>_picks.csv to data/sets/<name>.jsonl. tuning: how many of the first packets are for tuning; None when the set has one part."""
+    with open(ROOT / f"data/sets/{name}_picks.csv", newline="") as f:
         kept = [p for p in csv.DictReader(f) if not p["left_out"]]
     (ROOT / "data/cache/images").mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(3) as pool:
-        photos = list(pool.map(fetch, kept))
-    tuning = len(kept) // 3
-    with open(ROOT / "data/sets/india.jsonl", "w") as f:
+        photos = list(pool.map(lambda p: fetch(p, prefix), kept))
+    with open(ROOT / f"data/sets/{name}.jsonl", "w") as f:
         for i, (pick, photo) in enumerate(zip(kept, photos)):
-            f.write(json.dumps({"page": photo.stem, "barcode": pick["barcode"], "part": "tune" if i < tuning else "final", "source": pick["source"],
+            part = {} if tuning is None else {"part": "tune" if i < tuning else "final"}
+            f.write(json.dumps({"page": photo.stem, "barcode": pick["barcode"], **part, "source": pick["source"],
                                 "sha256": hashlib.sha256(photo.read_bytes()).hexdigest(), "size": ImageOps.exif_transpose(Image.open(photo)).size,
                                 "cells": cells(pick)}) + "\n")
-    print(f"{len(kept)} packets: {tuning} for tuning, {len(kept) - tuning} for the final test")
+    print(f"{name}: {len(kept)} packets")
 
 
 if __name__ == "__main__":
@@ -75,4 +76,4 @@ if __name__ == "__main__":
         for code, url in candidates(sys.argv[1], int(sys.argv[2])):
             print(code, url)
     else:
-        main()
+        write_set("india", "india", tuning=52)  # the first third

@@ -8,7 +8,7 @@ Pakka reads the nutrition table on a food packet with [Patram 1.5](https://huggi
 
 Patram does all the reading. Plain code then decides how far to trust each number: do two ways of asking agree, do the packet's own sums add up, and does a second, enlarged look show the same thing.
 
-**State on 23 December 2026: Patram has not been run on these pages yet, so there are no results here.** How the test works was written first, in [EVALUATION.md](EVALUATION.md).
+**State on 23 December 2026: the first check failed, and the final test pages are still closed.** On 238 tuning pages Patram alone was wrong in 12.0% of its answers. Pakka accepted 82.8% of the values with 4.2% wrong. Our promise is at most 1%, so we did not open the final pages. What went wrong, and what we changed, is in [EVALUATION.md](EVALUATION.md) under "Changes". Patram's raw answers are in `reads/`.
 
 ## Try it
 
