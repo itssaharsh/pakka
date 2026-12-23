@@ -2216,5 +2216,489 @@
     0.45774647887323944
    ]
   }
+ },
+ "india2": {
+  "Patram alone, always accepted": {
+   "cells": 2537,
+   "alone": 2537,
+   "silent": 475,
+   "printed": 1020,
+   "accepted": 933,
+   "wrong_accept": 214,
+   "empty_ok": 1343,
+   "person": 0,
+   "printed_accepted": 759,
+   "wrong_among_accepted": 0.39782244556113905,
+   "accepted_share": 0.7441176470588236,
+   "sent_to_person": 0.0,
+   "wrong_among_accepted_range": [
+    0.3219895287958115,
+    0.47153024911032027
+   ],
+   "accepted_share_range": [
+    0.6679920477137177,
+    0.8139321723189734
+   ],
+   "sent_to_person_range": [
+    0.0,
+    0.0
+   ]
+  },
+  "Patram with its own 'unclear'": {
+   "cells": 2537,
+   "alone": 2408,
+   "silent": 454,
+   "printed": 1020,
+   "accepted": 1101,
+   "wrong_accept": 292,
+   "empty_ok": 1145,
+   "person": 129,
+   "printed_accepted": 850,
+   "wrong_among_accepted": 0.3594615993665875,
+   "accepted_share": 0.8333333333333334,
+   "sent_to_person": 0.09267241379310345,
+   "wrong_among_accepted_range": [
+    0.2931726907630522,
+    0.42868654311039484
+   ],
+   "accepted_share_range": [
+    0.7719132893496701,
+    0.8906403940886699
+   ],
+   "sent_to_person_range": [
+    0.04215976331360947,
+    0.1479663394109397
+   ]
+  },
+  "Token probability, with a cut-off": {
+   "cells": 2537,
+   "alone": 1307,
+   "silent": 162,
+   "printed": 1020,
+   "accepted": 0,
+   "wrong_accept": 0,
+   "empty_ok": 1145,
+   "person": 1230,
+   "printed_accepted": 0,
+   "wrong_among_accepted": 1.0,
+   "accepted_share": 0.0,
+   "sent_to_person": 0.8836206896551724,
+   "wrong_among_accepted_range": [
+    1.0,
+    1.0
+   ],
+   "accepted_share_range": [
+    0.0,
+    0.0
+   ],
+   "sent_to_person_range": [
+    0.8384379785604901,
+    0.924791086350975
+   ]
+  },
+  "Two ways of asking agree": {
+   "cells": 2537,
+   "alone": 2119,
+   "silent": 278,
+   "printed": 1020,
+   "accepted": 812,
+   "wrong_accept": 116,
+   "empty_ok": 1145,
+   "person": 418,
+   "printed_accepted": 701,
+   "wrong_among_accepted": 0.28542094455852157,
+   "accepted_share": 0.6872549019607843,
+   "sent_to_person": 0.30028735632183906,
+   "wrong_among_accepted_range": [
+    0.2055299539170507,
+    0.3691860465116279
+   ],
+   "accepted_share_range": [
+    0.6094736842105263,
+    0.7604060913705584
+   ],
+   "sent_to_person_range": [
+    0.23360353721444363,
+    0.36937541974479515
+   ]
+  },
+  "Pakka, version 1": {
+   "cells": 2537,
+   "alone": 1603,
+   "silent": 108,
+   "printed": 1020,
+   "accepted": 692,
+   "wrong_accept": 57,
+   "empty_ok": 860,
+   "person": 934,
+   "printed_accepted": 640,
+   "wrong_among_accepted": 0.14535666218034993,
+   "accepted_share": 0.6274509803921569,
+   "sent_to_person": 0.5569469290399522,
+   "wrong_among_accepted_range": [
+    0.08452535760728218,
+    0.2190923317683881
+   ],
+   "accepted_share_range": [
+    0.5535372848948374,
+    0.6966824644549763
+   ],
+   "sent_to_person_range": [
+    0.4988066825775656,
+    0.6153846153846154
+   ]
+  },
+  "Pakka, version 2": {
+   "cells": 2537,
+   "alone": 1216,
+   "silent": 18,
+   "printed": 1020,
+   "accepted": 540,
+   "wrong_accept": 14,
+   "empty_ok": 672,
+   "person": 1321,
+   "printed_accepted": 529,
+   "wrong_among_accepted": 0.03308823529411765,
+   "accepted_share": 0.5186274509803922,
+   "sent_to_person": 0.7083109919571046,
+   "wrong_among_accepted_range": [
+    0.006012024048096192,
+    0.07622504537205081
+   ],
+   "accepted_share_range": [
+    0.44339622641509435,
+    0.5929791271347249
+   ],
+   "sent_to_person_range": [
+    0.6491228070175439,
+    0.7640449438202247
+   ]
+  },
+  "version 1 made stricter": {
+   "accepted_share": 0.5186274509803922,
+   "wrong_among_accepted": 0.13442622950819672,
+   "line": 0.97117840339645
+  }
+ },
+ "india2, without packets that do not say the amount": {
+  "Patram alone, always accepted": {
+   "cells": 2517,
+   "alone": 2517,
+   "silent": 474,
+   "printed": 1020,
+   "accepted": 932,
+   "wrong_accept": 213,
+   "empty_ok": 1324,
+   "person": 0,
+   "printed_accepted": 759,
+   "wrong_among_accepted": 0.39731768650461025,
+   "accepted_share": 0.7441176470588236,
+   "sent_to_person": 0.0,
+   "wrong_among_accepted_range": [
+    0.3238434163701068,
+    0.4759898904802022
+   ],
+   "accepted_share_range": [
+    0.6663254861821903,
+    0.8136704119850188
+   ],
+   "sent_to_person_range": [
+    0.0,
+    0.0
+   ]
+  },
+  "Patram with its own 'unclear'": {
+   "cells": 2517,
+   "alone": 2408,
+   "silent": 454,
+   "printed": 1020,
+   "accepted": 1101,
+   "wrong_accept": 292,
+   "empty_ok": 1145,
+   "person": 109,
+   "printed_accepted": 850,
+   "wrong_among_accepted": 0.3594615993665875,
+   "accepted_share": 0.8333333333333334,
+   "sent_to_person": 0.0794460641399417,
+   "wrong_among_accepted_range": [
+    0.2936689549961861,
+    0.42935206869633097
+   ],
+   "accepted_share_range": [
+    0.7708947885939036,
+    0.8883888388838884
+   ],
+   "sent_to_person_range": [
+    0.034324942791762014,
+    0.12900874635568513
+   ]
+  },
+  "Token probability, with a cut-off": {
+   "cells": 2517,
+   "alone": 1307,
+   "silent": 162,
+   "printed": 1020,
+   "accepted": 0,
+   "wrong_accept": 0,
+   "empty_ok": 1145,
+   "person": 1210,
+   "printed_accepted": 0,
+   "wrong_among_accepted": 1.0,
+   "accepted_share": 0.0,
+   "sent_to_person": 0.8819241982507289,
+   "wrong_among_accepted_range": [
+    1.0,
+    1.0
+   ],
+   "accepted_share_range": [
+    0.0,
+    0.0
+   ],
+   "sent_to_person_range": [
+    0.8342085521380345,
+    0.9231884057971015
+   ]
+  },
+  "Two ways of asking agree": {
+   "cells": 2517,
+   "alone": 2119,
+   "silent": 278,
+   "printed": 1020,
+   "accepted": 812,
+   "wrong_accept": 116,
+   "empty_ok": 1145,
+   "person": 398,
+   "printed_accepted": 701,
+   "wrong_among_accepted": 0.28542094455852157,
+   "accepted_share": 0.6872549019607843,
+   "sent_to_person": 0.29008746355685133,
+   "wrong_among_accepted_range": [
+    0.20474777448071216,
+    0.36947791164658633
+   ],
+   "accepted_share_range": [
+    0.6090909090909091,
+    0.7611524163568774
+   ],
+   "sent_to_person_range": [
+    0.2213352685050798,
+    0.35609756097560974
+   ]
+  },
+  "Pakka, version 1": {
+   "cells": 2517,
+   "alone": 1603,
+   "silent": 108,
+   "printed": 1020,
+   "accepted": 692,
+   "wrong_accept": 57,
+   "empty_ok": 860,
+   "person": 914,
+   "printed_accepted": 640,
+   "wrong_among_accepted": 0.14535666218034993,
+   "accepted_share": 0.6274509803921569,
+   "sent_to_person": 0.5515992757996379,
+   "wrong_among_accepted_range": [
+    0.08583106267029973,
+    0.22356091030789826
+   ],
+   "accepted_share_range": [
+    0.55599603567889,
+    0.6946050096339114
+   ],
+   "sent_to_person_range": [
+    0.4898348157560356,
+    0.6081000595592615
+   ]
+  },
+  "Pakka, version 2": {
+   "cells": 2517,
+   "alone": 1216,
+   "silent": 18,
+   "printed": 1020,
+   "accepted": 540,
+   "wrong_accept": 14,
+   "empty_ok": 672,
+   "person": 1301,
+   "printed_accepted": 529,
+   "wrong_among_accepted": 0.03308823529411765,
+   "accepted_share": 0.5186274509803922,
+   "sent_to_person": 0.7051490514905149,
+   "wrong_among_accepted_range": [
+    0.005758157389635317,
+    0.07439824945295405
+   ],
+   "accepted_share_range": [
+    0.44433399602385687,
+    0.5875118259224219
+   ],
+   "sent_to_person_range": [
+    0.6446327683615819,
+    0.7597471022128557
+   ]
+  }
+ },
+ "new2": {
+  "Patram alone, always accepted": {
+   "cells": 2152,
+   "alone": 2152,
+   "silent": 115,
+   "printed": 1057,
+   "accepted": 1069,
+   "wrong_accept": 83,
+   "empty_ok": 1051,
+   "person": 0,
+   "printed_accepted": 1025,
+   "wrong_among_accepted": 0.1044504995458674,
+   "accepted_share": 0.9697256385998108,
+   "sent_to_person": 0.0,
+   "wrong_among_accepted_range": [
+    0.056695992179863146,
+    0.15823970037453183
+   ],
+   "accepted_share_range": [
+    0.9407265774378585,
+    0.9910625620655412
+   ],
+   "sent_to_person_range": [
+    0.0,
+    0.0
+   ]
+  },
+  "Patram with its own 'unclear'": {
+   "cells": 2152,
+   "alone": 2139,
+   "silent": 139,
+   "printed": 1057,
+   "accepted": 1113,
+   "wrong_accept": 119,
+   "empty_ok": 1006,
+   "person": 13,
+   "printed_accepted": 1037,
+   "wrong_among_accepted": 0.12268314210061783,
+   "accepted_share": 0.9810785241248817,
+   "sent_to_person": 0.011343804537521814,
+   "wrong_among_accepted_range": [
+    0.07745865970409051,
+    0.1714046822742475
+   ],
+   "accepted_share_range": [
+    0.9601226993865031,
+    0.9971537001897534
+   ],
+   "sent_to_person_range": [
+    0.0,
+    0.03194321206743567
+   ]
+  },
+  "Token probability, with a cut-off": {
+   "cells": 2152,
+   "alone": 1026,
+   "silent": 20,
+   "printed": 1057,
+   "accepted": 0,
+   "wrong_accept": 0,
+   "empty_ok": 1006,
+   "person": 1126,
+   "printed_accepted": 0,
+   "wrong_among_accepted": 1.0,
+   "accepted_share": 0.0,
+   "sent_to_person": 0.9825479930191972,
+   "wrong_among_accepted_range": [
+    1.0,
+    1.0
+   ],
+   "accepted_share_range": [
+    0.0,
+    0.0
+   ],
+   "sent_to_person_range": [
+    0.9629302736098853,
+    0.9974204643164231
+   ]
+  },
+  "Two ways of asking agree": {
+   "cells": 2152,
+   "alone": 1810,
+   "silent": 65,
+   "printed": 1057,
+   "accepted": 784,
+   "wrong_accept": 45,
+   "empty_ok": 1006,
+   "person": 342,
+   "printed_accepted": 756,
+   "wrong_among_accepted": 0.08084577114427861,
+   "accepted_share": 0.7152317880794702,
+   "sent_to_person": 0.29842931937172773,
+   "wrong_among_accepted_range": [
+    0.03924221921515562,
+    0.12643678160919541
+   ],
+   "accepted_share_range": [
+    0.627927927927928,
+    0.7920883164673413
+   ],
+   "sent_to_person_range": [
+    0.21739130434782608,
+    0.38535800482703136
+   ]
+  },
+  "Pakka, version 1": {
+   "cells": 2152,
+   "alone": 1727,
+   "silent": 17,
+   "printed": 1057,
+   "accepted": 863,
+   "wrong_accept": 16,
+   "empty_ok": 863,
+   "person": 425,
+   "printed_accepted": 853,
+   "wrong_among_accepted": 0.019675925925925927,
+   "accepted_share": 0.8070009460737938,
+   "sent_to_person": 0.3297129557796742,
+   "wrong_among_accepted_range": [
+    0.0047562425683709865,
+    0.03930635838150289
+   ],
+   "accepted_share_range": [
+    0.7456479690522244,
+    0.8633484162895928
+   ],
+   "sent_to_person_range": [
+    0.25107604017216645,
+    0.4059561128526646
+   ]
+  },
+  "Pakka, version 2": {
+   "cells": 2152,
+   "alone": 1522,
+   "silent": 5,
+   "printed": 1057,
+   "accepted": 724,
+   "wrong_accept": 5,
+   "empty_ok": 798,
+   "person": 630,
+   "printed_accepted": 724,
+   "wrong_among_accepted": 0.006906077348066298,
+   "accepted_share": 0.684957426679281,
+   "sent_to_person": 0.465288035450517,
+   "wrong_among_accepted_range": [
+    0.0,
+    0.016717325227963525
+   ],
+   "accepted_share_range": [
+    0.6113105924596051,
+    0.7581818181818182
+   ],
+   "sent_to_person_range": [
+    0.37594553706505296,
+    0.5457875457875457
+   ]
+  },
+  "version 1 made stricter": {
+   "accepted_share": 0.684957426679281,
+   "wrong_among_accepted": 0.01098901098901099,
+   "line": 0.9686667726318142
+  }
  }
 }
