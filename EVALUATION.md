@@ -24,13 +24,13 @@ Someone with diabetes or kidney disease eats by these numbers. A label that says
 | line | same source, other packets | 240 | choosing the line above which we accept |
 | held-out | same source, other packets | 158 | final test, run once |
 | benchmark test | the dataset's own test half, English pages | 43 | final test, run once |
-| Indian packets | phone photos of packets sold in India, Open Food Facts | up to 120, a third for tuning | final test on the rest |
+| Indian packets | phone photos of packets sold in India, Open Food Facts | 158 | final test on 106 packets, tuning on 52 |
 | receipts | CORD v2: validation half for tuning, test half for the final run | 100 + 100 | does the same method carry over to another kind of page |
 | stress | our own damaged copies of 44 other packets | 44 x 8 | final test on 32 packets, tuning on 12 |
 
 - **Benchmark:** [openfoodfacts/nutrient-detection-layout](https://huggingface.co/datasets/openfoodfacts/nutrient-detection-layout). Its page says: "The dataset (including the images) are licensed under the Creative Commons Attribution Share Alike license (CC-BY-SA 3.0)."
 - **Receipts:** [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2), marked cc-by-4.0 there. [Its makers' page](https://github.com/clovaai/cord) says: "This work is licensed under a Creative Commons Attribution 4.0 International License."
-- **Indian packets:** Open Food Facts photos, "available under the Creative Commons Attribution ShareAlike licence"; the database is under the Open Database License.
+- **Indian packets:** Open Food Facts photos, "available under the Creative Commons Attribution ShareAlike licence"; the database is under the Open Database License. We took packets with India as their only country and a barcode starting 890, in the order of a hash of the barcode, from a part of the public dump, and looked at the first 180. Of these, 22 were left out: 10 photos show no nutrition table, 5 have a serving of 100 g or ml or one column that means both, 2 do not show what amount the numbers are for, 2 are too dark or blurred for anyone, 2 carry the same label as an earlier packet, and 1 was not a photo of a packet. Each reason is in `data/sets/india_picks.csv`.
 - **English page** means: at least three words from a fixed list of English label words appear on it (the list is in `scripts/build_sets.py`). Patram's model card lists English and mixed-English pages. We did not look at any Patram output to choose pages.
 - **Splits are by packet,** in the order of a hash of the barcode. A packet never sits in two sets.
 - Nothing is trained on test pages. Patram's weights are not changed at all.
@@ -43,10 +43,11 @@ The benchmark's people marked *where* each value is. The text of each value was 
 2. Every value in the final test sets is checked against the photo, enlarged where the print is small or doubtful. Each correction is in `data/sets/corrections.csv`. This happens before Patram's answers on those pages are opened. The checking was done by an AI agent (Claude) looking at the photos, not by a person. If a person re-checks a sample, we will say how many and what they found.
 3. After the final run we look again at every value where Patram and the label differ, **and** at a random 200 where they agree. If the second look changes a label, both numbers, before and after, are published.
 
-Three rules for odd cases, set before any Patram answer was seen:
+Four rules for odd cases, set before any Patram answer was seen:
 
 - A value that is printed but cannot be made out in the photo, because of glare or a smudge, is not scored. Nobody knows the right answer. On the stress pages this does not apply to values our own damage removed: those are scored.
 - A page where one serving is exactly 100 g is left out of the final sets, because the same number is right in both columns.
+- Many Indian packets print only "added sugars". Sugars here means total sugars, so on those packets sugars is *not printed*. Where the only sugar row counts part of the sugar, such as "sugar (sucrose)", it is not scored, because two answers can be defended.
 - Some packets do not add up. We keep what is printed, not what it should have been.
 
 A value is right only if the number, the unit and any "<" sign all match what is printed. 500 mg equals 0.5 g. Nothing else is forgiven.
@@ -101,3 +102,4 @@ On the **line** set only, we take the loosest cut-off at which the upper 95% lim
 
 - 23 December, after the first version of this plan and before any Patram run: four final pages left out because a serving is exactly 100 g (held-out 161 to 158, benchmark test 44 to 43), and the three rules for odd cases added.
 - 23 December, before any Patram run: the second look is set off only by the packet's own sums failing or by the two ways of asking disagreeing, never by token probability. This is a simpler rule, set before any result. Token probability stays as one plain signal in the final score and as baseline 3.
+- 23 December, before any Patram run: the Indian set has 158 packets and not "up to 120", because that many usable photos came out of the first 180, and more pages make the final numbers firmer. Its right answers were read from the photos by an AI agent (Claude), then compared with the values volunteers had typed on Open Food Facts; where the two differed and it was not clear why, we looked at the photo again. The sugar rule was added to the odd cases, and all questions to Patram now say that sugars means total sugars.

@@ -6,17 +6,17 @@ from pakka.values import CELLS, Value
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CALLS = ["plain", "first", "second"]  # plain: no way out offered. first and second: two ways of asking, "unclear" allowed.
-FINAL = {"heldout": "Held-out packets", "bench_test": "Benchmark test half", "stress": "Stress set"}  # closed until the line is frozen
+FINAL = {"heldout": "Held-out packets", "bench_test": "Benchmark test half", "india": "Indian packets", "stress": "Stress set"}  # closed until the line is frozen
 
 
 def load_pages(name):
-    """[{page, kind, truth: {cell: Value or None}, cells: the ones we score}]. 'stress' is its final part, 'stress_tune' the part for tuning.
+    """[{page, kind, truth: {cell: Value or None}, cells: the ones we score}]. 'stress' and 'india' are their final parts, 'stress_tune' and 'india_tune' the parts for tuning.
     A value that is printed but that no person can read is not scored: nobody knows the right answer."""
-    file = "stress" if name.startswith("stress") else name
+    file, wanted = name.removesuffix("_tune"), "tune" if name.endswith("_tune") else "final"
     out = []
     for line in open(ROOT / f"data/sets/{file}.jsonl"):
         p = json.loads(line)
-        if file == "stress" and p["part"] != ("tune" if name == "stress_tune" else "final"):
+        if p.get("part", wanted) != wanted:
             continue
         truth, unknown = dict.fromkeys(CELLS), set()
         for c, v in p["cells"].items():
