@@ -1,0 +1,51 @@
+from pakka.rules import check
+from pakka.values import parse
+
+LABEL = {"energy_kj": ("2005 kJ", "802 kJ"), "energy_kcal": ("483 kcal", "193 kcal"), "fat": ("29.9g", "12.0g"), "saturated_fat": ("13.7g", "5.5g"),
+         "carbohydrate": ("27.9g", "11.2g"), "sugars": ("19.4g", "7.8g"), "fibre": ("21.8g", "8.7g"), "protein": ("14.7g", "5.9g"), "salt": ("0.20g", "0.08g")}
+
+
+def values(**changes):
+    out = {}
+    for n, (a, b) in LABEL.items():
+        out[f"{n}|100g"], out[f"{n}|serving"] = parse(a, n), parse(b, n)
+    for cell, text in changes.items():
+        n, _, col = cell.rpartition("_")
+        out[f"{n}|{'100g' if col == 'hundred' else col}"] = parse(text, n)
+    return out
+
+
+def test_a_real_label_backs_itself_up():  # figures from a packet in the public test half
+    backed, broken = check(values())
+    assert not broken
+    assert all(backed.get(f"{n}|100g", 0) >= 1 for n in LABEL if n != "salt")
+
+
+def test_lost_decimal_point_is_caught():
+    _, broken = check(values(sugars_hundred="1.94g"))
+    assert "the two columns do not match on this row" in broken["sugars|100g"]
+    assert "protein|100g" not in broken
+
+
+def test_wrong_column_adds_up_but_the_link_breaks():
+    serving_as_100g = {c: v for c, v in values().items() if c.endswith("serving")}
+    alone = {c.replace("serving", "100g"): v for c, v in serving_as_100g.items()}
+    assert not check(alone)[1]                                    # every sum still works out
+    mixed = values(protein_hundred="5.9g")
+    assert "protein|100g" in check(mixed)[1]
+
+
+def test_part_larger_than_whole():
+    _, broken = check({"fat|100g": parse("3 g", "fat"), "saturated_fat|100g": parse("13 g", "saturated_fat")})
+    assert "saturated_fat|100g" in broken
+
+
+def test_salt_and_sodium():
+    ok = {"salt|100g": parse("1.25 g", "salt"), "sodium|100g": parse("500 mg", "sodium")}
+    assert check(ok)[0] == {"salt|100g": 1, "sodium|100g": 1}
+    assert check({**ok, "sodium|100g": parse("50 mg", "sodium")})[1]
+
+
+def test_nothing_read_is_fine():
+    assert check({}) == ({}, {})
+    assert check({"fat|100g": None}) == ({}, {})

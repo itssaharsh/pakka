@@ -1,0 +1,95 @@
+"""The packet checks itself: the same facts are printed more than once, and parts cannot exceed the whole.
+
+check() takes the values read from one page and says, for each cell, how many printed facts back it up and which ones it breaks.
+"""
+from collections import defaultdict
+
+from pakka.values import COLUMNS, NUTRIENTS, Value, grams
+
+PER_GRAM = {"fat": 9, "carbohydrate": 4, "protein": 4}
+
+
+def half_step(v: Value) -> float:
+    """A printed 3.6 stands for anything from 3.55 to 3.65."""
+    digits = f"{v.number:.10f}".rstrip("0").partition(".")[2]
+    return 0.5 * 10 ** -len(digits)
+
+
+def span(v: Value):
+    if v.less_than:
+        return 0.0, v.number
+    return max(0.0, v.number - half_step(v)), v.number + half_step(v)
+
+
+def check(values):
+    """values: {cell: Value}. Returns ({cell: number of facts backing it}, {cell: [facts it breaks]})."""
+    backed, broken = defaultdict(int), defaultdict(list)
+    values = {c: v for c, v in values.items() if v is not None and v.unit != "trace"}
+
+    def result(ok, cells, why):
+        for c in cells:
+            if ok:
+                backed[c] += 1
+            else:
+                broken[c].append(why)
+
+    for column in COLUMNS:
+        got = {n: values[f"{n}|{column}"] for n in NUTRIENTS if f"{n}|{column}" in values}
+        key = lambda *names: [f"{n}|{column}" for n in names]
+        if "energy_kj" in got and "energy_kcal" in got and got["energy_kcal"].number > 0:
+            lo, hi = span(got["energy_kcal"])
+            klo, khi = span(got["energy_kj"])
+            result(klo <= hi * 4.4 and khi >= lo * 4.0, key("energy_kj", "energy_kcal"), "kJ and kcal do not match")
+        if "salt" in got and "sodium" in got and got["salt"].number > 0:
+            slo, shi = (x * grams(Value(1, got["sodium"].unit)) for x in span(got["sodium"]))
+            lo, hi = span(got["salt"])
+            scale = grams(Value(1, got["salt"].unit))
+            result(lo * scale <= shi * 2.6 and hi * scale >= slo * 2.4, key("salt", "sodium"), "salt is not 2.5 times sodium")
+        for part, whole in (("saturated_fat", "fat"), ("sugars", "carbohydrate")):
+            if part in got and whole in got and span(got[part])[0] * _g(got[part]) > span(got[whole])[1] * _g(got[whole]):
+                result(False, key(part, whole), f"{part.replace('_', ' ')} is more than all {whole}")
+        if set(PER_GRAM) <= set(got):
+            energy = {n: got[n].number * _g(got[n]) * k for n, k in PER_GRAM.items()}
+            if column == "100g" and sum(got[n].number * _g(got[n]) for n in PER_GRAM) > 102:
+                result(False, key(*PER_GRAM), "more than 100 g of food in 100 g")
+            printed = got["energy_kcal"].number if "energy_kcal" in got else got["energy_kj"].number / 4.184 if "energy_kj" in got else None
+            if printed is not None:
+                fibre = got["fibre"].number * _g(got["fibre"]) if "fibre" in got else 0
+                low, high = sum(energy.values()) - 2 * fibre, sum(energy.values()) + 2 * fibre
+                slack = 6 + 0.08 * printed + sum(half_step(got[n]) * k for n, k in PER_GRAM.items())
+                ok = low - slack <= printed <= high + slack
+                which = "energy_kcal" if "energy_kcal" in got else "energy_kj"
+                # a food that is nearly all sugar says nothing about its 0.1 g of fat
+                heavy = [n for n, e in energy.items() if e > 2 * slack] if ok else [n for n in energy]
+                result(ok, key(*heavy, which) if heavy or not ok else [], "calories do not follow from fat, carbohydrate and protein")
+
+    _columns_agree(values, backed, broken)
+    return dict(backed), dict(broken)
+
+
+def _g(v):
+    return grams(Value(1, v.unit))
+
+
+def _columns_agree(values, backed, broken):
+    """Per serving divided by per 100 g must be the same number on every row."""
+    rows = {}
+    for n in NUTRIENTS:
+        a, b = values.get(f"{n}|100g"), values.get(f"{n}|serving")
+        if a and b and a.number > 0 and b.number > 0 and not a.less_than and not b.less_than:
+            scale = 1.0 if n.startswith("energy") else _g(b) / _g(a)
+            (alo, ahi), (blo, bhi) = span(a), span(b)
+            rows[n] = (blo / ahi * scale * 0.99, bhi / alo * scale * 1.01 if alo > 0 else float("inf"))
+    if len(rows) < 3:
+        return
+    best = max((lo for lo, _ in rows.values()), key=lambda f: sum(lo <= f <= hi for lo, hi in rows.values()))
+    fits = [n for n, (lo, hi) in rows.items() if lo <= best <= hi]
+    if len(fits) < 3 or len(fits) <= len(rows) / 2:
+        return
+    for n, (lo, hi) in rows.items():
+        cells = (f"{n}|100g", f"{n}|serving")
+        for c in cells:
+            if n not in fits:
+                broken[c].append("the two columns do not match on this row")
+            elif hi < lo * 1.3:  # a loose range would back up almost any number
+                backed[c] += 1

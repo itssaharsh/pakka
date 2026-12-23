@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.env*
+data/cache/
+data/stress/
+.pytest_cache/
+hackathon-idea/

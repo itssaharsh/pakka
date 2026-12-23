@@ -1,0 +1,96 @@
+"""Pick the English pages of openfoodfacts/nutrient-detection-layout and split them, by barcode, before any model run.
+
+Writes data/sets/<split>.jsonl with draft labels and copies the photos to data/cache/images/.
+Drafts come from the dataset's own field labels; their text was machine-read, so every final-test value is checked by eye later.
+"""
+import hashlib, io, json, pathlib, re
+
+import duckdb
+from PIL import Image, ImageOps
+
+from pakka.values import parse
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CACHE = ROOT / "data/cache"
+ENGLISH = {"protein", "proteins", "carbohydrate", "carbohydrates", "fat", "sugars", "sugar", "saturates", "saturated",
+           "fibre", "fiber", "salt", "sodium", "energy", "serving", "typical", "values", "per", "calories"}
+TAGS = ("ENERGY_KJ ENERGY_KCAL FAT SATURATED_FAT CARBOHYDRATES SUGARS FIBER PROTEINS SALT SODIUM").split()
+FIELD = dict(zip(TAGS, ["energy_kj", "energy_kcal", "fat", "saturated_fat", "carbohydrate", "sugars", "fibre", "protein", "salt", "sodium"]))
+SPLITS = [("fit", 240), ("line", 240), ("stress_base", 44), ("heldout", 10**6)]  # of the train half, in hash order
+
+
+def tag_names():
+    readme = (CACHE / "nutrient_readme.md").read_text()
+    return {int(i): name for i, name in re.findall(r"'(\d+)': (\S+)", readme)}
+
+
+def entities(tokens, tags, boxes, names):
+    out, cur = [], None
+    for tok, tag, box in zip(tokens, tags, boxes):
+        name = names[tag]
+        if name == "O":
+            cur = None
+            continue
+        start, field = name.split("-", 1)
+        if start == "B" or cur is None or cur["field"] != field:
+            cur = {"field": field, "text": "", "box": list(box)}
+            out.append(cur)
+        cur["text"] += tok
+        cur["box"] = [min(cur["box"][0], box[0]), min(cur["box"][1], box[1]), max(cur["box"][2], box[2]), max(cur["box"][3], box[3])]
+    return out
+
+
+def draft_cells(ents):
+    cells = {}
+    for e in ents:
+        nutrient, _, column = e["field"].rpartition("_")
+        if nutrient not in FIELD:
+            continue
+        cell = f"{FIELD[nutrient]}|{column.lower()}"
+        text = re.sub(r"^[Oo](?=\s*m?g)", "0", e["text"].strip().lstrip(".… "))
+        value = parse(text, FIELD[nutrient])
+        if cell not in cells:  # a page can print the table twice; the first one counts
+            cells[cell] = {"text": text, "value": value and list(value), "box": e["box"]}
+    return cells
+
+
+def main():
+    names = tag_names()
+    pages = []
+    for part in ("train0", "train1", "test"):
+        rows = duckdb.sql(f"select tokens, ner_tags, bboxes, meta, image.bytes from read_parquet('{CACHE}/nutr_{part}.parquet')").fetchall()
+        for tokens, tags, boxes, meta, raw in rows:
+            words = set(re.findall(r"[a-z]+", " ".join(tokens).lower()))
+            if len(words & ENGLISH) < 3 or meta["no_nutrition_table"] or not meta["checked"]:
+                continue
+            ents = entities(tokens, tags, boxes, names)
+            pages.append({"page": f"off-{meta['barcode']}-{meta['image_id']}", "barcode": meta["barcode"], "half": meta["split"],
+                          "source": meta["image_url"], "sha256": hashlib.sha256(raw).hexdigest(), "style": "us" if meta["usda_table"] else "other",
+                          "serving_text": next((e["text"].strip() for e in ents if e["field"] == "SERVING_SIZE"), None),
+                          "cells": draft_cells(ents), "raw": raw})
+    pages.sort(key=lambda p: hashlib.sha1(p["barcode"].encode()).hexdigest())
+    test = [p for p in pages if p["half"] == "test"]
+    seen = {p["barcode"] for p in test}
+    train, used = [], set(seen)
+    for p in pages:
+        if p["half"] == "train" and p["barcode"] not in used:
+            used.add(p["barcode"])
+            train.append(p)
+    groups, at = {"bench_test": test}, 0
+    for name, n in SPLITS:
+        groups[name] = train[at:at + n]
+        at += n
+    (CACHE / "images").mkdir(exist_ok=True)
+    for name, group in groups.items():
+        with open(ROOT / f"data/sets/{name}.jsonl", "w") as f:
+            for p in group:
+                raw = p.pop("raw")
+                image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
+                p["size"] = image.size
+                image.save(CACHE / "images" / f"{p['page']}.jpg", quality=95)
+                f.write(json.dumps(p, ensure_ascii=False) + "\n")
+        print(f"{name:12s} {len(group):4d} pages  {sum(len(p['cells']) for p in group):5d} values")
+
+
+if __name__ == "__main__":
+    main()
