@@ -1,5 +1,6 @@
 import pytest
 
+from evaluate import gate
 from pakka.data import load_pages
 from pakka.decide import FEATURES, decide
 from pakka.fit import PROMISE, SIGNALS, binomial_upper, choose_line, freeze
@@ -45,3 +46,22 @@ def test_the_line_is_the_loosest_one_that_keeps_the_promise():
         reads[str(i)] = {"first": first, "second": first, "look": empty(), "check": lambda values: ({}, {})}
     best = choose_line(pages, reads, [0.0, 1.0] + [0.0] * (len(FEATURES) - 2))
     assert best["wrong"] == 1 and best["answers"] == 1200 and best["upper_limit"] <= PROMISE
+
+
+def test_the_gate_opens_only_when_pakka_keeps_the_promise_and_accepts_the_most():
+    """Every fourth page has a wrong decimal that the second way of asking gives away. Only a line that looks at both ways keeps the promise."""
+    good, bad = {"value": Value(5.0, "g"), "unclear": False, "probability": 0.9}, {"value": Value(50.0, "g"), "unclear": False, "probability": 0.9}
+    pages, reads = [], {}
+    for i in range(60):
+        first, second = dict.fromkeys(CELLS, good), dict.fromkeys(CELLS, good)
+        if i % 4 == 0:
+            first = {**first, "fat|100g": bad}
+        else:
+            second = {**second, "salt|100g": bad}  # a needless alarm, so agreement alone accepts less
+        pages.append({"page": str(i), "truth": dict.fromkeys(CELLS, good["value"]), "cells": CELLS})
+        reads[str(i)] = {"plain": first, "first": first, "second": second, "look": {**empty(), "salt|100g": good}, "check": lambda values: ({}, {})}
+    weights = [0.0 if f not in ("second_reading_agrees", "look_agrees") else 5.0 for f in FEATURES]
+    ours, nothing = {"weights": weights, "line": 0.9}, {"weights": weights, "line": 1.01}
+    assert gate(pages, reads, {**ours, "probability_only": nothing})
+    assert not gate(pages, reads, {**nothing, "probability_only": nothing})
+    assert not gate(pages, reads, {"weights": [5.0] + [0.0] * (len(FEATURES) - 1), "line": 0.9, "probability_only": nothing})  # accepts everything, wrong ones too

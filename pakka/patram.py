@@ -106,7 +106,7 @@ def collect(name, folder, patram, pages=None):
 
     def one(page):
         try:
-            answers = read_page(patram.ask, open_photo(photo_of(page)), CALLS if name in FINAL else CALLS[1:], form_of(name))
+            answers = read_page(patram.ask, open_photo(photo_of(page)), CALLS if name in FINAL or name == "line" else CALLS[1:], form_of(name))
         except Exception as e:  # one bad page must not lose the rest; it counts as "cannot be read" in the results
             failed.append(page)
             print(f"  {page}: {type(e).__name__}: {str(e)[:200]}", flush=True)

@@ -35,13 +35,22 @@ def binomial_upper(wrong, n, level=0.95):
     return 1.0 if wrong >= n else float(beta.ppf(level, wrong + 1, n - wrong))
 
 
-def choose_line(pages, reads, weights, rounds=1000):
-    """The loosest cut-off whose upper limit still keeps the promise.
-    The limit is the larger of the plain binomial one and one that redraws whole pages."""
+def redraws(pages, rounds=1000):
+    rng = random.Random(0)
+    return [rng.choices(range(len(pages)), k=len(pages)) for _ in range(rounds)]
+
+
+def upper_limit(per_page, draws):
+    """Upper 95% limit of wrong among accepted, from (wrong, answers) of each page: the larger of the plain binomial one and one that redraws whole pages."""
+    redrawn = sorted(sum(per_page[i][0] for i in d) / max(1, sum(per_page[i][1] for i in d)) for d in draws)
+    return max(binomial_upper(sum(p[0] for p in per_page), sum(p[1] for p in per_page)), redrawn[int(0.95 * len(draws))])
+
+
+def choose_line(pages, reads, weights):
+    """The loosest cut-off whose upper limit still keeps the promise."""
     trusts = sorted({math.floor(1000 * trust(f, weights)) / 1000 for p in pages for f in signals(reads[p["page"]])[0].values()}, reverse=True)
     steps = trusts[:: max(1, len(trusts) // 150)]
-    rng = random.Random(0)
-    draws = [rng.choices(range(len(pages)), k=len(pages)) for _ in range(rounds)]
+    draws = redraws(pages)
     judged, printed, best = [], sum(p["truth"][c] is not None for p in pages for c in p["cells"]), None
     for p in pages:  # with the line at 0 every value that could ever be accepted is; None marks answers the line does not touch
         a = decide(reads[p["page"]], {"weights": weights, "line": 0.0})
@@ -54,8 +63,7 @@ def choose_line(pages, reads, weights, rounds=1000):
         wrong, shown, accepted = map(sum, zip(*per_page))
         if accepted < 100 or binomial_upper(wrong, shown) > PROMISE:
             continue
-        redrawn = sorted(sum(per_page[i][0] for i in d) / max(1, sum(per_page[i][1] for i in d)) for d in draws)
-        upper = max(binomial_upper(wrong, shown), redrawn[int(0.95 * rounds)])
+        upper = upper_limit(per_page, draws)
         if upper > PROMISE:
             continue
         best = {"line": line, "upper_limit": round(upper, 5), "wrong": wrong, "answers": shown, "accepted_share": round(accepted / printed, 4)}

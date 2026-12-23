@@ -3,13 +3,14 @@
   python evaluate.py          use Patram's saved answers in reads/ (no graphics card needed)
   python evaluate.py --live   ask Patram about every final page again first (see pakka/patram.py for where it runs)
   python evaluate.py --stub   test the plumbing with a make-believe reader; the numbers mean nothing
+  python evaluate.py --gate   the same table on the 'line' pages, to decide whether the final pages may be opened at all
 """
 import argparse, json, pathlib
 
 from pakka.data import FINAL, ROOT, load_pages, load_reads
 from pakka.decide import FROZEN, decide, signals, trust
-from pakka.fit import freeze
-from pakka.score import ABSTAIN, ACCEPT, NOT_PRINTED, REVIEW, UNREADABLE, curve, judge, with_ranges
+from pakka.fit import PROMISE, freeze, redraws, upper_limit
+from pakka.score import ABSTAIN, ACCEPT, NOT_PRINTED, REVIEW, UNREADABLE, count, curve, judge, with_ranges
 from pakka.values import same
 
 
@@ -53,6 +54,18 @@ def report(name, pages, reads, frozen, methods=methods):
         lo, hi = r["wrong_among_accepted_range"]
         print(f"  {m:34s} {r['accepted_share']:9.1%} {r['silent']:5d} of {r['alone'] - r['empty_ok']:5d} = {r['wrong_among_accepted']:6.2%} ({lo:.2%} to {hi:.2%}) {r['sent_to_person']:9.1%}")
     return out
+
+
+def gate(pages, reads, frozen):
+    """May the final pages be opened? Only if Pakka keeps the promise on the 'line' pages and accepts more there than any baseline that keeps it too."""
+    results, draws, kept = report("'Line' pages (tuning, not a result)", pages, reads, frozen), redraws(pages), {}
+    for m in results:
+        rates = [count([judge(methods(reads[p["page"]], frozen)[m][c], p["truth"][c]) for c in p["cells"]]) for p in pages]
+        upper = upper_limit([(r["silent"], r["alone"] - r["empty_ok"]) for r in rates], draws)
+        kept[m] = results[m]["accepted_share"] if upper <= PROMISE else 0.0
+        print(f"  {m:34s} upper 95% limit {upper:.2%}, accepted while keeping the promise {kept[m]:.1%}")
+    ours = kept.pop("Pakka (ours)")
+    return ours > max(kept.values())
 
 
 def by_probability(r, frozen):
@@ -106,6 +119,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stub", action="store_true")
     ap.add_argument("--live", action="store_true")
+    ap.add_argument("--gate", action="store_true")
     ap.add_argument("--out", type=pathlib.Path, default=None)
     args = ap.parse_args()
     out = args.out or ROOT / ("data/cache/stub_results" if args.stub else "results")
@@ -119,6 +133,11 @@ def main():
         if not FROZEN.exists():
             raise SystemExit("The accept line is not frozen yet, so the final pages stay closed.")
         folder = ROOT / "reads"
+        if args.gate:
+            pages = load_pages("line")
+            passed = gate(pages, load_reads("line", pages), json.loads(FROZEN.read_text()))
+            print("Gate passed." if passed else "Gate failed: the final pages stay closed.")
+            raise SystemExit(not passed)
         if args.live:
             from pakka.patram import collect, reader
             folder, patram = ROOT / "data/cache/live", reader()  # stopped halfway? run it again and it goes on where it was
