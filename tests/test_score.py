@@ -42,5 +42,6 @@ def test_ranges_hold_the_middle():
 
 
 def test_curve():
-    pts = curve(([(0.9, False, True), (0.9, True, True), (0.1, False, True)], 4))
-    assert [(round(a, 2), round(w, 2)) for a, w, _ in pts] == [(0.5, 0.5), (0.75, 0.33)]
+    cells = [(0.9, False, True), (0.9, True, True), (0.1, False, True)]
+    assert [(round(a, 2), round(w, 2)) for a, w, _ in curve(cells, 4)] == [(0.5, 0.5), (0.75, 0.33)]
+    assert [round(w, 2) for _, w, _ in curve(cells, 4, missed=1)] == [0.67, 0.5]  # a printed value called "not printed" counts at every cut-off

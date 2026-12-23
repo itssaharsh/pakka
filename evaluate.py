@@ -26,9 +26,11 @@ def simple(first, accept):
 
 
 def methods(r, frozen):
+    only = frozen["probability_only"]  # its cut-off was set on the same tuning pages, with the same promise
     return {
         "Patram alone, always accepted": simple(r["plain"], lambda c: True),
         "Patram with its own 'unclear'": simple(r["first"], lambda c: True),
+        "Token probability, with a cut-off": simple(r["first"], lambda c: trust(signals(r)[0][c], only["weights"]) >= only["line"]),
         "Two ways of asking agree": simple(r["first"], lambda c: same(r["first"][c]["value"], r["second"][c]["value"])),
         "Pakka (ours)": decide(r, frozen),
     }
@@ -44,28 +46,40 @@ def report(name, pages, reads, frozen, methods=methods):
         for m, answers in methods(reads[p["page"]], frozen).items():
             judged.setdefault(m, {})[p["page"]] = [judge(answers[c], p["truth"][c]) for c in p["cells"]]
     print(f"\n{FINAL.get(name, name)}: {len(pages)} pages, {sum(v is not None for p in pages for v in p['truth'].values())} printed values")
-    print(f"  {'method':32s} {'accepted':>9s} {'wrong among accepted':>28s} {'sent to a person':>17s}")
+    print(f"  {'method':34s} {'accepted':>9s} {'wrong among accepted':>28s} {'sent to a person':>17s}")
     out = {}
     for m, by_page in judged.items():
         r = out[m] = with_ranges(by_page)
         lo, hi = r["wrong_among_accepted_range"]
-        print(f"  {m:32s} {r['accepted_share']:9.1%} {r['silent']:5d} of {r['alone'] - r['empty_ok']:5d} = {r['wrong_among_accepted']:6.2%} ({lo:.2%} to {hi:.2%}) {r['sent_to_person']:9.1%}")
+        print(f"  {m:34s} {r['accepted_share']:9.1%} {r['silent']:5d} of {r['alone'] - r['empty_ok']:5d} = {r['wrong_among_accepted']:6.2%} ({lo:.2%} to {hi:.2%}) {r['sent_to_person']:9.1%}")
     return out
+
+
+def by_probability(r, frozen):
+    return simple(r["first"], lambda c: True), {c: a["probability"] for c, a in r["first"].items()}
+
+
+def by_everything(r, frozen):
+    answers = decide(r, {**frozen, "line": 0.0})
+    return answers, {c: a["trust"] for c, a in answers.items()}
 
 
 def curves(pages, reads, frozen):
     """Risk against coverage for the two methods that have a dial: token probability alone, and everything together."""
-    single, ours, printed = [], [], 0
-    for p in pages:
-        r = reads[p["page"]]
-        printed += sum(v is not None for v in p["truth"].values())
-        for c, f in signals(r)[0].items():
-            if c not in p["cells"]:
-                continue
-            bad, real = not same(r["first"][c]["value"], p["truth"][c]), p["truth"][c] is not None
-            single.append((r["first"][c]["probability"], bad, real))
-            ours.append((trust(f, frozen["weights"]), bad, real))
-    return {"Token probability alone": curve((single, printed)), "Pakka (ours)": curve((ours, printed))}
+    out = {}
+    for label, dial in (("Token probability alone", by_probability), ("Pakka (ours)", by_everything)):
+        cells, printed, missed = [], 0, 0
+        for p in pages:
+            answers, sure = dial(reads[p["page"]], frozen)
+            for c in p["cells"]:
+                j = judge(answers[c], p["truth"][c])
+                printed += j["printed"]
+                if j["accepted"]:
+                    cells.append((sure[c], j["silent"], j["printed"]))
+                else:
+                    missed += j["silent"]
+        out[label] = curve(cells, printed, missed)
+    return out
 
 
 def draw(name, results, lines, path):
@@ -73,13 +87,14 @@ def draw(name, results, lines, path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(8, 5))
+    left = min([0.3] + [r["accepted_share"] for r in results.values()])  # below this a few missed values swamp a handful of answers
     for (label, points), colour in zip(lines.items(), ("#8a8f98", "#0b6e4f")):
-        points = [q for q in points if q[0] > 0.05]
+        points = [q for q in points if q[0] >= left]
         ax.plot([100 * q[0] for q in points], [100 * q[1] for q in points], color=colour, lw=2, label=label)
-    for (m, r), mark in zip(results.items(), ("X", "s", "D", "o")):
+    for (m, r), mark in zip(results.items(), ("X", "s", "^", "D", "o")):
         ax.scatter(100 * r["accepted_share"], 100 * r["wrong_among_accepted"], marker=mark, s=90, zorder=3,
                    color="#0b6e4f" if "ours" in m else "#c0392b" if "always" in m else "#d08a1d", label=m + (" at our frozen line" if "ours" in m else ""))
-    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{FINAL.get(name, name)}: fewer wrong answers slip through", ylim=(0, None), xlim=(0, 101))
+    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{FINAL.get(name, name)}: wrong answers against answers accepted", ylim=(0, None), xlim=(100 * left - 1, 101))
     ax.grid(alpha=0.25)
     ax.legend(frameon=False)
     fig.tight_layout()

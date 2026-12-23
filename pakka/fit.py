@@ -67,7 +67,8 @@ def freeze(fit_pages, fit_reads, line_pages, line_reads):
     def one(without=()):
         weights = fit_weights(fit_pages, fit_reads, without)
         return {"weights": weights, **choose_line(line_pages, line_reads, weights)}
-    return {"features": FEATURES, "promise": PROMISE, **one(), "without": {name: one(features) for name, features in SIGNALS.items()}}
+    return {"features": FEATURES, "promise": PROMISE, **one(), "without": {name: one(features) for name, features in SIGNALS.items()},
+            "probability_only": one([f for f in FEATURES if f not in ("bias", "token_probability")])}
 
 
 def main():

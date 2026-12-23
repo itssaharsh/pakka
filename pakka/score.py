@@ -62,15 +62,14 @@ def with_ranges(judged_by_page, rounds=2000, seed=0):
     return out
 
 
-def curve(scored):
-    """scored: (trust, wrong, printed) for each cell the method has a value for, plus the count of printed cells.
+def curve(cells, printed_total, missed=0):
+    """cells: (trust, wrong, printed) for each cell the method could accept. missed: printed values it called "not printed"; no cut-off changes those.
     Returns (accepted_share, wrong_among_accepted) as the cut-off falls; equal trust moves together."""
-    cells, printed_total = scored
     cells = sorted(cells, key=lambda c: -c[0])
     points, wrong, printed = [], 0, 0
     for i, (trust, bad, is_printed) in enumerate(cells, 1):
         wrong += bad
         printed += is_printed
         if i == len(cells) or cells[i][0] != trust:
-            points.append((printed / printed_total, wrong / i, trust))
+            points.append((printed / printed_total, (wrong + missed) / (i + missed), trust))
     return points
