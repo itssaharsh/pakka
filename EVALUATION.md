@@ -207,3 +207,14 @@ A small bug goes with this: Patram sometimes returns the headings as a bare list
 **What is measured,** on each of the two sets alone: wrong among accepted with its 95% range, accepted share, and share sent to a person, for Patram alone, the simple rules, version 1 and version 2. Because version 2 accepts less, we also compare it with version 1 made stricter until it accepts the same share: if that is as good, the rules are worth nothing. The labels are checked again afterwards as before (every difference and a random 100 agreements), and numbers before and after are both given.
 
 **Order:** this plan; the code, the tests and the line, frozen by commit in `pakka/frozen2.json`; the labels, committed; then one run on one card with the same settings as version 1. If the results are not there by Friday 25 December, noon in India, version 2 is dropped and that is said here.
+
+### The new pages, finished before Patram read one
+
+24 December 2026, 3:20 AM in India. The code and the accept line (0.959) were frozen in commit `1a01ddb`, before anybody had looked at one of these photos.
+
+- **129 Indian packets with 1,020 values, 108 others with 1,057 values.** Of the 248 photos 11 were left out: 5 have a serving of exactly 100 g or one column that means both, 4 show no nutrition table with any of our ten nutrients, 1 is a photo of a web page, 1 is too blurred. Reasons and right answers are in `data/sets/india2_picks.csv` and `data/sets/new2_picks.csv`.
+- **Two sets of AI agents** (Claude Sonnet) each read all 248 photos without seeing each other's answers. On the 235 pages both read, 225 were the same in every cell; 21 cells on 10 pages differed. They disagreed on whether to use 6 more pages. We (Claude again) looked at all of these enlarged, and at the pages the readers called doubtful. A value that could not be read for sure, or where two answers can be defended, is not scored: 51 values.
+- **Checks.** 16 random pages against the photo: all values right. 656 of the Indian values had also been typed in by volunteers: 569 are the same. Where a slip of ours seemed possible we looked at the photo, and our label was right each time.
+- One Indian packet does not show what amount its numbers are for, because a thumb covers the heading. It stays in, with "not printed" as the right answer everywhere.
+- **These pages are not like the held-out ones.** 56 of the 108 other packets print only a serving column, against 33 of 158 in the held-out set, because here nothing was picked by layout. Compare version 1 and version 2 on the same pages, not with the tables above.
+- No person has checked these labels.
