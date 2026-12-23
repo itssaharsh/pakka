@@ -51,9 +51,11 @@ def packets():
     if not local.exists():
         with urllib.request.urlopen(urllib.request.Request(TABLE, method="HEAD", headers=HEAD)) as r:
             table = r.url  # the file server behind the link: asking the link again for every block is refused after a while
-        duckdb.sql("set allow_asterisks_in_http_paths = true")
-        duckdb.sql(f"""copy (select code, [{{'key': x.key, 'imgid': x.imgid}} for x in images if starts_with(x.key, 'nutrition_') and x.imgid is not null] pictures
-                             from read_parquet('{table}')) to '{local}.part'""")
+        con = duckdb.connect()
+        con.execute("set allow_asterisks_in_http_paths = true")
+        con.execute(f"""copy (select code, [{{'key': x.key, 'imgid': x.imgid}} for x in images if starts_with(x.key, 'nutrition_') and x.imgid is not null] pictures
+                             from read_parquet('{table}')) to '{local}.part' (format parquet)""").fetchall()  # waits until the file is whole
+        con.close()
         pathlib.Path(f"{local}.part").rename(local)
     used, out = taken(), []
     for code, pictures in duckdb.sql(f"select code, pictures from '{local}' where len(pictures) > 0").fetchall():
