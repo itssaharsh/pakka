@@ -7,8 +7,8 @@
 """
 import argparse, json, pathlib
 
-from pakka.data import FINAL, ROOT, after_second_look, load_pages, load_reads
-from pakka.decide import FROZEN, by_token_probability, decide, simple
+from pakka.data import FINAL, NEW, ROOT, after_second_look, load_pages, load_reads
+from pakka.decide import FROZEN, FROZEN2, by_token_probability, decide, simple
 from pakka.fit import PROMISE, freeze, redraws, upper_limit
 from pakka.score import count, curve, judge, with_ranges
 from pakka.values import same
@@ -33,7 +33,7 @@ def report(name, pages, reads, frozen, methods=methods):
     for p in pages:
         for m, answers in methods(reads[p["page"]], frozen).items():
             judged.setdefault(m, {})[p["page"]] = [judge(answers[c], p["truth"][c]) for c in p["cells"]]
-    print(f"\n{FINAL.get(name, name)}: {len(pages)} pages, {sum(v is not None for p in pages for v in p['truth'].values())} printed values")
+    print(f"\n{(FINAL | NEW).get(name, name)}: {len(pages)} pages, {sum(v is not None for p in pages for v in p['truth'].values())} printed values")
     print(f"  {'method':34s} {'accepted':>9s} {'wrong among accepted':>28s} {'sent to a person':>17s}")
     out = {}
     for m, by_page in judged.items():
@@ -82,21 +82,40 @@ def curves(pages, reads, frozen):
     return out
 
 
+def second_version(pages, reads, first, second, name, out):
+    """Version 2 next to version 1 on the same answers, and version 1 with a stricter cut-off that accepts as much as version 2."""
+    def both(r, frozen):
+        m = methods(r, first)
+        ours = m.pop("Pakka (ours)")
+        return {**m, "Pakka, version 1": ours, "Pakka, version 2": decide(r, second)}
+    results = {name: report(name, pages, reads, first, both)}
+    lines = {f"Version {i}, any cut-off": curves(pages, reads, f)["Pakka (ours)"] for i, f in ((1, first), (2, second))}
+    share = results[name]["Pakka, version 2"]["accepted_share"]
+    near = min(lines["Version 1, any cut-off"], key=lambda q: abs(q[0] - share))
+    results[name]["version 1 made stricter"] = {"accepted_share": near[0], "wrong_among_accepted": near[1], "line": near[2]}
+    print(f"  Version 1 made stricter until it accepts {near[0]:.1%}: {near[1]:.2%} wrong among accepted (cut-off {near[2]:.3f}).")
+    draw(name, results[name], lines, out / f"{name}.png")
+    shown = [p for p in pages if any(p["truth"].values())]
+    if len(shown) < len(pages):
+        results[f"{name}, without packets that do not say the amount"] = report(f"{NEW[name]}, without the {len(pages) - len(shown)} that do not show what amount the numbers are for", shown, reads, first, both)
+    return results
+
+
 def draw(name, results, lines, path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(8, 5))
-    results = {m: r for m, r in results.items() if r["accepted_share"] > 0}  # a method that accepts nothing is in the table only
+    results = {m: r for m, r in results.items() if "silent" in r and r["accepted_share"] > 0}  # a method that accepts nothing is in the table only
     left = min([0.3] + [r["accepted_share"] for r in results.values()])  # below this a few missed values swamp a handful of answers
     for (label, points), colour in zip(lines.items(), ("#8a8f98", "#0b6e4f")):
         points = [q for q in points if q[0] >= left]
         ax.plot([100 * q[0] for q in points], [100 * q[1] for q in points], color=colour, lw=2, label=label)
-    marks = {"Patram alone, always accepted": "X", "Patram with its own 'unclear'": "s", "Token probability, with a cut-off": "^", "Two ways of asking agree": "D", "Pakka (ours)": "o"}
+    marks = {"Patram alone, always accepted": "X", "Patram with its own 'unclear'": "s", "Token probability, with a cut-off": "^", "Two ways of asking agree": "D", "Pakka (ours)": "o", "Pakka, version 1": "o", "Pakka, version 2": "P"}
     for m, r in results.items():
         ax.scatter(100 * r["accepted_share"], 100 * r["wrong_among_accepted"], marker=marks[m], s=90, zorder=3,
-                   color="#0b6e4f" if "ours" in m else "#c0392b" if "always" in m else "#d08a1d", label=m + (" at our frozen line" if "ours" in m else ""))
-    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{FINAL.get(name, name)}: wrong answers against answers accepted", ylim=(0, None), xlim=(100 * left - 1, 101))
+                   color="#0b6e4f" if "Pakka" in m else "#c0392b" if "always" in m else "#d08a1d", label=m + (" at our frozen line" if "Pakka" in m else ""))
+    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{(FINAL | NEW).get(name, name)}: wrong answers against answers accepted", ylim=(0, None), xlim=(100 * left - 1, 101))
     ax.grid(alpha=0.25)
     ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
     fig.tight_layout()
@@ -130,7 +149,7 @@ def main():
         if args.live:
             from pakka.patram import collect, reader
             folder, patram = ROOT / "data/cache/live", reader()  # stopped halfway? run it again and it goes on where it was
-            for name in FINAL:
+            for name in [*FINAL, *NEW]:
                 collect(name, folder, patram)
         frozen, get = json.loads(FROZEN.read_text()), lambda name, pages: load_reads(name, pages, folder)
     print(f"Accept line {frozen['line']}, set on tuning pages so that at most {frozen['promise']:.0%} of accepted answers are wrong.")
@@ -151,6 +170,17 @@ def main():
             for kind in sorted({p["kind"] for p in pages}):
                 some = [p for p in pages if p["kind"] == kind]
                 everything[f"stress/{kind}"] = report(f"stress/{kind}", some, reads, frozen)
+    if FROZEN2.exists() and not args.stub:
+        second = json.loads(FROZEN2.read_text())
+        print(f"\nVERSION 2, on packets no earlier version was tried on. Accept line {second['line']}.")
+        for name in NEW:
+            if (folder / f"{name}.jsonl").exists():
+                pages = load_pages(name)
+                reads = get(name, pages)
+                everything |= second_version(pages, reads, frozen, second, name, out)
+                checked = after_second_look(pages)
+                if checked != pages:
+                    everything[f"{name}, after the second look"] = second_version(checked, reads, frozen, second, name, out)[name]
     (out / "results.json").write_text(json.dumps(everything, indent=1))
     print(f"\nCharts and results.json are in {out}")
 

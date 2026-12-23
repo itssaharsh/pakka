@@ -1,15 +1,17 @@
 """Learn the trust weights on the tuning pages ('fit' and 'line'), then set the accept line on the new 'line2' pages. Never touches a final page.
 
   python -m pakka.fit      from the answers in reads/, write pakka/frozen.json and say what each signal is worth
+  python -m pakka.fit 2    version 2: the same weights, and the line set again on every opened page that did not teach them, into pakka/frozen2.json
 """
-import json, math, random
+import json, math, random, sys
 
 from pakka.data import load_pages, load_reads
-from pakka.decide import FEATURES, FROZEN, by_token_probability, decide, signals, trust
+from pakka.decide import FEATURES, FROZEN, FROZEN2, by_token_probability, decide, signals, trust
 from pakka.score import ACCEPT, count, judge
 from pakka.values import same
 
 PROMISE = 0.01  # wrong among accepted, upper 95% limit
+MARGIN = 0.008  # version 2: its rules were made from the pages that set its line, so the limit there is stricter than the promise
 LIMITS = (PROMISE, 0.02, 0.03, 0.05)  # if 1% cannot be kept: the smallest that can, as EVALUATION.md says
 SIGNALS = {"token probability": ["token_probability"], "two ways of asking": ["second_reading_agrees", "page_agreement"],
            "the packet's own sums": ["backed_once", "backed_twice", "breaks_a_rule"], "the second look": ["look_agrees", "look_differs"]}
@@ -86,6 +88,22 @@ def freeze(fit_pages, fit_reads, line_pages, line_reads):
             "probability_only": one([f for f in FEATURES if f not in ("bias", "token_probability")], by_token_probability)}
 
 
+def second():
+    if FROZEN2.exists():
+        raise SystemExit(f"{FROZEN2} is already there. The line is set once.")
+    pages, reads = [], {}
+    for name in ("line2", "heldout", "bench_test", "india"):
+        some = load_pages(name)
+        pages += some
+        reads |= load_reads(name, some)
+    weights = json.loads(FROZEN.read_text())["weights"]
+    frozen = {"version": 2, "features": FEATURES, "promise": PROMISE, "limit_here": MARGIN, "weights": weights, **choose_line(pages, reads, weights, promise=MARGIN, version=2)}
+    if not frozen["answers"]:
+        raise SystemExit("the limit cannot be kept on the opened pages: nothing is frozen")
+    FROZEN2.write_text(json.dumps(frozen, indent=1) + "\n")
+    print(f"Accept line {frozen['line']}: {frozen['wrong']} wrong in {frozen['answers']} answers, {frozen['accepted_share']:.1%} accepted. Opened pages, so not a result.")
+
+
 def main():
     if FROZEN.exists():
         raise SystemExit(f"{FROZEN} is already there. The line is set once.")
@@ -100,4 +118,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    second() if sys.argv[1:] == ["2"] else main()

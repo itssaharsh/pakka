@@ -1,0 +1,32 @@
+{
+ "version": 2,
+ "features": [
+  "bias",
+  "token_probability",
+  "second_reading_agrees",
+  "backed_once",
+  "backed_twice",
+  "breaks_a_rule",
+  "page_agreement",
+  "look_agrees",
+  "look_differs"
+ ],
+ "promise": 0.01,
+ "limit_here": 0.008,
+ "weights": [
+  0.9924,
+  0.3001,
+  0.7311,
+  1.0928,
+  0.3903,
+  -4.7808,
+  0.518,
+  1.0753,
+  -0.7956
+ ],
+ "line": 0.959,
+ "upper_limit": 0.00774,
+ "wrong": 23,
+ "answers": 4405,
+ "accepted_share": 0.6773
+}

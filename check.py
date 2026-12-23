@@ -2,7 +2,7 @@
 import argparse, json
 
 from pakka.data import CALLS, parse_answers
-from pakka.decide import FROZEN, decide
+from pakka.decide import FROZEN2, decide
 from pakka.patram import open_photo, read_page, reader
 from pakka.values import CELLS, Value
 
@@ -25,5 +25,5 @@ if __name__ == "__main__":
     ap.add_argument("photo")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    answers = check(reader().ask, open_photo(args.photo), json.loads(FROZEN.read_text()))
+    answers = check(reader().ask, open_photo(args.photo), json.loads(FROZEN2.read_text()))
     print(json.dumps(answers, indent=1) if args.json else table(answers))

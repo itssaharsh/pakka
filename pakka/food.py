@@ -58,13 +58,43 @@ def meant(heading):
     return kinds[0] if len(kinds) == 1 and "%" not in h else None
 
 
-def printed_columns(said):
-    """[(what it is for, heading, {cell: value} without the column)] from the answer to the question about headings. Nothing when the answer is no use."""
+def printed_columns(said, lists=False):
+    """[(what it is for, heading, {cell: value} without the column)] from the answer to the question about headings. Nothing when the answer is no use.
+    lists: also read an answer that is a bare list. Version 1 did not, and its numbers must stay what they were."""
+    if lists and 0 <= said.find("[") < said.find("{"):
+        said = '{"columns": ' + said[said.find("["):said.rfind("]") + 1] + "}"
     try:
         columns = json.loads(said[said.find("{"):said.rfind("}") + 1])["columns"]
         return [(meant(c.get("heading")), c.get("heading"), {n: v for n in ("energy_kj", "energy_kcal", "fat") if (v := parse(c.get(n.split("_")[0]), n)) and v.number}) for c in columns]
     except (ValueError, KeyError, TypeError, AttributeError):
         return []
+
+
+AMOUNTS = {"100g": KINDS["100g"] + r"|\b100 ?grs\b", "serving": KINDS["serving"] + r"|\b(roll|biscuit|punnet|pouch|sachet|bread|cake|unidad|unit)\b"}
+NORTH_AMERICA = r"teneur|daily value|valeur quotidienne|%\s*(dv|vq)\b"  # the table of the US and Canada, which is per serving by law
+
+
+def says(column, heading):
+    """Does the heading of a column of amounts say this amount? A column of percentages holds no amounts."""
+    h = str(heading or "").lower()
+    return "%" not in h and bool(re.search(AMOUNTS[column], h)) or column == "serving" and bool(re.search(NORTH_AMERICA, h))
+
+
+def to_a_person(values, said):
+    """Version 2: {cell: why} for cells that may not be accepted or called "not printed" without a person."""
+    if not values:
+        return dict.fromkeys(CELLS, "the reading came back empty")
+    columns, filled = printed_columns(said.get("headings", ""), lists=True), {c.split("|")[1] for c in values}
+    empty = {kind for kind, _, amounts in columns if amounts and kind in COLUMNS} - filled
+    nameless = {k for k in filled if not any(says(k, heading) for _, heading, _ in columns)}
+    rows, out = {c.split("|")[0] for c in values}, {}
+    for c in CELLS:
+        nutrient, column = c.split("|")
+        if column in empty:
+            out[c] = "the packet has a heading for this column, but the reading left the column empty"
+        elif c in values and column in nameless or nameless == filled and nutrient in rows:  # with no amount at all, the number could belong to either column
+            out[c] = "no heading says what amount of food this number is for"
+    return out
 
 
 def headed(values, said):

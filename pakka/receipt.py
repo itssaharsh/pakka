@@ -67,6 +67,10 @@ def expected(values, said):
     return {"total"} if values else set()
 
 
+def to_a_person(values, said):
+    return {}  # version 2 changed nothing for receipts
+
+
 def check(values, said):
     """Which amounts the receipt's own sums back up, and which ones they break. Up to 100 is allowed for rounding of a cash total."""
     backed, broken = defaultdict(int), defaultdict(list)

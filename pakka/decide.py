@@ -4,7 +4,8 @@ import json, math, pathlib
 from pakka.score import ABSTAIN, ACCEPT, NOT_PRINTED, REVIEW, UNREADABLE
 from pakka.values import same
 
-FROZEN = pathlib.Path(__file__).with_name("frozen.json")
+FROZEN = pathlib.Path(__file__).with_name("frozen.json")  # version 1
+FROZEN2 = pathlib.Path(__file__).with_name("frozen2.json")
 FEATURES = ["bias", "token_probability", "second_reading_agrees", "backed_once", "backed_twice", "breaks_a_rule", "page_agreement", "look_agrees", "look_differs"]
 UNCLEAR = "unclear"
 
@@ -62,6 +63,10 @@ def decide(r, frozen=None):
             why = ("Patram says part of it is unclear" if b["unclear"] else broken[c][0] if c in broken
                    else "two readings differ" if not agree[c] else "not enough to back it up")
             answers[c] = {"status": REVIEW, "value": list(a["value"]), "reason": why, "trust": t}
+    if frozen.get("version") == 2:
+        for c, why in r["to_a_person"].items():
+            if answers[c]["status"] == ACCEPT or answers[c]["reason"] == NOT_PRINTED:
+                answers[c].update(status=REVIEW, reason=why, trust=0.0)
     return answers
 
 

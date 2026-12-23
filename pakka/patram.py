@@ -11,8 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageOps
 
 from pakka import food
-from pakka.data import CALLS, FINAL, ROOT, form_of, load_pages, parse_answers
-from pakka.decide import FROZEN, disputed
+from pakka.data import CALLS, FINAL, NEW, ROOT, form_of, load_pages, parse_answers
+from pakka.decide import FROZEN, FROZEN2, disputed
 
 MODEL = "bharatgenai/Patram1.5-7B"
 MOST_TOKENS = 900
@@ -107,7 +107,7 @@ def photo_of(page):
 
 def collect(name, folder, patram, pages=None):
     """Ask about every page of a set and add the raw answers to <folder>/<name>.jsonl. Pages already there are skipped."""
-    if name in FINAL and not FROZEN.exists():
+    if name in FINAL and not FROZEN.exists() or name in NEW and not FROZEN2.exists():
         raise SystemExit(f"{name} is a final set. It stays closed until the accept line is frozen.")
     folder.mkdir(parents=True, exist_ok=True)
     path, lock, failed, read = folder / f"{name}.jsonl", threading.Lock(), [], []
@@ -116,7 +116,7 @@ def collect(name, folder, patram, pages=None):
 
     def one(page):
         try:
-            answers = read_page(patram.ask, open_photo(photo_of(page)), CALLS if name in FINAL or name.startswith("line") else CALLS[1:], form_of(name))
+            answers = read_page(patram.ask, open_photo(photo_of(page)), CALLS if name in FINAL or name in NEW or name.startswith("line") else CALLS[1:], form_of(name))
         except Exception as e:  # one bad page must not lose the rest; it counts as "cannot be read" in the results
             failed.append(page)
             print(f"  {page}: {type(e).__name__}: {str(e)[:200]}", flush=True)

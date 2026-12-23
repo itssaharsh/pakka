@@ -8,7 +8,7 @@ import check
 from pakka import patram
 from pakka.data import CALLS, load_pages, load_reads, parse_answers
 from pakka.decide import FEATURES, decide, disputed, signals
-from pakka.food import PROMPTS, look_prompt, meant
+from pakka.food import PROMPTS, look_prompt, meant, says
 from pakka.patram import Server, collect, pieces, read_page
 from pakka.score import NOT_PRINTED, REVIEW
 from pakka.stub import answer
@@ -95,6 +95,31 @@ def test_a_column_with_the_wrong_heading_goes_to_a_person():
         assert decide(parse_answers(alone + useless), frozen)["fat|serving"]["status"] == "accept"
 
 
+def test_version_two_wants_an_amount_for_every_column():
+    first = {"weights": [9.0] + [0.0] * (len(FEATURES) - 1), "line": 0.5}
+    second = {**first, "version": 2}
+    kcal = {c: str(TRUTH[f"energy_kcal|{c}"].number) + " kcal" for c in ("100g", "serving")}
+    both = [{"call": c, **clean(PROMPTS[c])} for c in CALLS]
+    named = headed(("Per 100 g", kcal["100g"], None), ("Per bar (30 g)", kcal["serving"], None))
+    bare = {**named, "text": json.dumps(json.loads(named["text"])["columns"])}  # the same answer as a bare list
+    for heads in (named, bare):
+        r = parse_answers(both + [heads])
+        assert decide(r, second) == decide(r, first)
+    percent = parse_answers(both + [headed(("Per 100 g", kcal["100g"], None), ("% RDA per serve", "5%", None))])
+    assert decide(percent, first)["fat|serving"]["status"] == "accept" and decide(percent, second)["fat|serving"]["status"] == REVIEW and decide(percent, second)["fat|100g"]["status"] == "accept"
+    one = {c: v if c.endswith("100g") else None for c, v in TRUTH.items()}
+    rice = parse_answers([{"call": c, **clean(PROMPTS[c], one)} for c in CALLS] + [headed(("Energy", kcal["100g"], None), ("Protein", "8.8 g", None))])
+    assert decide(rice, first)["fat|serving"]["reason"] == NOT_PRINTED and {decide(rice, second)[c]["status"] for c in ("fat|100g", "fat|serving")} == {REVIEW}
+    assert says("serving", "% Daily Value*") and not says("serving", "%RDA per serve") and not says("100g", "Amount")
+
+
+def test_version_two_does_not_believe_an_empty_reading():
+    first, nothing = {"weights": [9.0] + [0.0] * (len(FEATURES) - 1), "line": 0.5}, dict.fromkeys(CELLS)
+    r = parse_answers([{"call": c, **clean(PROMPTS[c], nothing)} for c in CALLS] + [headed(("PER 100 ml", "47 kcal", None))])
+    assert {a["reason"] for a in decide(r, first).values()} == {NOT_PRINTED}
+    assert {a["status"] for a in decide(r, {**first, "version": 2}).values()} == {REVIEW}
+
+
 def test_a_broken_answer_is_never_not_printed():
     for call in CALLS:
         for text in ("", '{"fat": {"per_100g": "3 g"', "[1, 2]", "{}", "Sorry, no table here."):
@@ -173,8 +198,10 @@ def test_a_server_that_comes_back_is_asked_again(server, monkeypatch):
 
 def test_final_sets_stay_closed_until_the_line_is_frozen(tmp_path, monkeypatch):
     monkeypatch.setattr(patram, "FROZEN", tmp_path / "frozen.json")
-    with pytest.raises(SystemExit):
-        collect("heldout", tmp_path, None)
+    monkeypatch.setattr(patram, "FROZEN2", tmp_path / "frozen2.json")
+    for name in ("heldout", "india2"):
+        with pytest.raises(SystemExit):
+            collect(name, tmp_path, None)
 
 
 def test_check_prints_a_status_for_every_cell():
