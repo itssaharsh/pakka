@@ -1,0 +1,123 @@
+{
+ "features": [
+  "bias",
+  "token_probability",
+  "second_reading_agrees",
+  "backed_once",
+  "backed_twice",
+  "breaks_a_rule",
+  "page_agreement",
+  "look_agrees",
+  "look_differs"
+ ],
+ "promise": 0.01,
+ "weights": [
+  0.9924,
+  0.3001,
+  0.7311,
+  1.0928,
+  0.3903,
+  -4.7808,
+  0.518,
+  1.0753,
+  -0.7956
+ ],
+ "line": 0.933,
+ "upper_limit": 0.00997,
+ "wrong": 19,
+ "answers": 2882,
+ "accepted_share": 0.8116,
+ "without": {
+  "token probability": {
+   "weights": [
+    2.0461,
+    0.0,
+    0.9555,
+    0.8392,
+    0.725,
+    -4.5043,
+    0.8255,
+    1.0766,
+    -1.1797
+   ],
+   "line": 0.971,
+   "upper_limit": 0.00978,
+   "wrong": 16,
+   "answers": 2480,
+   "accepted_share": 0.6982
+  },
+  "two ways of asking": {
+   "weights": [
+    1.5607,
+    0.3478,
+    0.0,
+    1.2251,
+    0.3589,
+    -4.7861,
+    0.0,
+    0.7285,
+    -1.3167
+   ],
+   "line": 0.957,
+   "upper_limit": 0.00975,
+   "wrong": 16,
+   "answers": 2622,
+   "accepted_share": 0.7377
+  },
+  "the packet's own sums": {
+   "weights": [
+    0.678,
+    0.1793,
+    -0.0589,
+    0.0,
+    0.0,
+    0.0,
+    1.5325,
+    0.3005,
+    -1.6606
+   ],
+   "rules": false,
+   "line": 1.01,
+   "upper_limit": null,
+   "wrong": 0,
+   "answers": 0,
+   "accepted_share": 0.0
+  },
+  "the second look": {
+   "weights": [
+    1.2009,
+    0.3215,
+    0.6009,
+    1.2572,
+    0.3785,
+    -4.5356,
+    0.4272,
+    0.0,
+    0.0
+   ],
+   "line": 0.941,
+   "upper_limit": 0.00972,
+   "wrong": 17,
+   "answers": 2741,
+   "accepted_share": 0.7724
+  }
+ },
+ "probability_only": {
+  "weights": [
+   1.041,
+   0.2544,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "line": 1.01,
+  "upper_limit": null,
+  "wrong": 0,
+  "answers": 0,
+  "accepted_share": 0.0
+ }
+}
