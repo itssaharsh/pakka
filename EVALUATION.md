@@ -178,3 +178,32 @@ On the **new line** set only (until the failed gate: the line set), we take the 
   - The other signals and the questions "plain", "first" and "second" are unchanged. For six old pages the new column rules ask for a second look that the first run had not made; those six pages are read again so that all pages went through the same steps.
 - 24 December (1 AM in India), the gate on the new line set: **passed, at the 1% we promised.** On 350 packets that no rule was made from, Patram alone is wrong in 431 of 3,738 answers (11.5%, 95% range 8.8% to 14.6%). Pakka's loosest cut-off that keeps the promise is 0.933. There it accepts 81.2% of the printed values with 19 of 2,882 wrong (0.66%); the upper limit is 0.997%, so just under the line. No baseline keeps 1% at any cut-off. The cut-off and all weights are in `pakka/frozen.json`, committed before any final page was read. The final sets are opened once with it, whatever comes out.
   - The vLLM server stopped twice in this run with an error of its own ("Encoder cache miss") and restarted, on the same card with the same settings. The first time, after 98 pages, 252 pages went unanswered; they were asked after the restart. Since then our code waits for a server that comes back, so the second stop lost nothing.
+
+## Version 2, the plan
+
+Written and committed 24 December 2026, 3 AM in India, before any code of version 2 and before anybody has looked at a packet it will be tested on. The results of version 1 above stay as they are. Version 2 is printed next to them, whatever comes out, also if it is worse. There is no version 3.
+
+**Why.** Version 1 missed 1% on the held-out packets and failed on the Indian ones. Two faults caused most of that: it said "not printed" when Patram had returned an empty table, and it trusted numbers though nothing said what amount of food they are for.
+
+**The two rules.** Both use the answers Patram already gives. There is no new question, and the second look is set off exactly as before. So version 1 and version 2 judge the very same answers, and version 2 can only send more to a person, never less.
+
+1. *An empty reading is not believed.* If the headings question brought back numbers for a column and the table reading has none there, nothing in that column is called "not printed": it goes to a person. If the table reading has no number at all, the whole page goes to a person.
+2. *A column without an amount goes to a person.* A filled column is accepted only if a heading of a column of amounts says "per 100 g or ml" for the first column, or a serving, a portion or another quantity for the second. A heading of percentages ("% RDA per serve") does not count. One exception: "Teneur", "% Daily Value" and "% DV" mark the table of the US and Canada, which is per serving by law, so they count for the serving column. If no filled column passes, "not printed" is not said in those rows either, because the numbers could belong to either column.
+
+A small bug goes with this: Patram sometimes returns the headings as a bare list, and version 1 could not read those answers. Reading them changes no number of version 1 on any page here.
+
+**The accept line.** The weights stay those of version 1. The line is set again by the same method, now on every opened page that did not teach the weights: new line set, held-out, benchmark test and Indian packets. The rules were made from these very pages, so we ask for a margin: the loosest cut-off whose upper 95% limit is at most 0.8%. What we promise for new pages stays 1%.
+
+**Pages used up.** The held-out set, the benchmark test half, the 106 Indian packets, the damaged copies and the receipts have now been seen. A version 2 number on them says how it was built, not how good it is, and we will not present one as a test result.
+
+**The new test pages,** read once:
+
+- *Indian packets:* the next 136 in the same order (hash of the barcode, same part of the public dump, positions 181 to 316).
+- *Other packets:* the next 112 English pages in the order of the new line set, after the 720 looked at there, leaving out barcodes starting with 890 so that the two sets stay apart.
+- No packet that was in or was looked at for any earlier set. Every usable packet is kept, whatever its layout, so the second set has more packets with only a serving column than the held-out set had.
+- *Right answers:* two sets of AI agents (Claude) read each photo without seeing each other's answers or any other. Where they differ, the photo is enlarged and settled by eye. All of this is committed before Patram reads one of these pages. The rules for odd cases are the ones above. No person checks them unless we say so.
+- *One rule for packets that do not show what amount the numbers are for:* they stay in, and the right answer is "not printed" in both columns, because the photo shows no amount per 100 g and none per serving. Every number accepted from such a packet counts as wrong. Earlier sets left these packets out, so we also give the numbers without them.
+
+**What is measured,** on each of the two sets alone: wrong among accepted with its 95% range, accepted share, and share sent to a person, for Patram alone, the simple rules, version 1 and version 2. Because version 2 accepts less, we also compare it with version 1 made stricter until it accepts the same share: if that is as good, the rules are worth nothing. The labels are checked again afterwards as before (every difference and a random 100 agreements), and numbers before and after are both given.
+
+**Order:** this plan; the code, the tests and the line, frozen by commit in `pakka/frozen2.json`; the labels, committed; then one run on one card with the same settings as version 1. If the results are not there by Friday 25 December, noon in India, version 2 is dropped and that is said here.
