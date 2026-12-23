@@ -40,9 +40,12 @@ def taken():
     return {c.lstrip("0") for c in used}
 
 
-def photo_url(code, number):
+SITE, MIRROR = "https://images.openfoodfacts.org/images/products/", "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/"  # the mirror is meant for bulk downloads
+
+
+def photo_url(code, number, host=MIRROR):
     code = code.zfill(13)
-    return f"https://images.openfoodfacts.org/images/products/{code[:3]}/{code[3:6]}/{code[6:9]}/{code[9:]}/{number}"
+    return f"{host}{code[:3]}/{code[3:6]}/{code[6:9]}/{code[9:]}/{number}"
 
 
 def packets():
@@ -67,7 +70,7 @@ def packets():
 
 def english(found):
     code, _, number = found
-    raw = get(photo_url(code, number) + ".json")
+    raw = get(photo_url(code, number, SITE) + ".json")
     if raw is None:
         return "no text"
     try:

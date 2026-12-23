@@ -56,3 +56,15 @@ def test_salt_and_sodium():
 def test_nothing_read_is_fine():
     assert check({}) == ({}, {})
     assert check({"fat|100g": None}) == ({}, {})
+
+
+def test_a_unit_that_cannot_be_right_goes_to_a_person():
+    _, broken = check(values(fat_hundred="37 kcal"))
+    assert broken["fat|100g"] == ["kcal is no unit for this row"] and "protein|100g" not in broken
+
+
+def test_a_column_of_daily_amounts_is_not_the_food():
+    day = {"energy_kj": "8400 kJ", "fat": "70 g", "saturated_fat": "20 g", "salt": "6 g"}
+    _, broken = check({**values(), **{f"{n}|serving": parse(t, n) for n, t in day.items()}})
+    assert all(any("daily amounts" in why for why in broken[f"{n}|serving"]) for n in day)
+    assert not any("daily amounts" in why for c, whys in broken.items() if c.endswith("100g") for why in whys)

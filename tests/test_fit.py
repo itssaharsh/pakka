@@ -48,6 +48,20 @@ def test_the_line_is_the_loosest_one_that_keeps_the_promise():
     assert best["wrong"] == 1 and best["answers"] == 1200 and best["upper_limit"] <= PROMISE
 
 
+def test_when_one_percent_cannot_be_kept_the_smallest_limit_that_can_is_taken():
+    """One value in fifty is wrong, both readings agree on it, and nothing on the packet gives it away."""
+    good = {"value": Value(5.0, "g"), "unclear": False, "probability": 0.9}
+    pages, reads = [], {}
+    for i in range(100):
+        first = dict.fromkeys(CELLS, good)
+        if i % 5 == 0:
+            first |= {c: {**good, "value": Value(6.0, "g")} for c in ("fat|100g", "salt|serving")}
+        pages.append({"page": str(i), "truth": dict.fromkeys(CELLS, good["value"]), "cells": CELLS})
+        reads[str(i)] = {"first": first, "second": first, "look": empty(), "check": lambda values: ({}, {})}
+    frozen = freeze(pages, reads, pages, reads)
+    assert frozen["promise"] == 0.03 and frozen["accepted_share"] == 1.0 and 0.02 < frozen["upper_limit"] <= 0.03
+
+
 def test_the_gate_opens_only_when_pakka_keeps_the_promise_and_accepts_the_most():
     """Every fourth page has a wrong decimal that the second way of asking gives away. Only a line that looks at both ways keeps the promise."""
     good, bad = {"value": Value(5.0, "g"), "unclear": False, "probability": 0.9}, {"value": Value(50.0, "g"), "unclear": False, "probability": 0.9}

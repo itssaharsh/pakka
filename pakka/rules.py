@@ -4,9 +4,16 @@ check() takes the values read from one page and says, for each cell, how many pr
 """
 from collections import defaultdict
 
-from pakka.values import COLUMNS, NUTRIENTS, Value, grams, same
+from pakka.values import COLUMNS, NUTRIENTS, WEIGHTS, Value, grams, same
 
 PER_GRAM = {"fat": 9, "carbohydrate": 4, "protein": 4}
+
+# What an adult should eat in a day. Many packets print these amounts in a column of their own, next to the food's.
+DAILY = {
+    "EU and UK": {"energy_kj": (8400,), "energy_kcal": (2000,), "fat": (70,), "saturated_fat": (20,), "carbohydrate": (260,), "sugars": (90,), "protein": (50,), "salt": (6,)},  # Regulation 1169/2011, Annex XIII, part B
+    "US": {"energy_kcal": (2000,), "fat": (78, 65), "saturated_fat": (20,), "carbohydrate": (275, 300), "fibre": (28, 25), "protein": (50,), "sodium": (2300, 2400)},  # 21 CFR 101.9, now and before 2016
+    "India": {"energy_kcal": (2000,), "fat": (67,), "saturated_fat": (22,), "salt": (5,), "sodium": (2000,)},  # FSSAI Labelling and Display Regulations 2020, regulation 5
+}
 
 
 def half_step(v: Value) -> float:
@@ -26,6 +33,9 @@ def check(values):
     backed, broken = defaultdict(int), defaultdict(list)
     values = {c: v for c, v in values.items() if v is not None and v.unit != "trace"}
 
+    for c in [c for c, v in values.items() if not c.startswith("energy") and v.unit not in WEIGHTS]:
+        broken[c].append(f"{values.pop(c).unit} is no unit for this row")
+
     def result(ok, cells, why):
         for c in cells:
             if ok:
@@ -36,6 +46,8 @@ def check(values):
     for column in COLUMNS:
         got = {n: values[f"{n}|{column}"] for n in NUTRIENTS if f"{n}|{column}" in values}
         key = lambda *names: [f"{n}|{column}" for n in names]
+        if any(sum(n in got and got[n].number in amounts for n, amounts in day.items()) >= 3 for day in DAILY.values()):
+            result(False, key(*got), "these are the daily amounts for an adult, not what is in the food")
         if "energy_kj" in got and "energy_kcal" in got and got["energy_kcal"].number > 0:
             lo, hi = span(got["energy_kcal"])
             klo, khi = span(got["energy_kj"])

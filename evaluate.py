@@ -3,7 +3,7 @@
   python evaluate.py          use Patram's saved answers in reads/ (no graphics card needed)
   python evaluate.py --live   ask Patram about every final page again first (see pakka/patram.py for where it runs)
   python evaluate.py --stub   test the plumbing with a make-believe reader; the numbers mean nothing
-  python evaluate.py --gate   the same table on the 'line' pages, to decide whether the final pages may be opened at all
+  python evaluate.py --gate   the same table on the 'line2' pages, where the accept line was set
 """
 import argparse, json, pathlib
 
@@ -44,13 +44,13 @@ def report(name, pages, reads, frozen, methods=methods):
 
 
 def gate(pages, reads, frozen):
-    """May the final pages be opened? Only if Pakka keeps the promise on the 'line' pages and accepts more there than any baseline that keeps it too."""
-    results, draws, kept = report("'Line' pages (tuning, not a result)", pages, reads, frozen), redraws(pages), {}
+    """Does Pakka keep the limit it was frozen for on these pages, and accept more there than any baseline that keeps it too?"""
+    results, draws, kept = report("New line pages (tuning, not a result)", pages, reads, frozen), redraws(pages), {}
     for m in results:
         rates = [count([judge(methods(reads[p["page"]], frozen)[m][c], p["truth"][c]) for c in p["cells"]]) for p in pages]
         upper = upper_limit([(r["silent"], r["alone"] - r["empty_ok"]) for r in rates], draws)
-        kept[m] = results[m]["accepted_share"] if upper <= PROMISE else 0.0
-        print(f"  {m:34s} upper 95% limit {upper:.2%}, accepted while keeping the promise {kept[m]:.1%}")
+        kept[m] = results[m]["accepted_share"] if upper <= frozen.get("promise", PROMISE) else 0.0
+        print(f"  {m:34s} upper 95% limit {upper:.2%}, accepted while keeping the limit {kept[m]:.1%}")
     ours = kept.pop("Pakka (ours)")
     return ours > max(kept.values())
 
@@ -114,16 +114,16 @@ def main():
     if args.stub:
         print("STUB READER: this tests the plumbing. It is not Patram and these numbers mean nothing.")
         from pakka.stub import stub_reads
-        fit, line = load_pages("fit"), load_pages("line")
+        fit, line = load_pages("fit") + load_pages("line"), load_pages("line2")
         frozen, get = freeze(fit, stub_reads(fit), line, stub_reads(line)), lambda name, pages: stub_reads(pages)
     else:
         if not FROZEN.exists():
             raise SystemExit("The accept line is not frozen yet, so the final pages stay closed.")
         folder = ROOT / "reads"
         if args.gate:
-            pages = load_pages("line")
-            passed = gate(pages, load_reads("line", pages), json.loads(FROZEN.read_text()))
-            print("Gate passed." if passed else "Gate failed: the final pages stay closed.")
+            pages = load_pages("line2")
+            passed = gate(pages, load_reads("line2", pages), json.loads(FROZEN.read_text()))
+            print("Pakka accepts the most." if passed else "Pakka does not accept more than every baseline.")
             raise SystemExit(not passed)
         if args.live:
             from pakka.patram import collect, reader
@@ -132,6 +132,8 @@ def main():
                 collect(name, folder, patram)
         frozen, get = json.loads(FROZEN.read_text()), lambda name, pages: load_reads(name, pages, folder)
     print(f"Accept line {frozen['line']}, set on tuning pages so that at most {frozen['promise']:.0%} of accepted answers are wrong.")
+    if frozen["promise"] != PROMISE:
+        print(f"The promise of {PROMISE:.0%} was not reached on the line pages.")
     everything = {}
     for name in FINAL:
         pages = load_pages(name)

@@ -18,6 +18,9 @@ from pakka.values import Value, parse, same
     ("0 gr", "fat", Value(0, "g")),
     ("65.6q", "carbohydrate", Value(65.6, "g")),  # a misread unit must not eat the last digit
     ("12.5gfat", "fat", Value(12.5, "g")),
+    (".4g", "saturated_fat", Value(0.4, "g")),
+    ("Salt....3 g", "salt", Value(3, "g")),  # a line of dots is not a decimal point
+    ("Energy.3048 kJ", "energy_kj", Value(3048, "kj")),
     ("Traces", "salt", Value(0, "trace")),
     ("not printed", "fat", None),
     (None, "fat", None),

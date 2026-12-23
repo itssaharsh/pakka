@@ -7,7 +7,7 @@ COLUMNS = ["100g", "serving"]
 CELLS = [f"{n}|{c}" for c in COLUMNS for n in NUTRIENTS]
 DEFAULT_UNIT = {"energy_kj": "kj", "energy_kcal": "kcal", "sodium": "mg"}  # everything else is grams
 
-_NUM = r"\d{1,3}(?:[ .,]\d{3})+(?!\d)|\d+(?:[.,]\d+)?"
+_NUM = r"\d{1,3}(?:[ .,]\d{3})+(?!\d)|\d+(?:[.,]\d+)?|(?<![\w.,])[.,]\d+"  # some packets print '.4g'
 _VAL = re.compile(rf"(?P<lt><|≤|less than)?\s*(?P<num>{_NUM})\s*(?:(?P<unit>kj|kcal|cal|mcg|µg|μg|ug|mg|gr|g|ml)(?![a-z]))?(?![.,]?\d)", re.I)
 
 
@@ -50,7 +50,7 @@ def parse(text, nutrient: str) -> Optional[Value]:
     return Value(_number(m["num"], unit), unit, bool(m["lt"]))
 
 
-_GRAMS = {"g": 1.0, "mg": 1e-3, "µg": 1e-6}
+WEIGHTS = {"g": 1.0, "mg": 1e-3, "µg": 1e-6}
 
 
 def same(a: Optional[Value], b: Optional[Value]) -> bool:
@@ -59,8 +59,8 @@ def same(a: Optional[Value], b: Optional[Value]) -> bool:
         return a is b
     if a.less_than != b.less_than:
         return False
-    if a.unit in _GRAMS and b.unit in _GRAMS:
-        x, y = a.number * _GRAMS[a.unit], b.number * _GRAMS[b.unit]
+    if a.unit in WEIGHTS and b.unit in WEIGHTS:
+        x, y = a.number * WEIGHTS[a.unit], b.number * WEIGHTS[b.unit]
     elif a.unit == b.unit:
         x, y = a.number, b.number
     else:
@@ -69,4 +69,4 @@ def same(a: Optional[Value], b: Optional[Value]) -> bool:
 
 
 def grams(v: Value) -> float:
-    return v.number * _GRAMS[v.unit]
+    return v.number * WEIGHTS[v.unit]

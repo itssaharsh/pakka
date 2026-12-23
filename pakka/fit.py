@@ -1,4 +1,4 @@
-"""Learn the trust weights on the 'fit' pages, then set the accept line on the 'line' pages. Never touches a final page.
+"""Learn the trust weights on the tuning pages ('fit' and 'line'), then set the accept line on the new 'line2' pages. Never touches a final page.
 
   python -m pakka.fit      from the answers in reads/, write pakka/frozen.json and say what each signal is worth
 """
@@ -10,6 +10,7 @@ from pakka.score import ACCEPT, count, judge
 from pakka.values import same
 
 PROMISE = 0.01  # wrong among accepted, upper 95% limit
+LIMITS = (PROMISE, 0.02, 0.03, 0.05)  # if 1% cannot be kept: the smallest that can, as EVALUATION.md says
 SIGNALS = {"token probability": ["token_probability"], "two ways of asking": ["second_reading_agrees", "page_agreement"],
            "the packet's own sums": ["backed_once", "backed_twice", "breaks_a_rule"], "the second look": ["look_agrees", "look_differs"]}
 
@@ -46,7 +47,7 @@ def upper_limit(per_page, draws):
     return max(binomial_upper(sum(p[0] for p in per_page), sum(p[1] for p in per_page)), redrawn[int(0.95 * len(draws))])
 
 
-def choose_line(pages, reads, weights, method=decide, **how):
+def choose_line(pages, reads, weights, method=decide, promise=PROMISE, **how):
     """The loosest cut-off whose upper limit still keeps the promise."""
     trusts = sorted({math.floor(1000 * trust(f, weights)) / 1000 for p in pages for f in signals(reads[p["page"]])[0].values()}, reverse=True)
     steps = trusts[:: max(1, len(trusts) // 150)]
@@ -61,10 +62,10 @@ def choose_line(pages, reads, weights, method=decide, **how):
             r = count([j for t, j in page if t is None or t >= line])
             per_page.append((r["silent"], r["alone"] - r["empty_ok"], r["printed_accepted"]))
         wrong, shown, accepted = map(sum, zip(*per_page))
-        if accepted < 100 or binomial_upper(wrong, shown) > PROMISE:
+        if accepted < 100 or binomial_upper(wrong, shown) > promise:
             continue
         upper = upper_limit(per_page, draws)
-        if upper > PROMISE:
+        if upper > promise:
             continue
         best = {"line": line, "upper_limit": round(upper, 5), "wrong": wrong, "answers": shown, "accepted_share": round(accepted / printed, 4)}
     return best or {"line": 1.01, "upper_limit": None, "wrong": 0, "answers": 0, "accepted_share": 0.0}  # the promise cannot be kept: accept nothing
@@ -74,17 +75,25 @@ def freeze(fit_pages, fit_reads, line_pages, line_reads):
     """Everything together, and the same again with one signal switched off, so nothing is left to choose once the final pages are open."""
     def one(without=(), method=decide, **how):
         weights = fit_weights(fit_pages, fit_reads, without)
-        return {"weights": weights, **how, **choose_line(line_pages, line_reads, weights, method, **how)}
-    return {"features": FEATURES, "promise": PROMISE, **one(), "without": {name: one(features, **({"rules": False} if "breaks_a_rule" in features else {})) for name, features in SIGNALS.items()},
+        return {"weights": weights, **how, **choose_line(line_pages, line_reads, weights, method, promise, **how)}
+    for promise in LIMITS:
+        ours = one()
+        if ours["answers"]:
+            break
+    else:
+        raise SystemExit("not even the loosest limit can be kept on the line pages: nothing is frozen")
+    return {"features": FEATURES, "promise": promise, **ours, "without": {name: one(features, **({"rules": False} if "breaks_a_rule" in features else {})) for name, features in SIGNALS.items()},
             "probability_only": one([f for f in FEATURES if f not in ("bias", "token_probability")], by_token_probability)}
 
 
 def main():
     if FROZEN.exists():
         raise SystemExit(f"{FROZEN} is already there. The line is set once.")
-    fit, line = load_pages("fit"), load_pages("line")
-    frozen = freeze(fit, load_reads("fit", fit), line, load_reads("line", line))
+    sets = {name: load_pages(name) for name in ("fit", "line", "line2")}
+    reads = {name: load_reads(name, pages) for name, pages in sets.items()}
+    frozen = freeze(sets["fit"] + sets["line"], {**reads["fit"], **reads["line"]}, sets["line2"], reads["line2"])
     FROZEN.write_text(json.dumps(frozen, indent=1) + "\n")
+    print(f"Limit kept: {frozen['promise']:.0%}" + ("" if frozen["promise"] == PROMISE else f". THE PROMISE OF {PROMISE:.0%} WAS NOT REACHED."))
     print(f"Accept line {frozen['line']}: {frozen['wrong']} wrong in {frozen['answers']} answers, {frozen['accepted_share']:.1%} of printed values accepted.")
     for name, f in frozen["without"].items():
         print(f"  without {name:22s} {f['accepted_share']:.1%} accepted under the same promise")
