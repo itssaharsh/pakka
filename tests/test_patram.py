@@ -19,8 +19,14 @@ PHOTO = Image.new("RGB", (400, 600), "white")
 
 def clean(prompt, truth=TRUTH):
     """The stub on a page where it makes no slip."""
-    return next(a for a in (answer(str(i), prompt, truth) for i in range(500)) if all(
-        parse_answers([{"call": "second" if prompt == PROMPTS["second"] else "first", **a}])["second" if prompt == PROMPTS["second"] else "first"][c]["value"] == v for c, v in truth.items()))
+    call = "second" if prompt == PROMPTS["second"] else "first"
+    asked = {c: v for c, v in truth.items() if call == "second" or f'"{c.split("|")[0]}"' in prompt}
+    for i in range(500):
+        out = answer(str(i), prompt, truth)
+        read = parse_answers([{"call": call, **out}])[call]
+        if all(read[c]["value"] == v for c, v in asked.items()):
+            return out
+    raise AssertionError("the stub slips on every page")
 
 
 def test_both_questions_read_back_the_same_table():
