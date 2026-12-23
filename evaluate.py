@@ -38,7 +38,7 @@ def report(name, pages, reads, frozen):
     judged = {}
     for p in pages:
         for m, answers in methods(reads[p["page"]], frozen).items():
-            judged.setdefault(m, {})[p["page"]] = [judge(answers[c], p["truth"][c]) for c in CELLS]
+            judged.setdefault(m, {})[p["page"]] = [judge(answers[c], p["truth"][c]) for c in p["cells"]]
     print(f"\n{NAMES.get(name, name)}: {len(pages)} pages, {sum(v is not None for p in pages for v in p['truth'].values())} printed values")
     print(f"  {'method':32s} {'accepted':>9s} {'wrong among accepted':>28s} {'sent to a person':>17s}")
     out = {}
@@ -56,6 +56,8 @@ def curves(pages, reads, frozen):
         first, second = reads[p["page"]]["first"], reads[p["page"]]["second"]
         printed += sum(v is not None for v in p["truth"].values())
         for c, f in signals(first, second)[0].items():
+            if c not in p["cells"]:
+                continue
             bad, real = not same(first[c]["value"], p["truth"][c]), p["truth"][c] is not None
             single.append((first[c]["probability"], bad, real))
             ours.append((trust(f, frozen["weights"]), bad, real))

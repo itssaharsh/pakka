@@ -24,7 +24,7 @@ off-5000157144270-2,energy_kcal|serving,23 kcal,
 off-8410261650371-2,energy_kj|100g,114 kJ,
 off-3270160403172-12,salt|serving,"1,1 g",
 off-9400553453109-3,fat|100g,25.9 g,
-off-5017689004170-5,fat|100g,,
+off-5017689004170-5,fat|100g,?,
 off-5017689004170-5,fibre|100g,15.2 g,
 off-5060674960005-6,protein|100g,2.4 g,
 off-8433543001043-2,protein|100g,"1,2 g",
@@ -58,11 +58,78 @@ off-7039010087124-4,fat|100g,"<0,5 g",
 off-7039010087124-4,saturated_fat|100g,0 g,fat|100g
 off-7039010087124-4,protein|100g,"<0,5 g",
 off-8000024400024-4,fat|100g,"0,3 g",sugars|100g
-off-8000024400024-4,sugars|100g,,
+off-8000024400024-4,sugars|100g,?,
 off-8410609102821-2,energy_kcal|100g,482 kcal,energy_kj|100g
 off-8410609102821-2,energy_kcal|serving,96 kcal,energy_kj|serving
 off-0810291001927-3,fibre|serving,<1 g,
 off-3395328222621-7,salt|100g,"<0,01 g",
-off-0055000134064-2,carbohydrate|serving,,
+off-0055000134064-2,carbohydrate|serving,?,
 off-1904864550000-4,protein|100g,13 g,
 off-3760184322172-2,fibre|100g,1.6 g,
+off-0012656707394-5,*,,
+off-4015753185672-1,energy_kcal|100g,355 kcal,energy_kj|100g
+off-8411273001281-1,sugars|100g,"1,2 g",
+off-8411273001281-1,protein|serving,"3,3 g",
+off-8411273001281-1,salt|100g,0 g,protein|100g
+off-8411273001281-1,salt|serving,0 g,protein|serving
+off-8718719784693-4,sugars|100g,"53,6 g",
+off-5000328476292-3,fat|100g,?,saturated_fat|100g
+off-5034444115452-3,energy_kcal|100g,223 kcal,energy_kj|100g
+off-5000169411193-3,fat|100g,40.4 g,
+off-5000169411193-3,fibre|100g,0.4 g,
+off-5000169411193-3,carbohydrate|serving,0.6 g,
+off-5000169411193-3,sugars|serving,0.4 g,
+off-5000169411193-3,salt|serving,1.41 g,
+off-0600519002801-3,saturated_fat|100g,<0.1 g,
+off-0600519002801-3,salt|100g,<0.1 g,
+off-0600519002801-3,energy_kcal|100g,16 kcal,energy_kj|100g
+off-5000295147393-2,carbohydrate|100g,0.1 g,sugars|100g
+off-9310082116522-6,sugars|100g,1.1 g,
+off-0627265008468-4,*,,
+off-0072036726650-1,sugars|serving,0 g,
+off-0072036726650-1,salt|serving,,
+off-8421029581370-2,saturated_fat|100g,"7,9 g",
+off-8410320338158-2,fat|100g,42 g,
+off-8410320338158-2,saturated_fat|100g,29 g,
+off-5400313040109-4,carbohydrate|100g,"46,0 g",
+off-5400313040109-4,fibre|100g,"4,0 g",
+off-5400313040109-4,saturated_fat|serving,"0,6 g",
+off-5400313040109-4,carbohydrate|serving,"11,5 g",
+off-5400313040109-4,fibre|serving,"1,0 g",
+off-5400313040109-4,salt|serving,"0,5 g",
+off-0011110503268-2,fibre|serving,<1 g,
+off-8410205070012-2,fat|serving,"5,8 g",
+off-8003712009318-5,fat|100g,0 g,saturated_fat|100g
+off-8003712009318-5,protein|100g,"1,3 g",
+off-16375943-2,salt|100g,"2,4 g",
+off-00051705-7,salt|serving,0.45 g,protein|serving
+off-5054070357958-3,protein|serving,7.3 g,
+off-5999076235087-8,saturated_fat|100g,"4,9 g",
+off-5999076235087-8,sugars|100g,"6,4 g",
+off-5999076235087-8,saturated_fat|serving,"1,2 g",
+off-5999076235087-8,fibre|serving,"2,2 g",
+off-5999076235087-8,protein|serving,"7,0 g",
+off-5999076235087-8,salt|serving,"0,13 g",protein|serving
+off-25466638-2,salt|serving,0.01 g,
+off-5391511420209-1,salt|100g,0.9 g,
+off-0838455000036-5,saturated_fat|serving,1 g,
+off-3700798004767-2,saturated_fat|100g,0 g,fat|100g
+off-9501101820135-2,*,,
+off-0624967721022-4,*,,
+off-3760096967058-2,saturated_fat|serving,0 g,saturated_fat|100g
+off-8436542194617-1,saturated_fat|100g,2 g,fat|100g
+off-9421013220260-4,energy_kcal|serving,,
+off-9421013220260-4,protein|serving,4.9 g,fat|serving
+off-5038512002040-2,fat|100g,"<0,5 g",
+off-5038512002040-2,saturated_fat|100g,"<0,1 g",
+off-5038512002040-2,fibre|100g,"<0,5 g",
+off-5038512002040-2,salt|100g,"<0,01 g",
+off-5400265026046-4,protein|100g,"4,8 g",
+off-5400265026046-4,saturated_fat|serving,"2,2 g",
+off-8600043029055-2,fat|100g,"11,0 g",energy_kj|100g
+off-8600043029055-2,saturated_fat|100g,"5,6 g",energy_kj|100g
+off-8600043029055-2,carbohydrate|100g,"69,0 g",energy_kj|100g
+off-8600043029055-2,sugars|100g,"22,0 g",
+off-8600043029055-2,fibre|100g,"3,0 g",
+off-8600043029055-2,salt|100g,"0,87 g",
+off-8600043029055-2,fat|serving,"4,1 g",

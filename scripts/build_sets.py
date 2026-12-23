@@ -62,7 +62,8 @@ def draft_cells(ents):
 
 
 def corrections():
-    """What the photo really says, wherever the draft label had it wrong. An empty 'printed' means the value is not on the page."""
+    """What the photo really says, wherever the draft label had it wrong. An empty 'printed' means the value is not on the page,
+    '?' means it is printed but nobody can read it (not scored), and cell '*' leaves the whole page out."""
     out = {}
     with open(ROOT / "data/sets/corrections.csv", newline="") as f:
         for r in csv.DictReader(f):
@@ -77,10 +78,10 @@ def correct(page, fixes):
             page["cells"].pop(cell)
             continue
         value = parse(r["printed"], nutrient)
-        if value is None:
+        if value is None and r["printed"] != "?":
             raise ValueError(f"cannot read the correction {r}")
         old = page["cells"].get(cell) or page["cells"][r["box_of"]]  # a value nobody marked borrows a neighbour's box
-        page["cells"][cell] = {"text": r["printed"], "value": list(value), "box": old["box"], "corrected": True}
+        page["cells"][cell] = {"text": r["printed"], "value": value and list(value), "box": old["box"], "corrected": True}
 
 
 def main():
@@ -117,13 +118,16 @@ def main():
     for name, group in groups.items():
         with open(ROOT / f"data/sets/{name}.jsonl", "w") as f:
             for p in group:
+                if any(r["cell"] == "*" for r in fixes.get(p["page"], [])):
+                    continue
                 raw = p.pop("raw")
                 correct(p, fixes.get(p["page"], []))
                 image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
                 p["size"] = image.size
                 image.save(CACHE / "images" / f"{p['page']}.jpg", quality=95)
                 f.write(json.dumps(p, ensure_ascii=False) + "\n")
-        print(f"{name:12s} {len(group):4d} pages  {sum(len(p['cells']) for p in group):5d} values")
+        kept = [p for p in group if "size" in p]
+        print(f"{name:12s} {len(kept):4d} pages  {sum(len(p['cells']) for p in kept):5d} values")
 
 
 if __name__ == "__main__":

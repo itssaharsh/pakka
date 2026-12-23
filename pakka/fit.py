@@ -3,7 +3,7 @@ import random
 
 from pakka.decide import FEATURES, decide, signals, trust
 from pakka.score import ACCEPT, judge, rates
-from pakka.values import CELLS, same
+from pakka.values import same
 
 PROMISE = 0.01  # wrong among accepted, upper 95% limit
 
@@ -14,8 +14,9 @@ def fit_weights(pages, reads):
     for p in pages:
         first, second = reads[p["page"]]["first"], reads[p["page"]]["second"]
         for c, f in signals(first, second)[0].items():
-            x.append(f)
-            y.append(same(first[c]["value"], p["truth"][c]))
+            if c in p["cells"]:
+                x.append(f)
+                y.append(same(first[c]["value"], p["truth"][c]))
     if len(set(y)) < 2:
         raise SystemExit("cannot learn trust: every reading is right, or every reading is wrong")
     model = LogisticRegression(fit_intercept=False, max_iter=1000).fit(x, y)
@@ -40,7 +41,7 @@ def choose_line(pages, reads, weights, rounds=1000):
         per_page = []
         for p in pages:
             a = decide(reads[p["page"]]["first"], reads[p["page"]]["second"], {"weights": weights, "line": line})
-            r = rates([judge(a[c], p["truth"][c]) for c in CELLS])
+            r = rates([judge(a[c], p["truth"][c]) for c in p["cells"]])
             per_page.append((r["silent"], r["alone"] - r["empty_ok"], r["accepted"]))
         wrong, shown = sum(s for s, _, _ in per_page), sum(n for _, n, _ in per_page)
         if sum(n for *_, n in per_page) < 100:

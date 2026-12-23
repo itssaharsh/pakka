@@ -1,6 +1,6 @@
 # How we test, written before any result
 
-Written 23 December 2026, before Patram 1.5 had been run once on any page here. Changes after that date are listed at the bottom, with the reason.
+Written 23 December 2026, before Patram 1.5 had been run once on any page here. Later changes are listed at the bottom, with the reason.
 
 ## The task
 
@@ -22,8 +22,8 @@ Someone with diabetes or kidney disease eats by these numbers. A label that says
 |---|---|---|---|
 | fit | Open Food Facts nutrient labels, English pages, from the public training half | 240 | learning how much to trust each signal |
 | line | same source, other packets | 240 | choosing the line above which we accept |
-| held-out | same source, other packets | 161 | final test, run once |
-| benchmark test | the dataset's own test half, English pages | 44 | final test, run once |
+| held-out | same source, other packets | 158 | final test, run once |
+| benchmark test | the dataset's own test half, English pages | 43 | final test, run once |
 | Indian packets | phone photos of packets sold in India, Open Food Facts | up to 120, a third for tuning | final test on the rest |
 | receipts | CORD v2: validation half for tuning, test half for the final run | 100 + 100 | does the same method carry over to another kind of page |
 | stress | our own damaged copies of 44 other packets | 44 x 8 | final test on 32 packets, tuning on 12 |
@@ -40,8 +40,14 @@ Someone with diabetes or kidney disease eats by these numbers. A label that says
 The benchmark's people marked *where* each value is. The text of each value was machine-read, so it contains slips such as "0.69" for "0.6g". So:
 
 1. We start from the dataset's own field labels.
-2. Every value in every final test set is checked against the photo, zoomed in. We record each correction in `data/sets/corrections.csv`. This happens before Patram's answers on those pages are opened.
+2. Every value in the final test sets is checked against the photo, enlarged where the print is small or doubtful. Each correction is in `data/sets/corrections.csv`. This happens before Patram's answers on those pages are opened. The checking was done by an AI agent (Claude) looking at the photos, not by a person. If a person re-checks a sample, we will say how many and what they found.
 3. After the final run we look again at every value where Patram and the label differ, **and** at a random 200 where they agree. If the second look changes a label, both numbers, before and after, are published.
+
+Three rules for odd cases, set before any Patram answer was seen:
+
+- A value that is printed but cannot be made out in the photo, because of glare or a smudge, is not scored. Nobody knows the right answer. On the stress pages this does not apply to values our own damage removed: those are scored.
+- A page where one serving is exactly 100 g is left out of the final sets, because the same number is right in both columns.
+- Some packets do not add up. We keep what is printed, not what it should have been.
 
 A value is right only if the number, the unit and any "<" sign all match what is printed. 500 mg equals 0.5 g. Nothing else is forgiven.
 
@@ -91,6 +97,6 @@ On the **line** set only, we take the loosest cut-off at which the upper 95% lim
 
 `python evaluate.py` prints every number and draws the chart from the saved Patram answers, with no graphics card. `python evaluate.py --live` asks Patram again, page by page.
 
-## Changes after 23 December
+## Changes
 
-None yet.
+- 23 December, after the first version of this plan and before any Patram run: four final pages left out because a serving is exactly 100 g (held-out 161 to 158, benchmark test 44 to 43), and the three rules for odd cases added.

@@ -5,7 +5,6 @@ from pakka.data import load_pages
 from pakka.decide import decide
 from pakka.fit import PROMISE, binomial_upper, freeze
 from pakka.score import judge, rates
-from pakka.values import CELLS
 
 
 def test_binomial_upper_matches_the_rule_of_three():
@@ -19,5 +18,5 @@ def test_line_keeps_its_promise_on_other_pages():
     frozen = freeze(fit, stub_reads(fit), line, stub_reads(line))
     assert frozen["upper_limit"] <= PROMISE
     reads = stub_reads(other)
-    r = rates([judge(a[c], p["truth"][c]) for p in other for a in [decide(reads[p["page"]]["first"], reads[p["page"]]["second"], frozen)] for c in CELLS])
+    r = rates([judge(a[c], p["truth"][c]) for p in other for a in [decide(reads[p["page"]]["first"], reads[p["page"]]["second"], frozen)] for c in p["cells"]])
     assert r["accepted_share"] > 0.3 and r["wrong_among_accepted"] < 2 * PROMISE

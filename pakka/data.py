@@ -10,18 +10,21 @@ NAMES = {"heldout": "Held-out packets", "bench_test": "Benchmark test half", "st
 
 
 def load_pages(name):
-    """[{page, kind, truth: {cell: Value or None}}]. 'stress' is its final part, 'stress_tune' the part used for tuning."""
+    """[{page, kind, truth: {cell: Value or None}, cells: the ones we score}]. 'stress' is its final part, 'stress_tune' the part for tuning.
+    A value that is printed but that no person can read is not scored: nobody knows the right answer."""
     file = "stress" if name.startswith("stress") else name
     out = []
     for line in open(ROOT / f"data/sets/{file}.jsonl"):
         p = json.loads(line)
         if file == "stress" and p["part"] != ("tune" if name == "stress_tune" else "final"):
             continue
-        truth = dict.fromkeys(CELLS)
+        truth, unknown = dict.fromkeys(CELLS), set()
         for c, v in p["cells"].items():
             v = v["value"] if isinstance(v, dict) else v
             truth[c] = Value(*v) if v else None
-        out.append({"page": p["page"], "kind": p.get("kind", "photo"), "truth": truth})
+            if v is None and c not in p.get("lost", ()):
+                unknown.add(c)
+        out.append({"page": p["page"], "kind": p.get("kind", "photo"), "truth": truth, "cells": [c for c in CELLS if c not in unknown]})
     return out
 
 
