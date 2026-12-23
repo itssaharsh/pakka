@@ -8,7 +8,7 @@ import check
 from pakka import patram
 from pakka.data import CALLS, load_pages, load_reads, parse_answers
 from pakka.decide import FEATURES, decide, disputed, signals
-from pakka.food import PROMPTS, look_prompt
+from pakka.food import PROMPTS, look_prompt, meant
 from pakka.patram import Server, collect, pieces, read_page
 from pakka.score import NOT_PRINTED, REVIEW
 from pakka.stub import answer
@@ -21,6 +21,8 @@ PHOTO = Image.new("RGB", (400, 600), "white")
 
 def clean(prompt, truth=TRUTH):
     """The stub on a page where it makes no slip."""
+    if prompt == PROMPTS["headings"]:
+        return answer("", prompt, truth)
     call = "second" if prompt == PROMPTS["second"] else "first"
     asked = {c: v for c, v in truth.items() if f'"{c.split("|")[0]}"' in prompt}
     for i in range(500):
@@ -65,6 +67,34 @@ def test_a_lone_serving_column_with_kj_goes_to_a_person():
     assert answers["fat|serving"]["status"] == "accept" and answers["fat|100g"]["reason"] == NOT_PRINTED
 
 
+def test_what_a_heading_means():
+    for heading, kind in {"PER 100 ml": "100g", "Typical values per 100g": "100g", "Amount per serving": "serving", "Per 1/2 pack (175g)": "serving", "15 g": "serving", "Daily dose (1 amp.)": "serving",
+                          "Reference Intake": "daily", "Average adult": "daily", "% Daily Value*": None, "100 g (1 teaspoon (0,5 g) - RI*)": None, "Pour/per/pro": None, "Energy": None, None: None}.items():
+        assert meant(heading) == kind, heading
+
+
+def headed(*columns):
+    return {"call": "headings", "text": json.dumps({"columns": [{"heading": h, "energy": e, "fat": f} for h, e, f in columns]}), "tokens": []}
+
+
+def test_a_column_with_the_wrong_heading_goes_to_a_person():
+    frozen = {"weights": [9.0] + [0.0] * (len(FEATURES) - 1), "line": 0.5}
+    kcal = {c: str(TRUTH[f"energy_kcal|{c}"].number) + " kcal" for c in ("100g", "serving")}
+    both = [{"call": c, **clean(PROMPTS[c])} for c in CALLS]
+    right = decide(parse_answers(both + [headed(("Per 100 g", kcal["100g"], None), ("Per bar (30 g)", kcal["serving"], None))]), frozen)
+    assert right == decide(parse_answers(both), frozen) and right["fat|serving"]["status"] == "accept"
+    daily = decide(parse_answers(both + [headed(("Per 100 g", kcal["100g"], None), ("Reference intake", kcal["serving"], None))]), frozen)
+    assert daily["fat|serving"]["status"] == REVIEW and "'Reference intake'" in daily["fat|serving"]["reason"] and daily["fat|100g"]["status"] == "accept"
+    moved = {c: TRUTH[c.replace("serving", "100g")] if c.endswith("serving") and c != "energy_kj|serving" else None for c in CELLS}
+    alone = [{"call": c, **clean(PROMPTS[c], moved)} for c in CALLS]
+    answers = decide(parse_answers(alone + [headed(("PER 100 ml", kcal["100g"], None))]), frozen)
+    assert answers["fat|serving"]["status"] == answers["fat|100g"]["status"] == REVIEW  # the per 100 column exists, so it is not "not printed"
+    stray = parse_answers(alone + [headed(("PER 100 ml", "9 kcal", None))])  # the only heading is per 100, whatever number stands under it
+    assert decide(stray, frozen)["fat|serving"]["status"] == REVIEW
+    for useless in ([headed(("Energy", kcal["100g"], None))], [{"call": "headings", "text": "Sorry", "tokens": []}], []):
+        assert decide(parse_answers(alone + useless), frozen)["fat|serving"]["status"] == "accept"
+
+
 def test_a_broken_answer_is_never_not_printed():
     for call in CALLS:
         for text in ("", '{"fat": {"per_100g": "3 g"', "[1, 2]", "{}", "Sorry, no table here."):
@@ -80,11 +110,11 @@ def test_only_sums_or_disagreement_set_off_a_second_look():
         return {"text": out["text"], "tokens": [[t, -5.0] for t, _ in out["tokens"]]}  # very unsure of everything
 
     read_page(ask, PHOTO)
-    assert len(asked) == 3  # low token probability alone never does
+    assert len(asked) == 4 and asked[3] == PROMPTS["headings"]  # low token probability alone never does
     asked.clear()
     other = {**TRUTH, "protein|100g": TRUTH["protein|100g"]._replace(number=15.0)}
     answers = read_page(lambda i, p: ask(i, p, second=other), PHOTO)
-    assert [a["call"] for a in answers[3:]] == ["look1", "look2", "look3"] and asked[3] == look_prompt(["protein|100g"])
+    assert [a["call"] for a in answers[3:]] == ["look1", "look2", "look3", "headings"] and asked[3] == look_prompt(["protein|100g"])
     r = parse_answers(answers)
     assert disputed(r) == ["protein|100g"] and r["look"]["protein|100g"]["value"] == TRUTH["protein|100g"]
 
@@ -121,7 +151,7 @@ def test_collect_saves_goes_on_and_keeps_failures_visible(server, tmp_path, monk
     ask, seen = server
     pages = load_pages("fit")[:3]
     monkeypatch.setattr(patram, "open_photo", lambda path: PHOTO)
-    assert collect("fit", tmp_path, ask, pages[:2]) == [] and len(seen) == 4
+    assert collect("fit", tmp_path, ask, pages[:2]) == [] and len(seen) == 6
     assert seen[0]["temperature"] == 0 and seen[0]["messages"][0]["content"][0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
     monkeypatch.setattr(patram, "open_photo", lambda path: 1 / 0)
     assert collect("fit", tmp_path, ask, pages) == [pages[2]["page"]]

@@ -63,15 +63,15 @@ def parse_json_reading(text, tokens):
     return out
 
 
-def expected(values):
+def expected(values, said):
     return {"total"} if values else set()
 
 
-def check(values, first_answer):
+def check(values, said):
     """Which amounts the receipt's own sums back up, and which ones they break. Up to 100 is allowed for rounding of a cash total."""
     backed, broken = defaultdict(int), defaultdict(list)
     v = {c: x.number for c, x in values.items() if x is not None}
-    prices = _data(first_answer).get("items")
+    prices = _data(said.get("first", "")).get("items")
     prices = [p.number for p in map(parse, prices) if p] if isinstance(prices, list) else []
 
     def result(ok, cells, why):

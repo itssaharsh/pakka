@@ -36,6 +36,8 @@ def read_page(ask, image, calls=CALLS, form=food):
     cells = disputed(parse_answers(answers, form))
     if cells:
         answers += [{"call": f"look{i}", **ask(cut, form.look_prompt(cells))} for i, cut in enumerate(pieces(image), 1)]
+    if "headings" in form.PROMPTS:  # asked last, so it never sets off a second look
+        answers.append({"call": "headings", **ask(image, form.PROMPTS["headings"])})
     return answers
 
 

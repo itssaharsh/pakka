@@ -19,6 +19,10 @@ def _print(v: Value):
 
 def answer(page, prompt, truth):
     """What a reader could say to this question about a page with these values, with slips put in on purpose."""
+    if '"columns"' in prompt:
+        columns = [{"heading": h, "energy": _print(truth[f"energy_kcal|{c}"])} for c, h in (("100g", "per 100 g"), ("serving", "per serving")) if truth.get(f"energy_kcal|{c}")]
+        text = json.dumps({"columns": columns})
+        return {"text": text, "tokens": [[text, 0.0]]}
     rng = random.Random(f"{page}/{prompt}")
     hard = random.Random(page).random() < 0.2  # some pages are hard for every way of asking
     said, sure = {}, {}

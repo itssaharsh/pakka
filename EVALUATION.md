@@ -87,6 +87,7 @@ We also switch off one signal at a time to see what each is worth.
 | Patram's own doubt | the question allows "unclear" and "not printed" | covered, cut or missing values |
 | Two ways of asking | the same table asked for twice, the second time from the last row to the first and with the columns swapped | slips that change with the question |
 | The packet's own sums | kJ against kcal, calories against fat, carbohydrate and protein, part against whole, salt against sodium, and the two columns against each other | lost decimal points, wrong rows, wrong column |
+| The packet's own headings | Patram copies the heading of each printed column of amounts, and code compares it with the column it filled (added after the failed gate) | per 100 g amounts filed under "per serving", a column of daily amounts |
 | Token probability | the least certain piece of each number, from the same answer | single doubtful digits |
 | A second look | the spot is cut out, enlarged and read again, only where the packet's own sums fail or the two ways of asking disagree | small or blurred print |
 
@@ -131,3 +132,16 @@ On the **new line** set only (until the failed gate: the line set), we take the 
   - 30 of the 720 were left out: 16 have a serving of exactly 100 g, 9 do not show what amount the numbers are for, 2 have no table, 2 are pictures of a web page, 1 has two tables that differ. The reasons are in `data/sets/line2_picks.csv`.
   - Checks on what was left: 16 random pages against the photo, 173 values, all right. For 1,468 values someone had also typed the number on Open Food Facts: 1,241 were the same. Most of the others are kJ, which that site works out itself, or belong to another recipe. We looked at the photo for 24 of those pages, the ones where a slip of ours seemed possible, and our label was right each time.
   - **How these pages differ from the benchmark.** The benchmark's pages were picked and marked by people for reading tables. These are whatever volunteers uploaded. Half of them print only a serving column, against a quarter of the old pages. That column is where Patram failed, so a plain sample would have tested something else than the final sets do. We therefore kept the same share of each layout as in the 475 old pages (per 100 only 52%, serving only 24%, both 23%), in the order of the hash, and left 340 usable pages aside. This was decided before Patram read any of them. After that the two sets are alike in values per page (10.2 against 10.3) and in packets from North America (23% against 24%). The English word rule used Open Food Facts' own machine-read text here, not the benchmark's.
+- 23 December, still before Patram has read any new page: **a third question, about the headings.** The failure at the gate was that Patram filled a column without knowing what it is for. So we now ask it: copy the heading of each printed column of amounts, with that column's energy and fat. Code matches those numbers to the column Patram had filled. If the heading is clearly for something else, or if no printed heading is for that column, the column goes to a person. If the heading is for a column Patram left empty, that column is not called "not printed". A heading we cannot understand changes nothing. The question comes last, so it cannot set off a second look.
+  - We tried three ways to ask it on all 475 old pages and kept the one that was most often right. On those pages it contradicts 33 columns that are wrong and 2 that are right.
+  - What it is worth there, with the cut-off at 0.96 in the ten-group test:
+
+| | accepted | wrong | upper limit |
+|---|---|---|---|
+| neither the two hand-made column rules nor the headings | 68.3% | 71 of 3,375 | 3.7% |
+| headings only | 73.2% | 45 of 3,594 | 2.6% |
+| hand-made rules only | 76.3% | 12 of 3,711 | 0.6% |
+| both | 77.5% | 13 of 3,766 | 0.6% |
+
+  - So on the old pages it adds little to the two rules we made by hand. Those rules were made from these very pages. The headings are the only check here that was not, and "headings only" shows what that is worth. That is why it stays in. ("Headings only" was measured with a first version that did not yet flag columns without any heading.)
+  - The other signals and the questions "plain", "first" and "second" are unchanged. For six old pages the new column rules ask for a second look that the first run had not made; those six pages are read again so that all pages went through the same steps.

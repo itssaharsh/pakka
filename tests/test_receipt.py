@@ -18,13 +18,13 @@ def test_amounts_are_read_however_they_are_printed():
 
 
 def test_a_receipt_backs_itself_up_or_gives_itself_away():
-    items = json.dumps({"items": ["20,000", "30,000"]})
+    items = {"first": json.dumps({"items": ["20,000", "30,000"]})}
     backed, broken = check(PAID, items)
     assert not broken and backed["subtotal"] == 2 and backed["total"] == 2 and backed["tax"] == 1
     backed, broken = check({**PAID, "total": money(5775)}, items)  # a lost digit
     assert set(broken) == {"subtotal", "service", "tax", "total", "cash", "change"}
     inside = {"subtotal": money(60000), "tax": money(5455), "total": money(60000)}  # tax already in the prices
-    backed, broken = check(inside, "")
+    backed, broken = check(inside, {})
     assert not broken and "tax" not in backed and backed["total"] == 1
 
 
