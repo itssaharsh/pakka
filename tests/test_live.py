@@ -1,4 +1,4 @@
-import http.client, io, json, pathlib, threading, urllib.error, urllib.request
+import calendar, http.client, io, json, pathlib, threading, time, urllib.error, urllib.request
 
 import pytest
 from PIL import Image
@@ -31,7 +31,8 @@ class Saved:
 
 
 @pytest.fixture
-def start():
+def start(monkeypatch):
+    monkeypatch.setattr(live, "MONTHS", {time.strftime("%Y-%m", time.gmtime()): 1})
     servers = []
 
     def one(patram, store=None):
@@ -110,19 +111,34 @@ def test_a_sideways_photo_and_a_pdf(start):
         assert patram.seen[0] == pytest.approx(size, abs=2)
 
 
-def test_the_card_has_a_day_limit(start):
-    store, now = {}, 1_800_000_000
-    assert live.may_run(store, now) and live.may_run(store, now + 5)
-    day = next(k for k in store if k != "until")
-    assert store[day] == live.START + live.IDLE  # looking again while it wakes up costs nothing more
-    assert live.may_run(store, now + 500) and store[day] == 500 + live.IDLE
-    assert live.may_run(store, now + 10_000) and store[day] == 500 + live.START + 2 * live.IDLE
-    store[day] = live.A_DAY
-    assert not live.may_run(store, now + 10_500) and live.may_run(store, now + 86_400)
-    patram, today = Saved("cord-final-056"), {}
-    post = start(patram, today)
-    assert post("/wake")[0] == 200
-    today.update({k: live.A_DAY for k in today if k != "until"}, until=0)
+def test_the_card_has_a_limit_for_each_day_and_month(monkeypatch):
+    monkeypatch.setattr(live, "MONTHS", {"2027-01": 5, "2027-02": 0, "2027-03": 1})
+    store, now = {}, calendar.timegm((2027, 1, 10, 6, 0, 0))
+    live.count(store, now)
+    live.count(store, now + 5)
+    assert store["2027-01-10"] == live.START + live.IDLE  # looking again while it wakes up costs nothing more
+    live.count(store, now + 500)
+    assert store["2027-01-10"] == 500 + live.IDLE
+    live.count(store, now + 10_000)
+    assert store["2027-01-10"] == 500 + live.START + 2 * live.IDLE
+    store["2027-01-10"] = live.A_DAY
+    with pytest.raises(live.Refused, match="today's time.*5:30"):
+        live.count(store, now + 10_500)
+    live.count(store, now + 86_400)
+    store["2027-01-11"] = 2 * 3600
+    for days, words in ((2, "back on 1 March 2027"), (25, "back on 1 March 2027"), (90, "this month, and the saved")):
+        before = dict(store)
+        with pytest.raises(live.Refused, match=words):
+            live.count(store, now + days * 86_400)
+        assert store == before
+    live.count(store, now + 55 * 86_400)
+
+
+def test_no_card_wakes_in_a_month_without_hours(start, monkeypatch):
+    monkeypatch.setattr(live, "MONTHS", {})
+    patram = Saved("cord-final-056")
+    patram.answers = lambda: pytest.fail("the card was called")
+    post = start(patram, {"until": time.time() + 500})  # not even when it is still on
     assert post("/wake")[0] == post("/read", PHOTO)[0] == 429 and not patram.seen
 
 

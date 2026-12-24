@@ -15,22 +15,27 @@ MOST_SECONDS = 150  # for one photo; we measured 2 to 37
 IDLE = 300  # seconds the card stays on after its last question
 START = 300  # seconds it may need to wake up
 A_DAY = 3 * 3600  # seconds the card may be on in one day, about 4 dollars
+MONTHS = {"2026-12": 0, "2027-01": 20}  # hours the card may be on in a calendar month, about 25 dollars for 20. A month that is not here has none
 
 
 class Refused(Exception):
     """(HTTP status, one sentence for the visitor)"""
 
 
-def may_run(store, now):
-    """Count how long the card is on because of this call, and say whether today's time allows it. store: a dict that outlives this process."""
-    day, until = time.strftime("%Y-%m-%d", time.gmtime(now + 19800)), store.get("until", 0)  # a day in India
-    end = now + IDLE + (START if now > until else 0)
-    if end > until:
-        used = store.get(day, 0)
-        if used >= A_DAY:
-            return False
-        store[day], store["until"] = used + end - max(until, now), end
-    return True
+def count(store, now):
+    """Count how long the card is on because of this call, or refuse it when the time of this day or month is used up. store: a dict that outlives this process.
+    Days and months are those of UTC, like Modal's bill."""
+    day, until = time.strftime("%Y-%m-%d", time.gmtime(now)), store.get("until", 0)
+    hours, end = MONTHS.get(day[:7], 0), now + IDLE + (START if now > until else 0)
+    if hours and end <= until:
+        return
+    if sum(v for k, v in store.items() if k.startswith(day[:7])) >= hours * 3600:
+        later = min((m for m, h in MONTHS.items() if m > day[:7] and h), default=None)
+        back = f"; it is back on {time.strftime('1 %B %Y', time.strptime(later, '%Y-%m'))}" if later else ""
+        raise Refused(429, f"The live reader has no time left on the graphics card this month{back}, and the saved packets below still work.")
+    if store.get(day, 0) >= A_DAY:
+        raise Refused(429, "The live reader has used up today's time on the graphics card; it is back at 5:30 in the morning in India, and the saved packets below still work.")
+    store.update({day: store.get(day, 0) + end - max(until, now), "until": end})
 
 
 def opened(data):
@@ -77,8 +82,7 @@ class Door(BaseHTTPRequestHandler):
 
     def awake(self):
         with self.server.counting:
-            if not may_run(self.server.store, time.time()):
-                raise Refused(429, "Today's time on the graphics card is used up; the live reader is back after midnight in India, and the saved packets below still work.")
+            count(self.server.store, time.time())
 
     def wake(self):
         self.awake()

@@ -18,6 +18,21 @@ HERE = pathlib.Path(__file__).resolve().parent.parent
 app = modal.App("pakka-live")
 model = modal.Volume.from_name("pakka-patram", create_if_missing=True)
 cache = modal.Volume.from_name("pakka-cache", create_if_missing=True)  # compiled kernels, so that the card wakes faster
+hours = modal.Volume.from_name("pakka-hours", create_if_missing=True)
+
+
+class Book(dict):
+    """How long the card was on, day by day, in a file: a Modal Dict forgets what nobody has read for a week."""
+    file = pathlib.Path("/hours/book.json")
+
+    def __init__(self):
+        super().__init__(json.loads(self.file.read_text()) if self.file.exists() else {})
+
+    def update(self, new):
+        super().update(new)
+        self.file.write_text(json.dumps(self))
+        hours.commit()
+
 
 # what vllm_patch/launch_vllm.sh of the model does before it starts the server, with the files in their place instead of mounted over it
 PATCH = """
@@ -45,7 +60,7 @@ class Card:
 
 @app.server(image=modal.Image.debian_slim("3.12").pip_install("pillow==13.0.0", "pypdfium2==5.16.0")
             .add_local_dir(HERE / "pakka", "/root/pakka").add_local_dir(HERE / "live", "/root/live").add_local_file(HERE / "check.py", "/root/check.py"),
-            cpu=1, memory=(1024, 4096), secrets=[modal.Secret.from_name("pakka-card")], port=8000, scaledown_window=120, unauthenticated=True)
+            cpu=1, memory=(1024, 4096), secrets=[modal.Secret.from_name("pakka-card")], volumes={"/hours": hours}, port=8000, scaledown_window=120, unauthenticated=True)
 class Door:
     @modal.enter()
     def start(self):
@@ -56,7 +71,7 @@ class Door:
         urllib.request.install_opener(opener)  # pakka/patram.py then sends the key with every question
         patram = Server(Card.get_url())
         patram.tries = 1
-        self.server = door(patram, modal.Dict.from_name("pakka-days", create_if_missing=True))
+        self.server = door(patram, Book())
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
     @modal.exit()
