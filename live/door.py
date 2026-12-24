@@ -11,7 +11,7 @@ from pakka.patram import Server, open_photo
 
 PAGE = "https://itssaharsh.github.io"
 MOST_BYTES = 20_000_000
-MOST_SECONDS = 150  # for one photo; we measured 2 to 37
+MOST_SECONDS = 150  # for one photo; we measured 20 to 64
 IDLE = 300  # seconds the card stays on after its last question
 START = 300  # seconds it may need to wake up
 A_DAY = 3 * 3600  # seconds the card may be on in one day, about 4 dollars
