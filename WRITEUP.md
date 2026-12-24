@@ -28,16 +28,18 @@ Patram 1.5 7B does all the reading. Plain code decides. Patram is unchanged.
 
 | Test packets, read once | Patram alone, wrong | Its own confidence picks as many values, wrong | **Pakka, wrong among accepted** (95% range) | Printed values accepted |
 |---|---|---|---|---|
-| 158 packets | 11.1% | 9.6% | **2.2%** (0.5 to 4.8) | 78.7% |
+| 158 packets, version 1 | 11.1% | 9.6% | **2.2%** (0.5 to 4.8) | 78.7% |
 | 129 new Indian, version 2 | 39.8% | 31.1% | **3.3%** (0.6 to 7.6) | 51.9% |
 | 108 other new, version 2 | 10.4% | 8.1% | **0.7%** (0.0 to 1.7) | 68.5% |
-| 100 shop receipts | 15.0% | 5.6% | **2.7%** (1.1 to 4.7) | 74.1% |
+| 100 shop receipts, version 1 | 15.0% | 5.6% | **2.7%** (1.1 to 4.7) | 74.1% |
 
-![Wrong answers against answers accepted, on the 158 test packets](results/heldout.png)
+Version 2 adds two rules, so its numbers come only from packets nobody had opened. The chart shows version 1.
+
+![Wrong answers against answers accepted, on the 158 test packets, version 1](results/heldout.png)
 
 ## Where it fails
 
-- **We aimed at 1% and missed it.** Of the 29 errors on the 158 packets, 14 are on one bag of rice whose table never says what amount its numbers are for. Pakka accepted them.
+- **We aimed at 1% and missed it.** Of version 1's 29 errors on the 158 packets, 14 are on one bag of rice whose table never says what amount its numbers are for. Pakka accepted them.
 - **Our first check failed.** On 238 other pages 4.2% of the accepted answers were wrong, mostly numbers in the wrong column. We added question 4 and passed on 350 new packets before opening the test pages.
 - **Version 1 was not fit for Indian packets.** On 106 of them 11.7% of the accepted answers were wrong, mostly because Patram returned an empty table and Pakka said "not printed". Version 2 does not believe an empty table, and sends a column to a person when no heading says what amount it is for. We wrote these rules down first and tested them once, on new packets.
 - **Half the work stays.** On new Indian packets 51.9% of the values are accepted, and none on 47 of the 129 packets.

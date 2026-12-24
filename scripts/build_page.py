@@ -9,7 +9,6 @@ from PIL import Image, ImageOps
 
 import check
 import database_check as db
-from pakka import food, receipt
 from pakka.data import ROOT, load_pages, parse_answers
 from pakka.decide import FROZEN, FROZEN2, decide
 from pakka.patram import photo_of
@@ -106,7 +105,7 @@ def packet(page, version, part, turn, title, story, truths):
     photo = small(photo_of(page), page, part, turn).format(e(title))
     credit = CORD if page.startswith("cord") else OFF
     return (f'<article id="{page}"><figure>{photo}<figcaption>Photo: {credit}{". Damaged by us" if "__" in page else ""}</figcaption></figure>'
-            f'<div><h3>{e(title)}</h3><p>{e(story)}</p>{"<p class=none>Shown as version 1 decided.</p>" if version == 1 and form is food else ""}{"".join(parts)}</div></article>')
+            f'<div><h3>{e(title)}</h3><p>{e(story)}</p>{"<p class=none>Shown as version 1 decided.</p>" if version == 1 else ""}{"".join(parts)}</div></article>')
 
 
 def finds():
@@ -161,7 +160,7 @@ def main():
 <p>Saved answers, not a live run. When a value goes to a person, every reading Patram gave is shown. Open “accept” to see the values that need no one.</p>
 {body}</section>
 <section id="numbers"><h2>How often it is wrong</h2>
-<p>On 158 test packets, 2.2% of the values Pakka accepts are wrong. If Patram's own confidence picks as many values, 9.6% are wrong. On 129 new Indian packets, read once with version 2, Patram alone is wrong in 39.8% of its answers and Pakka in 3.3% of what it accepts, but it accepts only about half of the printed values. We aimed at 1% and missed it.</p>
+<p>On 158 test packets, 2.2% of the values version 1 of Pakka accepts are wrong. If Patram's own confidence picks as many values, 9.6% are wrong. On 129 new Indian packets, read once with version 2, Patram alone is wrong in 39.8% of its answers and Pakka in 3.3% of what it accepts, but it accepts only about half of the printed values. Version 2 adds two rules, so its numbers come only from packets nobody had opened. We aimed at 1% and missed it.</p>
 <p><a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md">How this was tested, and where it fails</a></p></section>
 <footer><p>Photos of packets: Open Food Facts contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>, cropped and made smaller. Its database: <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Receipts: CORD v2, CC BY 4.0. Patram 1.5 7B: BharatGen Technology Foundation, Apache 2.0. BharatGen did not make or check Pakka.</p></footer>
 </body></html>

@@ -4,7 +4,7 @@ Written 23 December 2026, before Patram 1.5 had been run once on any page here. 
 
 *Held-out packets* are test packets we never used to build or tune anything. *Token probability* is Patram's own confidence: how likely it found the least certain piece of a number it wrote. *Stress pages* are copies of photos that we damaged on purpose.
 
-## Results, 24 December 2026
+## Results of version 1, 24 December 2026
 
 **The promise of 1% was kept on the pages where we set the cut-off, but not on the final pages.** On 158 held-out packets Patram alone is wrong in 11.1% of its answers. With Pakka 2.2% of the accepted answers are wrong, and 78.7% of the printed values are accepted. That is a fifth of the error rate, and still twice what we promised.
 
@@ -266,7 +266,7 @@ Nothing here is a new test. No rule, weight or accept line changed, and Patram w
 
 So on the held-out packets the question is worth nothing, and on new Indian packets version 2 depends on it: its second rule and half of its first read the headings.
 
-**Patram's own confidence at an equal share.** The first tables showed "token probability" with 0% accepted, because no cut-off kept 1%. That row said little, so `evaluate.py` now lets that confidence pick as many values as Pakka accepts:
+**Patram's own confidence at an equal share.** The first tables showed "token probability" with 0% accepted, because no cut-off kept 1%. That row said little, so `evaluate.py` now lets that confidence pick as many values as Pakka accepts (version 1 where no version is named):
 
 | Accepting the same share | Patram's own confidence, wrong | Pakka, wrong |
 |---|---|---|

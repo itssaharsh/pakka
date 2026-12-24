@@ -6,8 +6,8 @@
 
 Pakka is for the person who types labels into a food database or a shop. BharatGen Patram 1.5 7B reads the nutrition table. Pakka marks every number **accept**, **send for review** with the reason, or **abstain** because it is not printed or cannot be read.
 
-- On 158 test packets, 2.2% of what Pakka accepts is wrong. If Patram's own confidence picks as many values, 9.6% is wrong.
-- On 129 new Indian packets Patram alone is wrong in 39.8% of its answers, Pakka in 3.3% of what it accepts. It accepts about half of the printed values there.
+- On 158 test packets, 2.2% of what Pakka (version 1) accepts is wrong. If Patram's own confidence picks as many values, 9.6% is wrong.
+- On 129 new Indian packets Patram alone is wrong in 39.8% of its answers, Pakka (version 2) in 3.3% of what it accepts. It accepts about half of the printed values there. Version 2 adds two rules, so its numbers come only from packets nobody had opened.
 - We aimed at 1% and missed it.
 
 **See it:** [itssaharsh.github.io/pakka](https://itssaharsh.github.io/pakka/) shows 15 packets and receipts with every reading Patram gave, the failures too, and all 31 finds with photo. After cloning, open `docs/index.html`. The right answers were made by AI agents. No person has checked them.
@@ -21,9 +21,9 @@ Pakka is for the person who types labels into a food database or a shop. BharatG
 
 Without step 4, 15.8% of what Pakka accepts on the new Indian packets would be wrong, not 3.3%. We measured this afterwards, from the same answers.
 
-![Wrong answers against answers accepted, on the 158 test packets](results/heldout.png)
+![Wrong answers against answers accepted, on the 158 test packets, version 1](results/heldout.png)
 
-*Test packets* are packets we never used to build or tune anything. *Patram's own confidence* is how likely Patram found the least certain piece of a number it wrote. All results, both versions, and what failed: [EVALUATION.md](EVALUATION.md).
+The chart shows version 1. *Test packets* are packets we never used to build or tune anything. *Patram's own confidence* is how likely Patram found the least certain piece of a number it wrote. All results, both versions, and what failed: [EVALUATION.md](EVALUATION.md).
 
 ## Try it without a graphics card
 
