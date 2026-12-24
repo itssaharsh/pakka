@@ -112,7 +112,7 @@ def test_a_sideways_photo_and_a_pdf(start):
 
 
 def test_the_card_has_a_limit_for_each_day_and_month(monkeypatch):
-    monkeypatch.setattr(live, "MONTHS", {"2027-01": 5, "2027-02": 0, "2027-03": 1})
+    monkeypatch.setattr(live, "MONTHS", {"2027-01": 5, "2027-02": 0, "2027-03": 1, "2027-04": 0, "2027-05": "box"})
     store, now = {}, calendar.timegm((2027, 1, 10, 6, 0, 0))
     live.count(store, now)
     live.count(store, now + 5)
@@ -140,6 +140,19 @@ def test_no_card_wakes_in_a_month_without_hours(start, monkeypatch):
     patram.answers = lambda: pytest.fail("the card was called")
     post = start(patram, {"until": time.time() + 500})  # not even when it is still on
     assert post("/wake")[0] == post("/read", PHOTO)[0] == 429 and not patram.seen
+
+
+def test_the_box_answers_only_while_it_is_switched_on(start, monkeypatch):
+    monkeypatch.setattr(live, "MONTHS", {time.strftime("%Y-%m", time.gmtime()): "box"})
+    patram, book = Saved("cord-final-056"), {}
+    post = start(patram, book)
+    monkeypatch.setenv("BOX_UNTIL", str(time.time() + 60))
+    assert post("/wake") == (200, {"ready": True}) and post("/read", PHOTO)[0] == 200 and not book
+    patram.answers, patram.ask = (lambda *_: pytest.fail("the box was called"),) * 2
+    for until in ("0", str(time.time() - 1), None):
+        monkeypatch.setenv("BOX_UNTIL", until) if until else monkeypatch.delenv("BOX_UNTIL")
+        for status, answer in (post("/wake"), post("/read", PHOTO)):
+            assert status == 429 and "switched off right now" in answer["say"]
 
 
 def test_the_service_starts_patram_as_the_script_does():

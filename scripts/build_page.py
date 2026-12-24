@@ -124,7 +124,7 @@ LIVE = """<section id="live" hidden><h2>Your own photo</h2>
 <form id="send"><p><label for="photo">A food packet with its nutrition table, a shop receipt or an Indian GST bill, as a photo or a PDF. Of a PDF the first page is read.</label>
 <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></p>
 <p class="go"><button name="go">Read it</button> <span class="none">Your photo is not stored and not logged. Please send packets, bills and receipts only, no personal papers.</span></p>
-<p class="none">Patram's graphics card sleeps when nobody needs it. The first photo after a pause takes a few minutes, the next ones less than a minute each.</p></form>
+<p class="none">Patram's graphics card sleeps when nobody needs it. The first photo after a pause takes about three minutes, the next ones less than a minute each.</p></form>
 <p id="status"><span id="said" role="status"></span> <span id="clock" aria-hidden="true"></span></p>
 <article id="result"></article></section>
 """  # hidden until docs/live.js knows the address of the service

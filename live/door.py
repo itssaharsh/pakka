@@ -2,7 +2,7 @@
 
 The photo is held in memory while it is read and never on a disk. Neither the photo nor what stands on it is written to a log.
 """
-import json, sys, tempfile, threading, time
+import json, os, sys, tempfile, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import check
@@ -15,7 +15,8 @@ MOST_SECONDS = 150  # for one photo; we measured 2 to 37
 IDLE = 300  # seconds the card stays on after its last question
 START = 300  # seconds it may need to wake up
 A_DAY = 3 * 3600  # seconds the card may be on in one day, about 4 dollars
-MONTHS = {"2026-12": 0, "2027-01": 20}  # hours the card may be on in a calendar month, about 25 dollars for 20. A month that is not here has none
+# Which card answers in a calendar month. A number: the sleeping one at Modal, for so many hours, about 25 dollars for 20. "box": one on AWS that is switched on for some hours, BOX_* in the secret.
+MONTHS = {"2026-12": "box", "2027-01": 20}  # a month that is not here has no card
 
 
 class Refused(Exception):
@@ -27,10 +28,14 @@ def count(store, now):
     Days and months are those of UTC, like Modal's bill."""
     day, until = time.strftime("%Y-%m-%d", time.gmtime(now)), store.get("until", 0)
     hours, end = MONTHS.get(day[:7], 0), now + IDLE + (START if now > until else 0)
+    if hours == "box":  # it ends itself, so there is nothing to count
+        if now < float(os.environ.get("BOX_UNTIL", 0)):
+            return
+        raise Refused(429, "The live reader is switched off right now, and the saved packets below still work.")
     if hours and end <= until:
         return
     if sum(v for k, v in store.items() if k.startswith(day[:7])) >= hours * 3600:
-        later = min((m for m, h in MONTHS.items() if m > day[:7] and h), default=None)
+        later = min((m for m, h in MONTHS.items() if m > day[:7] and h not in (0, "box")), default=None)
         back = f"; it is back on {time.strftime('1 %B %Y', time.strptime(later, '%Y-%m'))}" if later else ""
         raise Refused(429, f"The live reader has no time left on the graphics card this month{back}, and the saved packets below still work.")
     if store.get(day, 0) >= A_DAY:

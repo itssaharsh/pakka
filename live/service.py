@@ -6,9 +6,10 @@
   modal deploy live/service.py             prints the address of the door. Write it into docs/live.js
 
 Card is Patram's own server with the settings of scripts/start_patram.sh, and it opens to that key only. Door is the public part (live/door.py).
+In the months that live/door.py gives to "box", Door asks the same server on an AWS machine instead. The secret "pakka-box" then has its BOX_URL, BOX_KEY, BOX_CERT and BOX_UNTIL.
 Both are Modal Servers: a request goes straight to the running program and is not stored on the way, as it would be with a Modal Function.
 """
-import hashlib, json, os, pathlib, subprocess, threading, urllib.error, urllib.request
+import hashlib, json, os, pathlib, ssl, subprocess, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import modal
@@ -44,8 +45,12 @@ SERVE = ("vllm serve /model --served-model-name patram --port 8000 --dtype bfloa
          "--chat-template /model/vllm_patch/chat_template_trained.jinja --trust-remote-code --limit-mm-per-prompt").split() + ['{"image": 1, "video": 0}']
 
 
-@app.server(image=modal.Image.from_registry("vllm/vllm-openai:v0.30.0").entrypoint([]).env({
-                "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "HF_HUB_OFFLINE": "1", "VLLM_CACHE_ROOT": "/cache/vllm", "TRITON_CACHE_DIR": "/cache/triton", "TORCHINDUCTOR_CACHE_DIR": "/cache/inductor"}),
+IMAGE = "vllm/vllm-openai:v0.30.0"
+ENV = {"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "HF_HUB_OFFLINE": "1", "VLLM_CACHE_ROOT": "/cache/vllm", "TRITON_CACHE_DIR": "/cache/triton", "TORCHINDUCTOR_CACHE_DIR": "/cache/inductor"}
+
+
+# Modal looks for a program named python in the image
+@app.server(image=modal.Image.from_registry(IMAGE).entrypoint([]).run_commands("ln -sf $(command -v python3) /usr/local/bin/python").env(ENV),
             gpu="A10", cpu=2, memory=16384, volumes={"/model": model, "/cache": cache}, port=8000, startup_timeout=900, scaledown_window=300)
 class Card:
     @modal.enter()
@@ -60,16 +65,22 @@ class Card:
 
 @app.server(image=modal.Image.debian_slim("3.12").pip_install("pillow==13.0.0", "pypdfium2==5.16.0")
             .add_local_dir(HERE / "pakka", "/root/pakka").add_local_dir(HERE / "live", "/root/live").add_local_file(HERE / "check.py", "/root/check.py"),
-            cpu=1, memory=(1024, 4096), secrets=[modal.Secret.from_name("pakka-card")], volumes={"/hours": hours}, port=8000, scaledown_window=120, unauthenticated=True)
+            cpu=1, memory=(1024, 4096), secrets=[modal.Secret.from_name("pakka-card"), modal.Secret.from_name("pakka-box")], volumes={"/hours": hours}, port=8000, scaledown_window=120, unauthenticated=True)
 class Door:
     @modal.enter()
     def start(self):
-        from live.door import door
+        from live.door import MONTHS, door
         from pakka.patram import Server
-        opener = urllib.request.build_opener()
-        opener.addheaders = [("Modal-Key", os.environ["CARD_KEY"]), ("Modal-Secret", os.environ["CARD_SECRET"])]
+        # shortcut: chosen when the door starts, and it restarts after two idle minutes; choose for each photo if a month may change during a visit
+        if MONTHS.get(time.strftime("%Y-%m", time.gmtime())) == "box":
+            url, key, trust = os.environ["BOX_URL"], [("Authorization", "Bearer " + os.environ["BOX_KEY"])], ssl.create_default_context(cadata=os.environ["BOX_CERT"])
+            trust.check_hostname = False  # the box has a new address each time, and nothing but its own certificate is trusted
+        else:
+            url, key, trust = Card.get_url(), [("Modal-Key", os.environ["CARD_KEY"]), ("Modal-Secret", os.environ["CARD_SECRET"])], ssl.create_default_context()
+        opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=trust))
+        opener.addheaders = key
         urllib.request.install_opener(opener)  # pakka/patram.py then sends the key with every question
-        patram = Server(Card.get_url())
+        patram = Server(url)
         patram.tries = 1
         self.server = door(patram, Book())
         threading.Thread(target=self.server.serve_forever, daemon=True).start()

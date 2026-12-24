@@ -1,5 +1,5 @@
 // "Try your own photo". Without this file, or without an address here, the button stays hidden and the page is what it was.
-const SERVICE = "";  // what "modal deploy live/service.py" prints for the door
+const SERVICE = "https://saharsh7002--pakka-live-door.us-east.modal.direct";  // what "modal deploy live/service.py" prints for the door
 
 const by = id => document.getElementById(id);
 const button = by("try"), live = by("live"), form = by("send"), photo = by("photo"), said = by("said"), clock = by("clock"), result = by("result");
