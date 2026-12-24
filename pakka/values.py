@@ -17,7 +17,7 @@ class Value(NamedTuple):
     less_than: bool = False
 
     def __str__(self):
-        return f"{'<' if self.less_than else ''}{self.number:g} {self.unit}"
+        return f"{'<' if self.less_than else ''}{self.number:g} {self.unit.replace('kj', 'kJ')}"
 
 
 def _number(s: str, unit: str) -> float:

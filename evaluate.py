@@ -13,12 +13,14 @@ from pakka.fit import PROMISE, freeze, redraws, upper_limit
 from pakka.score import count, curve, judge, with_ranges
 from pakka.values import same
 
+TITLES = FINAL | NEW
+CONFIDENCE = "Patram's own confidence"  # how likely it found the least certain piece of the number it wrote
+
 
 def methods(r, frozen):
     return {
         "Patram alone, always accepted": simple(r["plain"], lambda c: True),
         "Patram with its own 'unclear'": simple(r["first"], lambda c: True),
-        "Token probability, with a cut-off": by_token_probability(r, frozen["probability_only"]),  # its cut-off was set on the same tuning pages, with the same promise
         "Two ways of asking agree": simple(r["first"], lambda c: same(r["first"][c]["value"], r["second"][c]["value"])),
         "Pakka (ours)": decide(r, frozen),
     }
@@ -33,21 +35,44 @@ def report(name, pages, reads, frozen, methods=methods):
     for p in pages:
         for m, answers in methods(reads[p["page"]], frozen).items():
             judged.setdefault(m, {})[p["page"]] = [judge(answers[c], p["truth"][c]) for c in p["cells"]]
-    print(f"\n{(FINAL | NEW).get(name, name)}: {len(pages)} pages, {sum(v is not None for p in pages for v in p['truth'].values())} printed values")
+    print(f"\n{TITLES.get(name, name)}: {len(pages)} pages, {sum(v is not None for p in pages for v in p['truth'].values())} printed values")
     print(f"  {'method':34s} {'accepted':>9s} {'wrong among accepted':>28s} {'sent to a person':>17s}")
     out = {}
     for m, by_page in judged.items():
         r = out[m] = with_ranges(by_page)
         lo, hi = r["wrong_among_accepted_range"]
         print(f"  {m:34s} {r['accepted_share']:9.1%} {r['silent']:5d} of {r['alone'] - r['empty_ok']:5d} = {r['wrong_among_accepted']:6.2%} ({lo:.2%} to {hi:.2%}) {r['sent_to_person']:9.1%}")
+    for m, by_page in judged.items():
+        n = out[m]["alone"] - out[m]["empty_ok"]
+        if n and not out[m]["silent"]:
+            print(f"    {m}: none wrong among {n} does not mean never. With 95% confidence the true share is below {1 - 0.05 ** (1 / n):.2%}.")
+        if m.startswith("Pakka") and out[m]["silent"]:
+            wrong = {p: sum(j["silent"] for j in js) for p, js in by_page.items() if any(j["silent"] for j in js)}
+            blank = {p: n for p, n in wrong.items() if not any(a["value"] for a in reads[p]["first"].values())}
+            print(f"    {m}: the wrong ones are on {len(wrong)} pages, {max(wrong.values())} on one of them" + (f", and {sum(blank.values())} on {len(blank)} pages where Patram's table came back empty" if blank else "") +
+                  f". Nothing is accepted on {sum(not any(j['accepted'] for j in js) for js in by_page.values())} pages.")
     return out
+
+
+def equal_share(points, share):
+    """The point of a curve that accepts as much as we do."""
+    return min(points, key=lambda q: abs(q[0] - share))
+
+
+def against_confidence(points, results, ours):
+    """What is wrong if Patram's own confidence alone picks as many values as we accept."""
+    share, wrong, _ = equal_share(points, results[ours]["accepted_share"])
+    results[f"{CONFIDENCE}, accepting as much as {ours}"] = {"accepted_share": share, "wrong_among_accepted": wrong}
+    print(f"  {CONFIDENCE} alone, made to accept the same {share:.1%}: {wrong:.1%} wrong among accepted, against {results[ours]['wrong_among_accepted']:.1%}.")
 
 
 def gate(pages, reads, frozen):
     """Does Pakka keep the limit it was frozen for on these pages, and accept more there than any baseline that keeps it too?"""
-    results, draws, kept = report("New line pages (tuning, not a result)", pages, reads, frozen), redraws(pages), {}
+    def rivals(r, frozen):  # the cut-off for the confidence was set on the same tuning pages, with the same promise
+        return {f"{CONFIDENCE}, with a cut-off": by_token_probability(r, frozen["probability_only"]), **methods(r, frozen)}
+    results, draws, kept = report("New line pages (tuning, not a result)", pages, reads, frozen, rivals), redraws(pages), {}
     for m in results:
-        rates = [count([judge(methods(reads[p["page"]], frozen)[m][c], p["truth"][c]) for c in p["cells"]]) for p in pages]
+        rates = [count([judge(rivals(reads[p["page"]], frozen)[m][c], p["truth"][c]) for c in p["cells"]]) for p in pages]
         upper = upper_limit([(r["silent"], r["alone"] - r["empty_ok"]) for r in rates], draws)
         kept[m] = results[m]["accepted_share"] if upper <= frozen.get("promise", PROMISE) else 0.0
         print(f"  {m:34s} upper 95% limit {upper:.2%}, accepted while keeping the limit {kept[m]:.1%}")
@@ -65,9 +90,9 @@ def by_everything(r, frozen):
 
 
 def curves(pages, reads, frozen):
-    """Risk against coverage for the two methods that have a dial: token probability alone, and everything together."""
+    """Wrong against accepted for the two methods that have a dial: Patram's own confidence alone, and everything together."""
     out = {}
-    for label, dial in (("Token probability alone", by_probability), ("Pakka (ours)", by_everything)):
+    for label, dial in ((CONFIDENCE, by_probability), ("Pakka", by_everything)):
         cells, printed, missed = [], 0, 0
         for p in pages:
             answers, sure = dial(reads[p["page"]], frozen)
@@ -88,17 +113,18 @@ def second_version(pages, reads, first, second, name, out, when=""):
         m = methods(r, first)
         ours = m.pop("Pakka (ours)")
         return {**m, "Pakka, version 1": ours, "Pakka, version 2": decide(r, second)}
-    results = {name: report(NEW[name] + when, pages, reads, first, both)}
-    lines = {f"Version {i}, any cut-off": curves(pages, reads, f)["Pakka (ours)"] for i, f in ((1, first), (2, second))}
-    share = results[name]["Pakka, version 2"]["accepted_share"]
-    near = min(lines["Version 1, any cut-off"], key=lambda q: abs(q[0] - share))
+    results = {name: report(TITLES[name] + when, pages, reads, first, both)}
+    one, two = curves(pages, reads, first), curves(pages, reads, second)
+    lines = {CONFIDENCE: one[CONFIDENCE], "Pakka, version 1": one["Pakka"], "Pakka, version 2": two["Pakka"]}
+    near = equal_share(one["Pakka"], results[name]["Pakka, version 2"]["accepted_share"])
+    against_confidence(one[CONFIDENCE], results[name], "Pakka, version 2")
     results[name]["version 1 made stricter"] = {"accepted_share": near[0], "wrong_among_accepted": near[1], "line": near[2]}
     print(f"  Version 1 made stricter until it accepts {near[0]:.1%}: {near[1]:.2%} wrong among accepted (cut-off {near[2]:.3f}).")
     if not when:  # the chart keeps the right answers from before the second look, like the others
         draw(name, results[name], lines, out / f"{name}.png")
     shown = [p for p in pages if any(p["truth"].values())]
     if len(shown) < len(pages):
-        results[f"{name}, without packets that do not say the amount"] = report(f"{NEW[name]}{when}, without the {len(pages) - len(shown)} that do not show what amount the numbers are for", shown, reads, first, both)
+        results[f"{name}, without packets that do not say the amount"] = report(f"{TITLES[name]}{when}, without the {len(pages) - len(shown)} that do not show what amount the numbers are for", shown, reads, first, both)
     return results
 
 
@@ -106,22 +132,30 @@ def draw(name, results, lines, path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(figsize=(8, 5))
-    results = {m: r for m, r in results.items() if "silent" in r and r["accepted_share"] > 0}  # a method that accepts nothing is in the table only
-    left = min([0.3] + [r["accepted_share"] for r in results.values()])  # below this a few missed values swamp a handful of answers
-    for (label, points), colour in zip(lines.items(), ("#8a8f98", "#0b6e4f")):
-        points = [q for q in points if q[0] >= left]
-        ax.plot([100 * q[0] for q in points], [100 * q[1] for q in points], color=colour, lw=2, label=label)
-    marks = {"Patram alone, always accepted": "X", "Patram with its own 'unclear'": "s", "Token probability, with a cut-off": "^", "Two ways of asking agree": "D", "Pakka (ours)": "o", "Pakka, version 1": "o", "Pakka, version 2": "P"}
-    for m, r in results.items():
-        ax.scatter(100 * r["accepted_share"], 100 * r["wrong_among_accepted"], marker=marks[m], s=90, zorder=3,
-                   color="#0b6e4f" if "Pakka" in m else "#c0392b" if "always" in m else "#d08a1d", label=m + (" at our frozen line" if "Pakka" in m else ""))
-    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{(FINAL | NEW).get(name, name)}: wrong answers against answers accepted", ylim=(0, None), xlim=(100 * left - 1, 101))
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    colours = {CONFIDENCE: "#8a8f98", "Pakka": "#0b6e4f", "Pakka, version 1": "#86bfa6", "Pakka, version 2": "#0b6e4f"}
+    for label, points in lines.items():
+        points = [q for q in points if q[0] >= 0.3]  # below this a few missed values swamp a handful of answers
+        ax.plot([100 * q[0] for q in points], [100 * q[1] for q in points], color=colours[label], lw=2.4, label=label)
+        ours = results.get(label) or results.get(f"{label} (ours)")
+        if ours:
+            ax.scatter(100 * ours["accepted_share"], 100 * ours["wrong_among_accepted"], color=colours[label], s=80, zorder=3)
+    ax.axhline(100 * PROMISE, color="#c0392b", lw=1.6, ls="--", label=f"our goal, {PROMISE:.0%}")
+    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{TITLES[name]} (dot: where we set the line beforehand)", ylim=(0, None), xlim=(29, 101))
     ax.grid(alpha=0.25)
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=4)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
+
+
+def without_headings(name, pages, folder, versions):
+    """Done after all results were known, so it proves less than the rest: the same answers, weights and lines, without the question about the headings."""
+    reads = load_reads(name, pages, folder, skip=("headings",))
+    for r in reads.values():
+        if any(a["value"] for a in r["first"].values()):
+            r["to_a_person"] = {}  # without the question, the rule about headings has nothing to go by; the one about empty tables stays
+    return report(f"{TITLES[name]}, without the question about headings", pages, reads, None, lambda r, _: {f"Pakka, version {i}": decide(r, f) for i, f in versions.items()})
 
 
 def main():
@@ -161,12 +195,14 @@ def main():
         pages = load_pages(name)
         reads = get(name, pages)
         everything[name] = report(name, pages, reads, frozen)
-        draw(name, everything[name], curves(pages, reads, frozen), out / f"{name}.png")
+        lines = curves(pages, reads, frozen)
+        against_confidence(lines[CONFIDENCE], everything[name], "Pakka (ours)")
+        draw(name, everything[name], lines, out / f"{name}.png")
         checked = after_second_look(pages)
         if checked != pages:
-            everything[f"{name}, after the second look"] = report(f"{FINAL[name]}, after the second look at the right answers", checked, reads, frozen)
+            everything[f"{name}, after the second look"] = report(f"{TITLES[name]}, after the second look at the right answers", checked, reads, frozen)
         if name == "heldout":
-            everything["heldout, one signal off"] = report("Held-out packets, one signal switched off", pages, reads, frozen, one_signal_off)
+            everything["heldout, one signal off"] = report(f"{TITLES[name]}, one signal switched off", pages, reads, frozen, one_signal_off)
         if name == "stress":
             for kind in sorted({p["kind"] for p in pages}):
                 some = [p for p in pages if p["kind"] == kind]
@@ -182,6 +218,10 @@ def main():
                 checked = after_second_look(pages)
                 if checked != pages:
                     everything[f"{name}, after the second look"] = second_version(checked, reads, frozen, second, name, out, ", after the second look at the right answers")[name]
+    if not args.stub:
+        print("\nDONE AFTERWARDS, when all results above were known: the same answers without the question about headings. Same weights, same accept lines.")
+        for name, versions in {"heldout": {1: frozen}, "india": {1: frozen}, "india2": {1: frozen, 2: second}, "new2": {1: frozen, 2: second}}.items():
+            everything[f"{name}, without the headings question"] = without_headings(name, load_pages(name), folder, versions)
     (out / "results.json").write_text(json.dumps(everything, indent=1))
     print(f"\nCharts and results.json are in {out}")
 

@@ -7,7 +7,7 @@ from pakka.values import Value, parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CALLS = ["plain", "first", "second"]  # plain: no way out offered. first and second: two ways of asking, "unclear" allowed.
-FINAL = {"heldout": "Held-out packets", "bench_test": "Benchmark test half", "india": "Indian packets", "stress": "Stress set", "receipts": "Receipts"}  # closed until the line is frozen
+FINAL = {"heldout": "Test packets, never used for tuning", "bench_test": "Public benchmark packets", "india": "Indian packets", "stress": "Stress set", "receipts": "Receipts"}  # closed until the line is frozen
 NEW = {"india2": "New Indian packets", "new2": "Other new packets"}  # the test of version 2, closed until its line is frozen
 
 
@@ -65,11 +65,11 @@ def parse_answers(answers, form=food):
     return {**out, "look": merge_looks(looks, form.CELLS), "expected": form.expected(found, said), "to_a_person": form.to_a_person(found, said), "check": lambda values: form.check(values, said)}
 
 
-def load_reads(name, pages, folder=ROOT / "reads"):
-    """{page: {call: reading}} for every page of the set, from one raw answer per line. A page with no answer still counts."""
+def load_reads(name, pages, folder=ROOT / "reads", skip=()):
+    """{page: {call: reading}} for every page of the set, from one raw answer per line. A page with no answer still counts. skip: questions to leave out."""
     answers = {p["page"]: [] for p in pages}
     for line in open(folder / f"{name}.jsonl"):
         a = json.loads(line)
-        if a["page"] in answers:
+        if a["page"] in answers and a["call"] not in skip:
             answers[a["page"]].append(a)
     return {page: parse_answers(a, form_of(name)) for page, a in answers.items()}

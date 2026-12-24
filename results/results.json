@@ -52,32 +52,6 @@
     0.024512534818941504
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 3157,
-   "alone": 1431,
-   "silent": 30,
-   "printed": 1641,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 1401,
-   "person": 1726,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9829157175398633,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9694876223373633,
-    0.993103448275862
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 3157,
    "alone": 2461,
@@ -129,6 +103,10 @@
     0.2762008733624454,
     0.4015865146256817
    ]
+  },
+  "Patram's own confidence, accepting as much as Pakka (ours)": {
+   "accepted_share": 0.7867154174283973,
+   "wrong_among_accepted": 0.09630702389572773
   }
  },
  "heldout, after the second look": {
@@ -182,32 +160,6 @@
    "sent_to_person_range": [
     0.0,
     0.025014212620807278
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 3095,
-   "alone": 1400,
-   "silent": 22,
-   "printed": 1616,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 1378,
-   "person": 1695,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9871869539895166,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9778869778869779,
-    0.9947976878612717
    ]
   },
   "Two ways of asking agree": {
@@ -422,32 +374,6 @@
     0.05732484076433121
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 859,
-   "alone": 382,
-   "silent": 10,
-   "printed": 450,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 372,
-   "person": 477,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9794661190965093,
-   "wrong_among_accepted_range": [
-    0.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9400826446280992,
-    1.0
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 859,
    "alone": 691,
@@ -499,6 +425,10 @@
     0.17142857142857143,
     0.3946869070208729
    ]
+  },
+  "Patram's own confidence, accepting as much as Pakka (ours)": {
+   "accepted_share": 0.8711111111111111,
+   "wrong_among_accepted": 0.0988235294117647
   }
  },
  "india": {
@@ -554,32 +484,6 @@
     0.06654170571696345
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 2077,
-   "alone": 1265,
-   "silent": 164,
-   "printed": 857,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 1101,
-   "person": 812,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.8319672131147541,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.7636554621848739,
-    0.8900634249471459
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 2077,
    "alone": 1913,
@@ -631,6 +535,10 @@
     0.38337801608579086,
     0.5311986863711001
    ]
+  },
+  "Patram's own confidence, accepting as much as Pakka (ours)": {
+   "accepted_share": 0.661610268378063,
+   "wrong_among_accepted": 0.3006369426751592
   }
  },
  "stress": {
@@ -686,32 +594,6 @@
     0.21454425797959856
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 5120,
-   "alone": 2190,
-   "silent": 36,
-   "printed": 2356,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 2154,
-   "person": 2930,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.987862440997977,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9832970225127088,
-    0.9921624510153189
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 5120,
    "alone": 3424,
@@ -763,6 +645,10 @@
     0.49285922471582627,
     0.5884263359905522
    ]
+  },
+  "Patram's own confidence, accepting as much as Pakka (ours)": {
+   "accepted_share": 0.6502546689303905,
+   "wrong_among_accepted": 0.15335648148148148
   }
  },
  "stress, after the second look": {
@@ -816,32 +702,6 @@
    "sent_to_person_range": [
     0.11048754822869168,
     0.21428571428571427
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 5120,
-   "alone": 2190,
-   "silent": 38,
-   "printed": 2364,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 2152,
-   "person": 2930,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9871967654986523,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9826910516002613,
-    0.9915115899444988
    ]
   },
   "Two ways of asking agree": {
@@ -950,32 +810,6 @@
     0.192090395480226
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 640,
-   "alone": 321,
-   "silent": 9,
-   "printed": 261,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 312,
-   "person": 319,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9725609756097561,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9506578947368421,
-    0.9901639344262295
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 640,
    "alone": 490,
@@ -1080,32 +914,6 @@
    "sent_to_person_range": [
     0.4178217821782178,
     0.7382671480144405
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 640,
-   "alone": 105,
-   "silent": 0,
-   "printed": 332,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 105,
-   "person": 535,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 0.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 1.0,
-   "wrong_among_accepted_range": [
-    0.0,
-    0.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    1.0,
-    1.0
    ]
   },
   "Two ways of asking agree": {
@@ -1214,32 +1022,6 @@
     0.0
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 640,
-   "alone": 282,
-   "silent": 2,
-   "printed": 332,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 280,
-   "person": 358,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9944444444444445,
-   "wrong_among_accepted_range": [
-    0.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9829059829059829,
-    1.0
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 640,
    "alone": 481,
@@ -1344,32 +1126,6 @@
    "sent_to_person_range": [
     0.0321285140562249,
     0.3236151603498542
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 640,
-   "alone": 360,
-   "silent": 3,
-   "printed": 166,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 357,
-   "person": 280,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9893992932862191,
-   "wrong_among_accepted_range": [
-    0.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.976,
-    1.0
    ]
   },
   "Two ways of asking agree": {
@@ -1478,32 +1234,6 @@
     0.07736389684813753
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 640,
-   "alone": 280,
-   "silent": 4,
-   "printed": 332,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 276,
-   "person": 360,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.989010989010989,
-   "wrong_among_accepted_range": [
-    0.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.976,
-    1.0
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 640,
    "alone": 480,
@@ -1608,32 +1338,6 @@
    "sent_to_person_range": [
     0.0,
     0.24330900243309003
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 640,
-   "alone": 252,
-   "silent": 4,
-   "printed": 332,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 248,
-   "person": 388,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9897959183673469,
-   "wrong_among_accepted_range": [
-    0.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9772727272727273,
-    1.0
    ]
   },
   "Two ways of asking agree": {
@@ -1742,32 +1446,6 @@
     0.16756756756756758
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 640,
-   "alone": 303,
-   "silent": 4,
-   "printed": 269,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 299,
-   "person": 337,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9882697947214076,
-   "wrong_among_accepted_range": [
-    0.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9721362229102167,
-    1.0
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 640,
    "alone": 491,
@@ -1872,32 +1550,6 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 640,
-   "alone": 287,
-   "silent": 10,
-   "printed": 332,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 277,
-   "person": 353,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9724517906336089,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9535603715170279,
-    0.9885386819484241
    ]
   },
   "Two ways of asking agree": {
@@ -2006,32 +1658,6 @@
     0.08823529411764706
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 692,
-   "alone": 308,
-   "silent": 10,
-   "printed": 343,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 298,
-   "person": 384,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9746192893401016,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9577836411609498,
-    0.989501312335958
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 692,
    "alone": 631,
@@ -2083,6 +1709,10 @@
     0.3121951219512195,
     0.4617169373549884
    ]
+  },
+  "Patram's own confidence, accepting as much as Pakka (ours)": {
+   "accepted_share": 0.7405247813411079,
+   "wrong_among_accepted": 0.05639097744360902
   }
  },
  "receipts, after the second look": {
@@ -2136,32 +1766,6 @@
    "sent_to_person_range": [
     0.023872679045092837,
     0.08983451536643026
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 686,
-   "alone": 308,
-   "silent": 10,
-   "printed": 342,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 298,
-   "person": 378,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9742268041237113,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9571788413098237,
-    0.9893617021276596
    ]
   },
   "Two ways of asking agree": {
@@ -2270,32 +1874,6 @@
     0.1479663394109397
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 2537,
-   "alone": 1307,
-   "silent": 162,
-   "printed": 1020,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 1145,
-   "person": 1230,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.8836206896551724,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.8384379785604901,
-    0.924791086350975
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 2537,
    "alone": 2119,
@@ -2374,6 +1952,10 @@
     0.7640449438202247
    ]
   },
+  "Patram's own confidence, accepting as much as Pakka, version 2": {
+   "accepted_share": 0.5186274509803922,
+   "wrong_among_accepted": 0.3111111111111111
+  },
   "version 1 made stricter": {
    "accepted_share": 0.5186274509803922,
    "wrong_among_accepted": 0.13442622950819672,
@@ -2431,32 +2013,6 @@
    "sent_to_person_range": [
     0.034324942791762014,
     0.12900874635568513
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 2517,
-   "alone": 1307,
-   "silent": 162,
-   "printed": 1020,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 1145,
-   "person": 1210,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.8819241982507289,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.8342085521380345,
-    0.9231884057971015
    ]
   },
   "Two ways of asking agree": {
@@ -2591,32 +2147,6 @@
     0.14745308310991956
    ]
   },
-  "Token probability, with a cut-off": {
-   "cells": 2535,
-   "alone": 1307,
-   "silent": 162,
-   "printed": 1018,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 1145,
-   "person": 1228,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.883453237410072,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.8381944444444445,
-    0.9245810055865922
-   ]
-  },
   "Two ways of asking agree": {
    "cells": 2535,
    "alone": 2119,
@@ -2695,6 +2225,10 @@
     0.7638036809815951
    ]
   },
+  "Patram's own confidence, accepting as much as Pakka, version 2": {
+   "accepted_share": 0.5196463654223968,
+   "wrong_among_accepted": 0.3111111111111111
+  },
   "version 1 made stricter": {
    "accepted_share": 0.5196463654223968,
    "wrong_among_accepted": 0.13442622950819672,
@@ -2752,32 +2286,6 @@
    "sent_to_person_range": [
     0.0,
     0.03194321206743567
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 2152,
-   "alone": 1026,
-   "silent": 20,
-   "printed": 1057,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 1006,
-   "person": 1126,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9825479930191972,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9629302736098853,
-    0.9974204643164231
    ]
   },
   "Two ways of asking agree": {
@@ -2858,6 +2366,10 @@
     0.5457875457875457
    ]
   },
+  "Patram's own confidence, accepting as much as Pakka, version 2": {
+   "accepted_share": 0.684957426679281,
+   "wrong_among_accepted": 0.08087291399229782
+  },
   "version 1 made stricter": {
    "accepted_share": 0.684957426679281,
    "wrong_among_accepted": 0.01098901098901099,
@@ -2915,32 +2427,6 @@
    "sent_to_person_range": [
     0.0,
     0.03197158081705151
-   ]
-  },
-  "Token probability, with a cut-off": {
-   "cells": 2151,
-   "alone": 1025,
-   "silent": 19,
-   "printed": 1056,
-   "accepted": 0,
-   "wrong_accept": 0,
-   "empty_ok": 1006,
-   "person": 1126,
-   "printed_accepted": 0,
-   "wrong_among_accepted": 1.0,
-   "accepted_share": 0.0,
-   "sent_to_person": 0.9834061135371179,
-   "wrong_among_accepted_range": [
-    1.0,
-    1.0
-   ],
-   "accepted_share_range": [
-    0.0,
-    0.0
-   ],
-   "sent_to_person_range": [
-    0.9644160583941606,
-    0.997457627118644
    ]
   },
   "Two ways of asking agree": {
@@ -3021,10 +2507,178 @@
     0.5455218356772761
    ]
   },
+  "Patram's own confidence, accepting as much as Pakka, version 2": {
+   "accepted_share": 0.6856060606060606,
+   "wrong_among_accepted": 0.07969151670951156
+  },
   "version 1 made stricter": {
    "accepted_share": 0.6856060606060606,
    "wrong_among_accepted": 0.01098901098901099,
    "line": 0.9686667726318142
+  }
+ },
+ "heldout, without the headings question": {
+  "Pakka, version 1": {
+   "cells": 3157,
+   "alone": 2498,
+   "silent": 29,
+   "printed": 1641,
+   "accepted": 1313,
+   "wrong_accept": 20,
+   "empty_ok": 1176,
+   "person": 659,
+   "printed_accepted": 1300,
+   "wrong_among_accepted": 0.02193645990922844,
+   "accepted_share": 0.7921998781230957,
+   "sent_to_person": 0.33266027258960124,
+   "wrong_among_accepted_range": [
+    0.004698512137823023,
+    0.047829286239882265
+   ],
+   "accepted_share_range": [
+    0.7414806110458284,
+    0.8368967623701894
+   ],
+   "sent_to_person_range": [
+    0.27235772357723576,
+    0.39597989949748746
+   ]
+  }
+ },
+ "india, without the headings question": {
+  "Pakka, version 1": {
+   "cells": 2077,
+   "alone": 1596,
+   "silent": 123,
+   "printed": 857,
+   "accepted": 609,
+   "wrong_accept": 52,
+   "empty_ok": 916,
+   "person": 481,
+   "printed_accepted": 567,
+   "wrong_among_accepted": 0.18088235294117647,
+   "accepted_share": 0.661610268378063,
+   "sent_to_person": 0.4142980189491817,
+   "wrong_among_accepted_range": [
+    0.11033519553072625,
+    0.26100151745068284
+   ],
+   "accepted_share_range": [
+    0.5808823529411765,
+    0.7337209302325581
+   ],
+   "sent_to_person_range": [
+    0.3489539748953975,
+    0.48148148148148145
+   ]
+  }
+ },
+ "india2, without the headings question": {
+  "Pakka, version 1": {
+   "cells": 2537,
+   "alone": 1657,
+   "silent": 155,
+   "printed": 1020,
+   "accepted": 720,
+   "wrong_accept": 82,
+   "empty_ok": 864,
+   "person": 880,
+   "printed_accepted": 643,
+   "wrong_among_accepted": 0.19546027742749053,
+   "accepted_share": 0.6303921568627451,
+   "sent_to_person": 0.5260011954572624,
+   "wrong_among_accepted_range": [
+    0.12237330037082818,
+    0.27963917525773196
+   ],
+   "accepted_share_range": [
+    0.5594170403587444,
+    0.7005545286506469
+   ],
+   "sent_to_person_range": [
+    0.4650571791613723,
+    0.5846063454759107
+   ]
+  },
+  "Pakka, version 2": {
+   "cells": 2537,
+   "alone": 1479,
+   "silent": 112,
+   "printed": 1020,
+   "accepted": 663,
+   "wrong_accept": 65,
+   "empty_ok": 769,
+   "person": 1058,
+   "printed_accepted": 601,
+   "wrong_among_accepted": 0.15774647887323945,
+   "accepted_share": 0.5892156862745098,
+   "sent_to_person": 0.5984162895927602,
+   "wrong_among_accepted_range": [
+    0.08936170212765958,
+    0.23861852433281006
+   ],
+   "accepted_share_range": [
+    0.5184466019417475,
+    0.6583493282149712
+   ],
+   "sent_to_person_range": [
+    0.5355504587155964,
+    0.6603032004491859
+   ]
+  }
+ },
+ "new2, without the headings question": {
+  "Pakka, version 1": {
+   "cells": 2152,
+   "alone": 1718,
+   "silent": 18,
+   "printed": 1057,
+   "accepted": 854,
+   "wrong_accept": 17,
+   "empty_ok": 863,
+   "person": 434,
+   "printed_accepted": 843,
+   "wrong_among_accepted": 0.021052631578947368,
+   "accepted_share": 0.7975402081362346,
+   "sent_to_person": 0.33669511249030254,
+   "wrong_among_accepted_range": [
+    0.0056625141562853904,
+    0.041176470588235294
+   ],
+   "accepted_share_range": [
+    0.7300970873786408,
+    0.8566243194192378
+   ],
+   "sent_to_person_range": [
+    0.2549019607843137,
+    0.414760147601476
+   ]
+  },
+  "Pakka, version 2": {
+   "cells": 2152,
+   "alone": 1642,
+   "silent": 11,
+   "printed": 1057,
+   "accepted": 791,
+   "wrong_accept": 11,
+   "empty_ok": 851,
+   "person": 510,
+   "printed_accepted": 785,
+   "wrong_among_accepted": 0.01390644753476612,
+   "accepted_share": 0.7426679280983917,
+   "sent_to_person": 0.3920061491160646,
+   "wrong_among_accepted_range": [
+    0.0012970168612191958,
+    0.03201970443349754
+   ],
+   "accepted_share_range": [
+    0.6740384615384616,
+    0.8088642659279779
+   ],
+   "sent_to_person_range": [
+    0.3092155369383092,
+    0.47126436781609193
+   ]
   }
  }
 }
