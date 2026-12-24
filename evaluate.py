@@ -162,7 +162,6 @@ def draw(name, results, lines, path):
         ours = results.get(label) or results.get(f"{label} (ours)")
         if ours:
             ax.scatter(100 * ours["accepted_share"], 100 * ours["wrong_numbers"], color=colours[label], s=80, zorder=3)
-    ax.axhline(100 * PROMISE, color="#c0392b", lw=1.6, ls="--", label=f"our goal, {PROMISE:.0%}")
     ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted numbers (%)", title=f"{TITLES[name]} (dot: where we set the line beforehand)", ylim=(0, None), xlim=(29, 101))
     ax.grid(alpha=0.25)
     ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=4)
