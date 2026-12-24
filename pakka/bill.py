@@ -49,7 +49,7 @@ def to_a_person(values, said):
 
 
 def check(values, said):
-    """Which amounts the bill's own sums back up, and which ones they break. Half a rupee is allowed for rounding the total, and a paisa for each amount."""
+    """Which amounts the bill's own sums back up, and which ones they break. Half a rupee is allowed where the total is rounded to whole rupees, and a paisa for each amount."""
     backed, broken = defaultdict(int), defaultdict(list)
     v = {c: x.number for c, x in values.items() if x is not None}
     taxes = [c for c in CELLS[1:4] if v.get(c)]
@@ -66,7 +66,7 @@ def check(values, said):
     if "cgst" in v and "sgst" in v:
         result(abs(v["cgst"] - v["sgst"]) < 0.015, ("cgst", "sgst"), "CGST and SGST are not the same amount")
     if taxes and v.get("taxable") and v.get("total"):
-        result(abs(v["taxable"] + sum(v[c] for c in taxes) - v["total"]) < 0.515, ["taxable", *taxes, "total"], "taxable value and taxes do not add up to the total")
+        result(abs(v["taxable"] + sum(v[c] for c in taxes) - v["total"]) < (0.515 if v["total"] == int(v["total"]) else 0.035), ["taxable", *taxes, "total"], "taxable value and taxes do not add up to the total")
     else:
         result(False, v, "a part of the bill's sum is missing, so nothing backs this up")
     return dict(backed), dict(broken)

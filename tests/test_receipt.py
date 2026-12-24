@@ -28,6 +28,16 @@ def test_a_receipt_backs_itself_up_or_gives_itself_away():
     assert not broken and "tax" not in backed and backed["total"] == 1
 
 
+def test_a_small_receipt_may_not_be_off_by_much():
+    paid = {"total": money(19.98), "cash": money(50), "change": money(30.02)}
+    items = {"first": json.dumps({"items": ["€9.99", "€9.99"]})}
+    assert check(paid, items) == ({"total": 2, "cash": 1, "change": 1}, {})
+    backed, broken = check({**paid, "total": money(19.38)}, items)  # what Patram read in the live try, when up to 100 was allowed for every total
+    assert not backed and set(broken) == {"total", "cash", "change"}
+    assert check({**paid, "total": money(19.48)}, items)[1]  # a total with cents was not rounded
+    assert not check({"subtotal": money(24530), "total": money(24500)}, {})[1]  # rupiah, rounded
+
+
 def test_both_questions_read_back_the_same_receipt():
     truth = {c: PAID.get(c) for c in CELLS}
     for page in map(str, range(200)):

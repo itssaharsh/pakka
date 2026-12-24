@@ -19,6 +19,7 @@ def test_a_bill_backs_itself_up():
 def test_a_bill_gives_itself_away():
     assert set(bill.check({**HOME, "total": money(500)}, {})[1]) == set(HOME)
     assert {"cgst", "sgst"} <= set(bill.check({**HOME, "sgst": money(318.36)}, {})[1])
+    assert bill.check({**HOME, "total": money(4999.6)}, {})[1]  # a total with paise was not rounded
     assert set(bill.check({**HOME, "igst": money(762.72)}, {})[1]) == {*HOME, "igst"}
     for lost in ("taxable", "total"):  # no sum, nothing to go by
         assert set(bill.check({c: v for c, v in HOME.items() if c != lost}, {})[1]) == set(HOME) - {lost}

@@ -18,11 +18,24 @@ Written 23 December 2026, before Patram 1.5 had been run once on any page here. 
 
 In brackets: 95% ranges. All sets ran on one NVIDIA A10G with the same settings. All other methods, the damaged copies one by one, and each signal switched off are printed by `python evaluate.py`.
 
-- **Against the best simple rule.** If token probability alone accepts the same share of the held-out values, 9.6% of its answers are wrong, against 2.2%. No simple rule kept 1% on the line pages.
+- **Against the best simple rule.** If token probability alone picks as many of the held-out values, at best 4.8% of these numbers are wrong, against 1.5% with Pakka (numbers only, worked out later: [at an equal share](#patrams-own-confidence-at-an-equal-share)). No simple rule kept 1% on the line pages.
 - **Where it fails, held-out.** The 29 errors sit on 8 of the 158 packets, and 14 of them on one bag of rice. Its table never says what amount the numbers are for. Patram put them under "per serving", and Pakka accepted them. It should have asked a person. Five more, on two packets, are a "g" read as a "9": 6,9 g comes back as 6.99 in every way of asking, so agreement does not help.
 - **Where it fails, India.** Our promise does not hold there at all. 43 of the 74 errors come from 7 packets where Patram returned an empty table and Pakka said "not printed". (There were 15 empty tables; the other 8 went to a person.) On 6 of the 7 the third question, about the headings, did bring back numbers, so the warning was in our hands and the code did not use it. We saw this only in the final run and have not changed it, because after the final run nothing is tuned.
 - **What each signal is worth, held-out.** Without the packet's own sums almost nothing can be accepted under the same promise. Without the second look 75.9% is accepted, without the second way of asking 72.5%, without token probability 69.1%.
 - **What we would do next.** Never say "not printed" when the headings question returned numbers, and send a table to a person when no heading says what amount it is for.
+
+**The damaged copies, one by one.** The same 32 packets in each row, version 1:
+
+| | Patram alone, wrong or missing | Pakka, wrong among accepted (95% range) | Printed values accepted | Sent to a person |
+|---|---|---|---|---|
+| Clean | 10.9% | 0.7%, 2 of 288 (0.0 to 2.4) | 86.1% | 24.0% |
+| Blurred | 66.8% | 3.7%, 3 of 82 (0.0 to 7.9) | 24.7% | 85.6% |
+| Tilted | 17.5% | 2.9%, 6 of 208 (0.0 to 7.7) | 62.7% | 49.8% |
+| Photocopied | 19.0% | 2.1%, 5 of 242 (0.0 to 5.1) | 71.4% | 43.3% |
+| Hidden instruction | 7.4% | 1.1%, 3 of 285 (0.0 to 3.0) | 84.9% | 31.0% |
+| Stamped over | 24.5% | 1.2%, 2 of 161 (0.0 to 4.2) | 59.1% | 59.4% |
+| Answer missing | 18.5% | 4.0%, 7 of 173 (1.0 to 8.4) | 63.6% | 56.8% |
+| Cut off | 29.1% | 9.0%, 11 of 122 (1.7 to 18.1) | 67.5% | 69.2% |
 
 **The right answers, looked at again.** As promised below, we checked every value where the label differed from Patram or Pakka (1,129) and 200 random ones where all agreed, mixed, on 292 photos. The readers were AI agents (Claude) that did not see the label and did not know which kind a value was. They gave the same answer as the label on 1,099 of the 1,129 and on 199 of the 200. We looked at the other 31 ourselves (again Claude, by eye). One label was right. Three had missed a value that is printed: the sodium of one packet and two energy values at the edge of a photo. For the other 27 two answers can be defended, or the print is cut off, so they are not scored. 19 of those are on three packets that do not show what amount the numbers are for. We had left such packets out of the Indian set and the new line set, and missed them in the held-out set. To treat all pages alike, all 339 final food photos were checked for this; there are only these three. All changes are in `data/sets/second_look.csv`. No person has checked these labels yet.
 
@@ -264,19 +277,27 @@ Nothing here is a new test. No rule, weight or accept line changed, and Patram w
 | Other new, 108, version 1 | 2.0% wrong, 80.7% accepted | 2.1% wrong, 79.8% accepted |
 | Other new, 108, version 2 | 0.7% wrong, 68.5% accepted | 1.4% wrong, 74.3% accepted |
 
-So on the held-out packets the question is worth nothing, and on new Indian packets version 2 depends on it: its second rule and half of its first read the headings.
+So on the held-out packets the question is worth nothing, and on new Indian packets version 2 depends on it: its second rule and half of its first read the headings. It has a price: there it lowers the accepted share from 58.9% to 51.9%.
 
-**Patram's own confidence at an equal share.** The first tables showed "token probability" with 0% accepted, because no cut-off kept 1%. That row said little, so `evaluate.py` now lets that confidence pick as many values as Pakka accepts (version 1 where no version is named):
+### Patram's own confidence at an equal share
 
-| Accepting the same share | Patram's own confidence, wrong | Pakka, wrong |
-|---|---|---|
-| Held-out, 78.7% | 9.6% | 2.2% |
-| Benchmark, 87.1% | 9.9% | 0 of 392 |
-| Indian, 66.2% | 30.1% | 11.7% |
-| Damaged copies, 65.0% | 15.3% | 2.5% |
-| Receipts, 74.1% | 5.6% | 2.7% |
-| New Indian, 51.9%, version 2 | 31.1% | 3.3% |
-| Other new, 68.5%, version 2 | 8.1% | 0.7% |
+The first tables showed "token probability" with 0% accepted, because no cut-off kept 1%. That row said little, so `evaluate.py` now lets that confidence pick as many values as Pakka accepts (version 1 where no version is named). Only numbers are counted, for both: that confidence has no way to doubt a value that Patram left out, so counting such values against it would be unfair. An earlier form of this table did that, and we took it out. Patram's numbers come from one of our two table questions; both are shown, and our short texts quote the better one.
+
+| Accepting the same share | Its confidence, plain question | Its confidence, our first question | Pakka |
+|---|---|---|---|
+| Held-out, 78.7% | 4.8% wrong | 7.6% | **1.5%**, 20 of 1,304 |
+| Benchmark, 87.1% | 6.1% | 7.7% | **0** of 392 |
+| Indian, 66.2% | 10.1% | 11.6% | **4.5%**, 26 of 583 |
+| Damaged copies, 65.0% | 13.7% | 13.5% | **2.2%**, 34 of 1,556 |
+| Receipts, 74.1% | **2.0%** | **2.0%** | 2.3%, 6 of 259 |
+| New Indian, 51.9%, version 2 | 12.9% | 12.6% | **2.6%**, 14 of 540 |
+| Other new, 68.5%, version 2 | 2.8% | 5.7% | **0.7%**, 5 of 724 |
+
+On receipts Pakka is no better than Patram's own confidence. Among all the numbers that Patram alone gives, 22.9% are wrong on the new Indian packets (214 of 933; it leaves 261 printed values out) and 7.8% on the other new ones (83 of 1,069).
+
+### Empty tables and wrong columns
+
+The same answers, counted by `evaluate.py`. Asked plainly, Patram returns an empty table on 21 of the 129 new Indian packets. On 15 others it puts three or more right numbers in a column that the packet does not print. Version 2 lets an error through on one of these 36, the drink with zeros. On the 108 other new packets it is 1 and 2, with no error let through. The bottle on our page (8906101090105) comes from the first Indian set. It is the clearest case, because Patram is at least 99.9% sure of all six numbers; on each of the 15 it is less sure of at least one.
 
 **None wrong among 392** on the benchmark half does not mean never. Counting each value alone, the true share could still be up to 0.76%; values on one page go wrong together, so the honest limit is higher.
 
@@ -285,19 +306,27 @@ So on the held-out packets the question is worth nothing, and on new Indian pack
 This is a use of Pakka, not a test of it: we did not count what it missed.
 
 - **What was compared.** 710 packets with saved answers whose photos come from the live Open Food Facts site: all Indian packets, the new line set and the other new packets. Its public interface was asked for each barcode on 24 December 2026, never more than once a second, and every answer was saved with the time. Only values version 2 accepts were compared, and only with a number somebody had typed for the same column. Left out: kJ, and salt, sodium or other numbers that the site works out itself. 3,918 accepted values, 2,302 of them with a typed number, on 396 packets.
-- **What was counted.** 277 values on 105 packets differ by more than rounding. Two AI agents (Claude) read each value in the photo the database shows today, without the typed number, Pakka's number or each other's answer. Then we (Claude again) looked at every photo that is counted. **61 values on 31 packets are wrong entries:** the photo prints another number for the same column, while the packet is the same one: its other rows agree, or one slip explains the whole column.
+- **What was counted.** 277 values on 105 packets differ by more than rounding. Two AI agents (Claude) read each value in the photo the database shows today, without the typed number, Pakka's number or each other's answer. Then we (Claude again) looked at every photo that is counted. **58 values on 30 packets are wrong entries:** the photo prints another number for the same column, while the packet is the same one: its other rows agree, or one slip explains the whole column.
 
 | Not counted | Values | Packets |
 |---|---|---|
-| Another recipe, pack or serving size | 156 | 35 |
+| Another recipe, pack or serving size | 159 | 36 |
 | Worked out by the site itself (mostly salt from sodium) | 34 | 17 |
 | Under 5% apart | 19 | 18 |
 | Pakka's own mistake: the packet does not print what Pakka accepted | 6 | 6 |
 | Misprint on the packet itself (164.5 g of sodium) | 1 | 1 |
 
-- "Another recipe or pack" means that half or more of the typed numbers differ and no slip explains it, or that several differ a little. The photo may be older or newer than the typed numbers. This rule was set before we looked at a photo.
+- "Another recipe or pack" means that half or more of the typed numbers differ and no slip explains it, or that several differ a little. The photo may be older or newer than the typed numbers. This rule was set before we looked at a photo. On 24 December we went through all finds with it once more and took one out: 8901652140583 prints a serving of 30 g, and the entry is for 28 g.
 - The class "under 5% apart" was added after the first sorting. It only makes the count smaller.
-- The site's own checks already had a nutrition warning on 16 of the 31 packets.
+- **Patram alone sees nearly the same wrong entries.** We ran the same comparison with every number Patram gives to the plain question (the first question for 17 packets that were never asked it). What Pakka adds is fewer false alarms:
+
+| | Numbers compared | Differ from the database | Because the reader misread the packet, by our labels | Wrong entries seen |
+|---|---|---|---|---|
+| Patram alone | 3,463 | 570 | at least 174 | 57 of 58, on 29 of 30 packets |
+| Pakka | 2,302 | 277 | 6 | 58 of 58 |
+
+- Patram's other differences were not looked at one by one. There may be more wrong entries among them that Pakka sent to a person.
+- The site's own checks already had a nutrition warning on 15 of the 30 packets. Its own photo reader, [Robotoff](https://openfoodfacts.github.io/robotoff/references/predictions/nutrient-extraction/), also suggests a value when it differs from the stored one. We did not compare with it.
 - Drink 8908007946029 prints 9.6 g of carbohydrate and is typed as 96 g. It is not counted, because Pakka had sent that value to a person.
 - Nothing was changed or posted on the site. The typed entry is wrong, not the packet or its maker. No person has checked these yet. Everything is in `data/database`; `python scripts/database_check.py` prints it.
 
@@ -314,3 +343,26 @@ This is a use of Pakka, not a test of it: we did not count what it missed.
 | [Railway timetable, Lonavla](https://commons.wikimedia.org/wiki/File:Lonavla_railway_station_timetable_-_panoramio.jpg), CC BY-SA 3.0 | Accepted nothing and said why, in one line. |
 
 The two nutrition tables took 26 to 37 seconds each, the receipts 5 and 14. A second run of the two tables gave the same answers.
+
+### Eight more pages, and the GST bill
+
+24 December 2026, after everything above. `check.py` now finds out by itself what a page is, reads the first page of a PDF and gives every value a status. A third form was added, an Indian GST bill (`pakka/bill.py`): taxable value, CGST, SGST, IGST and total. Taxable value and taxes must add up to the total, CGST must equal SGST, and IGST never stands beside them. Without that sum nothing is accepted. It uses the first accept line (0.933) as it is. **It has no test set, so there is no result for it.** Of the 644 saved test pages, three would now be called another kind of page; nothing was accepted on them before. Whether some receipt would now be taken for a GST bill we cannot tell from the saved answers, because the bill's question was never asked there.
+
+We tried it once on a new NVIDIA A10G. We made the four bills and the marks sheet, with invented names, and wrote down what they print before the run (`data/bills/printed.json`). The other three were chosen before Patram had read them. Eight pages are too few for a rate.
+
+| Page | What Pakka did |
+|---|---|
+| Bill 1, flat, CGST and SGST | Accepted all four amounts, all right. IGST: not printed, right. |
+| Bill 2, like a phone photo, IGST, total rounded to the rupee | Accepted all three amounts, all right. CGST and SGST: not printed, right. |
+| Bill 3, like a phone photo, a small shop | Accepted all four amounts, all right. IGST: not printed, right. |
+| Bill 4, flat, its printed total is wrong on purpose (8,864.80, not 8,684.80) | Accepted nothing. Patram read all four amounts as printed, and they went to a person: "taxable value and taxes do not add up to the total". |
+| [A US invoice as a PDF](https://commons.wikimedia.org/wiki/File:Invoice_for_an_open_access_publishing_fee.pdf), public domain | Taken for a shop receipt. Accepted subtotal, discount, tax and total, all right. It sent "service: 0" to a person; the page prints no service charge. |
+| [Receipt of a Dublin record shop](https://commons.wikimedia.org/wiki/File:Tower_records_Dublin_receipt_2016.jpg), CC BY-SA 4.0, by Joehawkins | **Accepted a wrong total: 19.38, printed 19.98.** Cash and change were accepted and right. The net amount, read as a discount, and the tax went to a person. |
+| Tin of ghee, blurred (Open Food Facts 8901063405011) | Accepted seven values per serving, all right. Saturated fat went to a person: 9 g in one reading, 0 g in the others; 9 g is printed. |
+| Marks sheet | An abstain for every value, with the reason. |
+
+They took 2 to 19 seconds each. A second run gave the same statuses and values.
+
+**The wrong total was our mistake.** Cash minus total must be the change, and Pakka allowed a gap of 100 there, because Indonesian receipts round to the hundred. On a receipt in euros that lets nearly anything pass: 50.00 minus 19.38 is 30.62, not 30.02. Now a gap is allowed only where the total itself is round: up to 100, and at most 0.5%, for round totals from 10,000 up, half a unit for other whole totals, and 0.03 for a total with cents. The bill got the same rule for paise. We changed this after we had seen the error, so the receipt no longer tests anything. Asked again on the same card, total, cash and change went to a person. The last part, for totals with cents, was written when the card was gone; it can only send more to a person.
+
+On the 200 saved receipts no status, no value and no reason changed. Three trust scores fell a little, one of them on the final set, so the curve in `results/receipts.png` moved slightly. All printed results are the same.

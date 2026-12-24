@@ -79,8 +79,15 @@ def to_a_person(values, said):
     return {}  # version 2 changed nothing for receipts
 
 
+def slack(total):
+    """How far a sum may be off. Only a round total explains a gap: rounded to the hundred (rupiah) or to a whole unit, else nearly nothing."""
+    if total >= 10000 and total % 100 == 0:
+        return min(100, total / 200)
+    return 0.51 if total == int(total) else 0.03
+
+
 def check(values, said):
-    """Which amounts the receipt's own sums back up, and which ones they break. Up to 100 is allowed for rounding of a cash total."""
+    """Which amounts the receipt's own sums back up, and which ones they break."""
     backed, broken = defaultdict(int), defaultdict(list)
     v = {c: x.number for c, x in values.items() if x is not None}
     prices = _data(said.get("first", "")).get("items")
@@ -95,17 +102,17 @@ def check(values, said):
 
     if prices and ("subtotal" in v or "total" in v):
         whole = "subtotal" if "subtotal" in v else "total"
-        if abs(sum(prices) - v[whole]) <= 1:
+        if abs(sum(prices) - v[whole]) < 0.01:
             backed[whole] += 1  # a mismatch proves little: line prices can carry discounts and extras
     if "subtotal" in v and "total" in v:
         before_tax = v["subtotal"] - v.get("discount", 0) + v.get("service", 0)
         parts = [c for c in ("subtotal", "discount", "service", "total") if v.get(c)]
-        if abs(before_tax + v.get("tax", 0) - v["total"]) <= 100:
+        if abs(before_tax + v.get("tax", 0) - v["total"]) <= slack(v["total"]):
             result(True, parts + (["tax"] if v.get("tax") else []), "")
-        elif "tax" in v and abs(before_tax - v["total"]) <= 100:  # tax already inside the prices
+        elif "tax" in v and abs(before_tax - v["total"]) <= slack(v["total"]):  # tax already inside the prices
             result(True, parts, "")
         else:
             result(False, [c for c in CELLS[:5] if c in v], "the parts do not add up to the total")
     if v.get("cash") and "total" in v and "change" in v:
-        result(abs(v["cash"] - v["total"] - v["change"]) <= 100, ("total", "cash", "change"), "cash minus total is not the change")
+        result(abs(v["cash"] - v["total"] - v["change"]) <= slack(v["total"]), ("total", "cash", "change"), "cash minus total is not the change")
     return dict(backed), dict(broken)
