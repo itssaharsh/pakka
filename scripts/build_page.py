@@ -1,9 +1,9 @@
-"""Write docs/index.html and its small photos from the saved answers. The page itself is plain HTML: no build step, no scripts.
+"""Write docs/index.html and its small photos from the saved answers. The page itself is plain HTML with no build step. Its one script, docs/live.js, is for "Try your own photo".
 
   python scripts/build_page.py      needs the photos in data/cache/images (the build_*.py scripts fetch them)
 """
 import html, json, pathlib, shutil, urllib.request
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 from PIL import Image, ImageDraw, ImageOps
 
@@ -13,7 +13,7 @@ from pakka.data import ROOT, load_pages, parse_answers
 from pakka.decide import FROZEN, FROZEN2, decide
 from pakka.patram import photo_of
 from pakka.score import judge
-from pakka.values import Value
+from pakka.show import answers as show, e, label
 
 DOCS = ROOT / "docs"
 SITE = ROOT / "data/cache/site"  # the nutrition photo the database shows today, which can be another one than Patram read
@@ -35,11 +35,6 @@ OPEN = ["india-8904004400601", "off-7613036177757-4", "off-3760056265590-3__stam
 # the first finds, and where the number in question stands in the photo (of 1000, after cutting)
 FIRST = {"india-89005637": (548, 466, 700, 545), "new-5420058018089": (840, 478, 925, 557), "india-8906023417745": (765, 655, 890, 752), "india-8901725192327": (648, 205, 754, 637), "new-5056517320105": (648, 150, 932, 935), "new-8000571005918": (700, 195, 810, 300)}
 PARTS = {"india-8901652140583": (170, 220, 700, 860), "new-0859945006178": (200, 130, 700, 690), "new-0041220191918": (190, 90, 860, 960), "india-8901192205100": (230, 290, 910, 450), "new-00291583": (50, 0, 760, 190), "new-4711518008995": (30, 220, 980, 540), "new-5060534671140": (120, 330, 880, 600), "new-5056517320105": (110, 480, 830, 800), "new-8420982902185": (70, 440, 960, 820)}
-STATUS = {"accept": "accept", "review": "send for review", "abstain": "abstain"}
-
-
-def e(x):
-    return html.escape(str(x))
 
 
 def small(source, name, part=WHOLE, turn=0, most=760, mark=None):
@@ -58,60 +53,16 @@ def small(source, name, part=WHOLE, turn=0, most=760, mark=None):
     return f'<a href="img/{name}.jpg"><img src="img/{name}.jpg" width="{im.width}" height="{im.height}" loading="lazy" alt="{{}}"></a>'
 
 
-def said(v):
-    return str(Value(*v)).replace(" money", "").replace("0 trace", "trace")
-
-
-def grouped(readings):
-    """Every reading Patram gave, equal ones together: "8.02 g x3, 31.63 g x2"."""
-    n = Counter(value.replace(" money", "") for _, value, _ in readings)
-    return ", ".join(f"<b>{e(v)}</b>{f' ×{k}' if k > 1 else ''}" for v, k in n.most_common())
-
-
-def label(cell):
-    n, _, column = cell.partition("|")
-    return n.replace("_", " ").replace("kj", "kJ") + {"100g": ", per 100", "serving": ", per serving", "": ""}[column]
-
-
-def table(rows, last):
-    """rows: [(cell, readings, printed)]"""
-    body = "".join(f"<tr><th>{e(label(c))}</th><td>{grouped(r) or 'nothing'}</td><td>{e(said(p)) if p else 'not printed'}</td></tr>" for c, r, p in rows)
-    return f'<table><tr><td></td><td>Patram read</td><td>{last}</td></tr>{body}</table>'
-
-
 def packet(page, version, part, turn, title, story, truths):
     answers, form = check.saved(page)
     out = decide(parse_answers(answers, form), json.loads((FROZEN if version == 1 else FROZEN2).read_text()))
-    readings, p = check.readings(answers, form), truths[page]
-    wrong, review, ok, absent = defaultdict(list), defaultdict(list), [], []
-    for c, a in out.items():
-        line = (c, readings[c], p["truth"][c])
-        if c in p["cells"] and judge(a, p["truth"][c])["silent"]:
-            wrong[a["status"]].append(line)
-        elif a["status"] == "accept":
-            ok.append(line)
-        elif a["reason"] == "not printed":
-            absent.append(label(c))
-        else:
-            review[a["status"], a["reason"]].append(line)
-    parts, bare = [f'<div class="wrong"><p><i>{"accept" if s == "accept" else "said “not printed”"}</i> and wrong</p>{table(rows, "on the packet")}</div>' for s, rows in wrong.items()], []
-    for (status, why), rows in sorted(review.items(), key=lambda x: not any(r for _, r, _ in x[1])):  # reasons with readings to look at come first
-        seen = [r for r in rows if any(v != "unclear" for _, v, _ in r[1])]
-        blank = [label(c) for c, r, _ in rows if not any(v != "unclear" for _, v, _ in r)]
-        if seen:
-            parts.append(f'<div class="{status}"><p><i>{STATUS[status]}</i> {e(why)}</p>{table(seen, "on the packet")}</div>')
-        if blank:
-            bare.append((len(blank), f'<p class="none {status}"><i>{STATUS[status]}</i> {e(why)}: {e("; ".join(blank))}</p>'))
-    if ok:
-        parts.append(f'<details{"" if parts else " open"} class="accept"><summary><i>accept</i> {len(ok)} values</summary>{table(ok, "on the packet")}</details>')
-    if absent:
-        bare.append((len(absent), f'<p class="none abstain"><i>abstain</i> not printed: {e("; ".join(absent))}</p>'))
-    if bare:
-        parts.append(f'<details><summary>{sum(n for n, _ in bare)} values without a number</summary>{"".join(b for _, b in bare)}</details>')
+    p = truths[page]
+    silent = {c for c in p["cells"] if judge(out[c], p["truth"][c])["silent"]}
+    parts = show(out, check.readings(answers, form), p["truth"], silent)
     photo = small(photo_of(page), page, part, turn).format(e(title))
     credit = CORD if page.startswith("cord") else OFF
     return (f'<article id="{page}"><figure>{photo}<figcaption>Photo: {credit}{". Damaged by us" if "__" in page else ""}</figcaption></figure>'
-            f'<div><h3>{e(title)}</h3><p>{e(story)}</p>{"<p class=none>Shown as version 1 decided.</p>" if version == 1 else ""}{"".join(parts)}</div></article>')
+            f'<div><h3>{e(title)}</h3><p>{e(story)}</p>{"<p class=none>Shown as version 1 decided.</p>" if version == 1 else ""}{parts}</div></article>')
 
 
 def finds():
@@ -169,6 +120,14 @@ def results():
 
 
 STYLE = (pathlib.Path(__file__).with_name("page.css")).read_text()
+LIVE = """<section id="live" hidden><h2>Your own photo</h2>
+<form id="send"><p><label for="photo">A food packet with its nutrition table, a shop receipt or an Indian GST bill, as a photo or a PDF. Of a PDF the first page is read.</label>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></p>
+<p class="go"><button name="go">Read it</button> <span class="none">Your photo is not stored and not logged. Please send packets, bills and receipts only, no personal papers.</span></p>
+<p class="none">Patram's graphics card sleeps when nobody needs it. The first photo after a pause takes a few minutes, the next ones less than a minute each.</p></form>
+<p id="status"><span id="said" role="status"></span> <span id="clock" aria-hidden="true"></span></p>
+<article id="result"></article></section>
+"""  # hidden until docs/live.js knows the address of the service
 
 
 def main():
@@ -198,9 +157,10 @@ def main():
 <p>The bottle is not alone. Asked plainly, Patram returns an empty table on {empty} of 129 new Indian packets, and on {moved} more it puts three or more right numbers in a column that is not printed.</p>
 <p>Pakka is for the person who types labels into a food database or a shop. Patram does all the reading. Pakka gives every number one of three answers. Of what it accepts, 99.3% is right on 108 new packets and 96.7% on the 129 Indian ones.</p>
 <ul class="key"><li class="accept"><i>accept</i> use it</li><li class="review"><i>send for review</i> a person should look, and here is why</li><li class="abstain"><i>abstain</i> not printed, or cannot be read</li></ul>
+<p><button id="try" type="button" aria-expanded="false" aria-controls="live" hidden>Try your own photo</button></p>
 </div>{bottle(truths)}
 <nav><a href="#numbers">Results</a> <a href="#packets">More packets</a> <a href="#finds">What it found</a> <a href="https://github.com/itssaharsh/pakka">Code</a></nav></header>
-<section id="numbers"><h2>99.3% right on new packets, 96.7% on new Indian ones</h2>
+{LIVE}<section id="numbers"><h2>99.3% right on new packets, 96.7% on new Indian ones</h2>
 <p>That is the share of right answers among what Pakka accepts, on packets read once, after the rules and the accept line were fixed.</p>
 <div class="half"><div>
 <table><tr><td>What Pakka accepts</td><td>right (95% range)</td><td>printed values accepted</td><td>sent to a person</td></tr>{two}</table>
@@ -219,7 +179,7 @@ def main():
 <div class="grid">{"".join(first)}</div>
 <details><summary>Show the other {len(rest)}</summary><div class="grid">{"".join(rest)}</div></details></section>
 <footer><p>Photos of packets: Open Food Facts contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>, cropped and made smaller. Its database: <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Receipts: CORD v2, CC BY 4.0. Patram 1.5 7B: BharatGen Technology Foundation, Apache 2.0. BharatGen did not make or check Pakka.</p></footer>
-</body></html>
+<script src="live.js" defer></script></body></html>
 """
     (DOCS / "index.html").write_text(text)
     (DOCS / ".nojekyll").write_text("")
