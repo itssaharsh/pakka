@@ -1,0 +1,32 @@
+{
+ "note": "Pages made by us with invented names, written down before Patram read them. bill-4: the printed total is wrong on purpose, 8,684.80 would be right",
+ "bill-1.jpg": {
+  "taxable": 18450,
+  "cgst": 1660.5,
+  "sgst": 1660.5,
+  "igst": null,
+  "total": 21771
+ },
+ "bill-2.jpg": {
+  "taxable": 37462.75,
+  "cgst": null,
+  "sgst": null,
+  "igst": 2190.94,
+  "total": 39654
+ },
+ "bill-3.jpg": {
+  "taxable": 630,
+  "cgst": 15.75,
+  "sgst": 15.75,
+  "igst": null,
+  "total": 662
+ },
+ "bill-4.jpg": {
+  "taxable": 7360,
+  "cgst": 662.4,
+  "sgst": 662.4,
+  "igst": null,
+  "total": 8864.8
+ },
+ "marks-sheet.jpg": "another kind of page"
+}

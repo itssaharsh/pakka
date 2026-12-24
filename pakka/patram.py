@@ -5,7 +5,7 @@
 
   python -m pakka.patram fit line stress_tune india_tune receipts_tune      collect answers for the tuning pages into reads/
 """
-import argparse, base64, importlib.util, io, json, os, threading, time, urllib.error, urllib.request
+import argparse, base64, importlib.util, io, json, os, sys, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageOps
@@ -42,7 +42,19 @@ def read_page(ask, image, calls=CALLS, form=food):
 
 
 def open_photo(path):
-    return ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    """A photo, or the first page of a PDF drawn at 200 dots per inch."""
+    with open(path, "rb") as f:
+        start = f.read(1024)
+    if b"%PDF-" not in start:
+        return ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    import pypdfium2
+    try:
+        pdf = pypdfium2.PdfDocument(path)
+        if len(pdf) > 1:
+            print(f"Only the first of {len(pdf)} pages is read.", file=sys.stderr)
+        return pdf[0].render(scale=200 / 72).to_pil().convert("RGB")
+    except pypdfium2.PdfiumError as e:
+        raise OSError(f"{path}: {e}") from e
 
 
 class Server:

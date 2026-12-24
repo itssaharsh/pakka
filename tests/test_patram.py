@@ -5,7 +5,7 @@ import pytest
 from PIL import Image
 
 import check
-from pakka import patram, receipt
+from pakka import bill, food, patram, receipt
 from pakka.data import CALLS, load_pages, load_reads, parse_answers
 from pakka.decide import FEATURES, decide, disputed, signals
 from pakka.food import PROMPTS, look_prompt, meant, says
@@ -206,7 +206,7 @@ def test_final_sets_stay_closed_until_the_line_is_frozen(tmp_path, monkeypatch):
 
 def test_check_prints_a_status_for_every_cell_and_every_reading_for_a_person():
     answers = read_page(lambda image, prompt: clean(prompt), PHOTO)
-    assert check.unknown(answers) is None
+    assert check.fits(answers, food)
     out = check.table(check.check(answers))
     assert sum(not line.startswith(" ") for line in out.splitlines()) == len(CELLS) and "accept" in out and "not printed" in out
     answers, form = check.saved("india-8904004400601")  # fat 31.63 g printed, 8.02 g read
@@ -214,10 +214,52 @@ def test_check_prints_a_status_for_every_cell_and_every_reading_for_a_person():
     assert fat["status"] == "review" and {said for _, said, _ in fat["readings"]} == {"8.02 g", "31.63 g", "3.86 g"} and "31.63 g (from the bottom up)" in check.table({"fat|100g": fat})
 
 
-def test_check_accepts_nothing_on_a_page_it_knows_no_sums_for():
-    for said in ('{"fat": {"per_100g": null, "per_serving": null}}', "This is a letter.", '{"energy_kcal": {"per_100g": "12 kcal"}, "fat": {"per_100g": "1 g"}}'):
-        assert "knows no sums" in check.unknown([{"call": c, "text": said, "tokens": []} for c in CALLS[1:]])
-    assert "no total" in check.unknown([{"call": c, "text": '{"items": [], "tax": "12"}', "tokens": []} for c in CALLS[1:]], receipt)
+NOTHING = {"nutrition": '{"fat": {"per_100g": null, "per_serving": null}}', "bill": '{"gstin": null, "taxable": null, "cgst": null, "sgst": null, "igst": null, "total": "450"}', "receipt": '{"items": ["20", "30"], "total": "450"}'}
+
+
+def patram_that_says(**texts):
+    """A reader that answers each form's questions with one text, and counts how often it was asked."""
+    asked = []
+
+    def ask(image, prompt):
+        asked.append(prompt)
+        text = next(v for k, v in {"one word": "Yes.", **NOTHING, **texts}.items() if k in prompt)
+        return {"text": text, "tokens": [[t, -0.001] for t in text]}
+    return ask, asked
+
+
+@pytest.mark.parametrize("nutrition", [NOTHING["nutrition"], "This is a letter.", '{"energy_kcal": {"per_100g": "12 kcal"}, "fat": {"per_100g": "1 g"}}'])
+def test_another_kind_of_page_is_an_abstain_for_every_value(nutrition):
+    answers, form = check.recognise(patram_that_says(nutrition=nutrition)[0], PHOTO)  # a total alone, with line prices that do not add up to it, is no receipt
+    out = check.check(answers, form)
+    assert form is None and {a["status"] for a in out.values()} == {"abstain"} and set(food.CELLS + bill.CELLS + receipt.CELLS) == set(out)
+    assert all("knows no sums" in a["reason"] for a in out.values())
+
+
+def test_the_kind_of_page_is_found_without_being_told():
+    bill_text = '{"gstin": "29AAAAA0000A1Z5", "taxable": "₹1,00,000.00", "cgst": "9,000.00", "sgst": "9,000.00", "igst": null, "total": "1,18,000.00"}'
+    ask, asked = patram_that_says(bill=bill_text)
+    answers, form = check.recognise(ask, PHOTO)
+    out = check.check(answers, form)
+    assert form is bill and len(asked) == len(set(asked)) == 4  # two questions about food, two about the bill, none twice
+    assert [out[c]["status"] for c in bill.CELLS] == ["accept", "accept", "accept", "abstain", "accept"] and "118000" in check.table(out)
+    paid = '{"items": [], "tax": "10", "total": "110"}'
+    assert check.recognise(patram_that_says(receipt=paid)[0], PHOTO)[1] is receipt
+    assert check.recognise(patram_that_says(receipt=paid, **{"one word": "No"})[0], PHOTO)[1] is None  # a marks sheet
+    row = '{"energy_kcal": {"per_100g": "12 kcal"}, "fat": {"per_100g": "1 g"}, "protein": {"per_100g": "0 g"}}'
+    ask, asked = patram_that_says(nutrition=row, bill=bill_text)
+    assert check.recognise(ask, PHOTO)[1] is food and not any("bill" in prompt for prompt in asked)
+
+
+def test_first_page_of_a_pdf(tmp_path, capsys):
+    red, blue = Image.new("RGB", (200, 300), "red"), Image.new("RGB", (200, 300), "blue")
+    red.save(tmp_path / "two.pdf", save_all=True, append_images=[blue])
+    r, g, b = patram.open_photo(tmp_path / "two.pdf").resize((1, 1)).getpixel((0, 0))
+    assert r > 200 and b < 60 and "first of 2 pages" in capsys.readouterr().err
+    for name, data in {"broken.pdf": b"%PDF-1.4 nothing", "letter.txt": b"hello"}.items():
+        (tmp_path / name).write_bytes(data)
+        with pytest.raises(OSError):
+            patram.open_photo(tmp_path / name)
 
 
 def test_check_reads_receipts_with_their_own_sums():

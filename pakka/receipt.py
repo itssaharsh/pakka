@@ -5,6 +5,7 @@ from collections import defaultdict
 from pakka.reading import UNCLEAR_WORDS, between, empty, unread
 from pakka.values import Value
 
+NAME = "shop receipt"
 CELLS = ["subtotal", "discount", "service", "tax", "total", "cash", "change"]
 _COPY = ("Copy each amount exactly as printed. subtotal is the sum before tax and service, only if the receipt prints it on a line of its own: "
          "a receipt with only a total has no subtotal. PB1 and PPN are taxes. total is what had to be paid. "
@@ -23,6 +24,8 @@ PROMPTS = {
     "second": f"Read this receipt and return only JSON in this shape: {_shape(CELLS[::-1], items=False)}. {_COPY}If an amount is not printed, use null. "
               f'If it is printed but covered, cut off or too blurred to be sure, write "unclear". {_CARE}',
 }
+
+SURE = "Is this page a receipt or a bill for something that was bought? Answer with one word, yes or no."  # a marks sheet has a total too
 
 
 def look_prompt(cells):
@@ -47,11 +50,11 @@ def _data(text):
     return data if isinstance(data, dict) else {}
 
 
-def parse_json_reading(text, tokens):
-    data, out = _data(text), empty(CELLS)
-    if not any(c in data for c in CELLS):
-        return unread(CELLS)
-    for c in CELLS:
+def parse_json_reading(text, tokens, cells=CELLS):
+    data, out = _data(text), empty(cells)
+    if not any(c in data for c in cells):
+        return unread(cells)
+    for c in cells:
         said = data.get(c)
         if said is None or said == "":
             continue
@@ -61,6 +64,11 @@ def parse_json_reading(text, tokens):
         m = re.search(rf'"{c}"\s*:\s*({re.escape(json.dumps(said, ensure_ascii=False))})', text)
         out[c].update(value=parse(said), probability=between(tokens, m.start(1), m.end(1)) if m else 0.0)
     return out
+
+
+def fits(found, text):
+    """Is this a receipt? It has a total, and another amount or line prices that add up to it."""
+    return "total" in found and (len(found) > 1 or bool(check(found, {"first": text})[0]))
 
 
 def expected(values, said):

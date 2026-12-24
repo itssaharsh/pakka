@@ -5,6 +5,8 @@ from pakka import rules
 from pakka.reading import parse_json_reading  # noqa: F401
 from pakka.values import CELLS, COLUMNS, NUTRIENTS, parse, same  # noqa: F401
 
+NAME = "nutrition table"
+
 
 def _shape(names, left="per_100g", right="per_serving"):
     return "{" + ", ".join(f'"{n}": {{"{left}": ..., "{right}": ...}}' for n in names) + "}"
@@ -39,6 +41,11 @@ def look_prompt(cells):
 
 
 LAST_ROWS = ("fibre", "protein", "salt", "sodium")
+
+
+def fits(found, text):
+    """Is this a nutrition table? At least three of our rows have a number."""
+    return len({c.split("|")[0] for c in found}) >= 3
 
 
 def only_serving(values, heading):
