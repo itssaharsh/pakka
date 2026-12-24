@@ -5,7 +5,7 @@ import pytest
 from PIL import Image
 
 import check
-from pakka import patram
+from pakka import patram, receipt
 from pakka.data import CALLS, load_pages, load_reads, parse_answers
 from pakka.decide import FEATURES, decide, disputed, signals
 from pakka.food import PROMPTS, look_prompt, meant, says
@@ -204,7 +204,34 @@ def test_final_sets_stay_closed_until_the_line_is_frozen(tmp_path, monkeypatch):
             collect(name, tmp_path, None)
 
 
-def test_check_prints_a_status_for_every_cell():
-    frozen = {"weights": [5.0] + [0.0] * (len(FEATURES) - 1), "line": 0.5}
-    out = check.table(check.check(lambda image, prompt: clean(prompt), PHOTO, frozen))
-    assert len(out.splitlines()) == len(CELLS) and "accept" in out and "not printed" in out
+def test_check_prints_a_status_for_every_cell_and_every_reading_for_a_person():
+    answers = read_page(lambda image, prompt: clean(prompt), PHOTO)
+    assert check.unknown(answers) is None
+    out = check.table(check.check(answers))
+    assert sum(not line.startswith(" ") for line in out.splitlines()) == len(CELLS) and "accept" in out and "not printed" in out
+    answers, form = check.saved("india-8904004400601")  # fat 31.63 g printed, 8.02 g read
+    fat = check.check(answers, form)["fat|100g"]
+    assert fat["status"] == "review" and {said for _, said, _ in fat["readings"]} == {"8.02 g", "31.63 g", "3.86 g"} and "31.63 g (from the bottom up)" in check.table({"fat|100g": fat})
+
+
+def test_check_accepts_nothing_on_a_page_it_knows_no_sums_for():
+    for said in ('{"fat": {"per_100g": null, "per_serving": null}}', "This is a letter.", '{"energy_kcal": {"per_100g": "12 kcal"}, "fat": {"per_100g": "1 g"}}'):
+        assert "knows no sums" in check.unknown([{"call": c, "text": said, "tokens": []} for c in CALLS[1:]])
+    assert "no total" in check.unknown([{"call": c, "text": '{"items": [], "tax": "12"}', "tokens": []} for c in CALLS[1:]], receipt)
+
+
+def test_check_reads_receipts_with_their_own_sums():
+    text = '{"items": ["20,000", "25,000"], "subtotal": "45,000", "discount": null, "service": null, "tax": "4,500", "total": "49,500", "cash": "50,000", "change": "500"}'
+    out = check.check([{"call": c, "text": text, "tokens": [[t, -0.001] for t in text]} for c in CALLS[1:]], receipt)
+    assert out["total"]["status"] == "accept" and out["discount"]["reason"] == NOT_PRINTED and "49500" in check.table(out)
+    assert check.saved("cord-final-001")[1] is receipt
+
+
+def test_a_missing_server_is_named_at_once(server, monkeypatch):
+    monkeypatch.setenv("PATRAM_URL", "http://127.0.0.1:9")
+    with pytest.raises(SystemExit, match="No Patram server answers at http://127.0.0.1:9"):
+        patram.reader(now=True)
+    monkeypatch.delenv("PATRAM_URL")
+    monkeypatch.setattr(patram.importlib.util, "find_spec", lambda name: None)
+    with pytest.raises(SystemExit, match="--saved"):
+        patram.reader(now=True)

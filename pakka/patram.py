@@ -5,7 +5,7 @@
 
   python -m pakka.patram fit line stress_tune india_tune receipts_tune      collect answers for the tuning pages into reads/
 """
-import argparse, base64, io, json, os, threading, time, urllib.error, urllib.request
+import argparse, base64, importlib.util, io, json, os, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageOps
@@ -48,9 +48,18 @@ def open_photo(path):
 class Server:
     """A vLLM server on this machine, or at the end of a tunnel."""
     many = 3  # pages at once: what a 24 GB card can hold, so that it keeps each picture for all its questions
+    tries = 60  # vLLM can stop in the middle of a set and needs some minutes to come back
 
     def __init__(self, url):
         self.url = url.rstrip("/") + "/v1/chat/completions"
+
+    def answers(self):
+        """Is it there? Asked before a single photo, so that nobody waits ten minutes for a server that was never started."""
+        try:
+            with urllib.request.urlopen(self.url.replace("chat/completions", "models"), timeout=10) as r:
+                return r.status == 200
+        except OSError:
+            return False
 
     def ask(self, image, prompt):
         jpg = io.BytesIO()
@@ -59,7 +68,7 @@ class Server:
             {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(jpg.getvalue()).decode()}},
             {"type": "text", "text": prompt}]}]}
         request = urllib.request.Request(self.url, json.dumps(body).encode(), {"Content-Type": "application/json"})
-        for left in range(60, -1, -1):  # vLLM can stop in the middle of a set and needs some minutes to come back
+        for left in range(self.tries, -1, -1):
             try:
                 with urllib.request.urlopen(request, timeout=600) as r:
                     choice = json.load(r)["choices"][0]
@@ -96,9 +105,19 @@ class Local:
         return {"text": text, "tokens": tokens}
 
 
-def reader():
+def reader(now=False):
+    """now: somebody is waiting for one photo, so say at once what is missing."""
     url = os.environ.get("PATRAM_URL")
-    return Server(url) if url else Local(os.environ.get("PATRAM_MODEL", MODEL))
+    if not url and now and not importlib.util.find_spec("torch"):
+        raise SystemExit("Patram is not running here. Start its server and set PATRAM_URL (README, \"Your own photo\"), or look at a saved page: python check.py --saved off-0016000275294-2")
+    if not url:
+        return Local(os.environ.get("PATRAM_MODEL", MODEL))
+    server = Server(url)
+    if now:
+        server.tries = 1
+        if not server.answers():
+            raise SystemExit(f"No Patram server answers at {url}. It needs 3 to 6 minutes after its start. README, \"Your own photo\", says how to start it.")
+    return server
 
 
 def photo_of(page):
