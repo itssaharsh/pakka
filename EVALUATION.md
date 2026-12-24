@@ -295,7 +295,7 @@ This is a use of Pakka, not a test of it: we did not count what it missed.
 | Pakka's own mistake: the packet does not print what Pakka accepted | 6 | 6 |
 | Misprint on the packet itself (164.5 g of sodium) | 1 | 1 |
 
-- "Another recipe or pack" means that many rows differ a little, or that all rows differ and no slip explains it. The photo may be older or newer than the typed numbers.
+- "Another recipe or pack" means that half or more of the typed numbers differ and no slip explains it, or that several differ a little. The photo may be older or newer than the typed numbers. This rule was set before we looked at a photo.
 - The class "under 5% apart" was added after the first sorting. It only makes the count smaller.
 - The site's own checks already had a nutrition warning on 16 of the 31 packets.
 - Drink 8908007946029 prints 9.6 g of carbohydrate and is typed as 96 g. It is not counted, because Pakka had sent that value to a person.
