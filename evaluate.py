@@ -11,10 +11,11 @@ from pakka.data import FINAL, NEW, ROOT, after_second_look, load_pages, load_rea
 from pakka.decide import FROZEN, FROZEN2, by_token_probability, decide, simple
 from pakka.fit import PROMISE, freeze, redraws, upper_limit
 from pakka.score import count, curve, judge, with_ranges
-from pakka.values import same
+from pakka.values import NUTRIENTS, same
 
 TITLES = FINAL | NEW
 CONFIDENCE = "Patram's own confidence"  # how likely it found the least certain piece of the number it wrote
+QUESTIONS = ("plain", "first")  # the two ways of asking whose numbers that confidence could pick from
 
 
 def methods(r, frozen):
@@ -36,12 +37,13 @@ def report(name, pages, reads, frozen, methods=methods):
         for m, answers in methods(reads[p["page"]], frozen).items():
             judged.setdefault(m, {})[p["page"]] = [judge(answers[c], p["truth"][c]) for c in p["cells"]]
     print(f"\n{TITLES.get(name, name)}: {len(pages)} pages, {sum(v is not None for p in pages for v in p['truth'].values())} printed values")
-    print(f"  {'method':34s} {'accepted':>9s} {'wrong among accepted':>28s} {'sent to a person':>17s}")
+    print(f"  {'method':34s} {'accepted':>9s} {'wrong among accepted':>28s} {'sent to a person':>17s} {'numbers alone':>25s}")
     out = {}
     for m, by_page in judged.items():
         r = out[m] = with_ranges(by_page)
+        r["wrong_numbers"] = r["wrong_accept"] / r["accepted"] if r["accepted"] else 0.0  # without the printed values it called "not printed"
         lo, hi = r["wrong_among_accepted_range"]
-        print(f"  {m:34s} {r['accepted_share']:9.1%} {r['silent']:5d} of {r['alone'] - r['empty_ok']:5d} = {r['wrong_among_accepted']:6.2%} ({lo:.2%} to {hi:.2%}) {r['sent_to_person']:9.1%}")
+        print(f"  {m:34s} {r['accepted_share']:9.1%} {r['silent']:5d} of {r['alone'] - r['empty_ok']:5d} = {r['wrong_among_accepted']:6.2%} ({lo:.2%} to {hi:.2%}) {r['sent_to_person']:9.1%} {r['wrong_accept']:9d} of {r['accepted']:5d} = {r['wrong_numbers']:6.2%}")
     for m, by_page in judged.items():
         n = out[m]["alone"] - out[m]["empty_ok"]
         if n and not out[m]["silent"]:
@@ -59,11 +61,28 @@ def equal_share(points, share):
     return min(points, key=lambda q: abs(q[0] - share))
 
 
-def against_confidence(points, results, ours):
-    """What is wrong if Patram's own confidence alone picks as many values as we accept."""
-    share, wrong, _ = equal_share(points, results[ours]["accepted_share"])
-    results[f"{CONFIDENCE}, accepting as much as {ours}"] = {"accepted_share": share, "wrong_among_accepted": wrong}
-    print(f"  {CONFIDENCE} alone, made to accept the same {share:.1%}: {wrong:.1%} wrong among accepted, against {results[ours]['wrong_among_accepted']:.1%}.")
+def against_confidence(lines, results, ours):
+    """What is wrong if Patram's own confidence alone picks as many values as we accept. Numbers only: it has no way to doubt a value that Patram left out.
+    Returns the lines for the chart, with the question that suits the confidence better."""
+    share = results[ours]["accepted_share"]
+    own = {q: equal_share(lines[q], share)[1] for q in QUESTIONS}
+    results[f"{CONFIDENCE}, accepting as much as {ours}"] = {"accepted_share": share, "wrong_numbers": own}
+    print(f"  Numbers alone, the same {share:.1%} accepted: {ours} {results[ours]['wrong_numbers']:.1%} wrong. {CONFIDENCE} {own['plain']:.1%} with the plain question, {own['first']:.1%} with our first one.")
+    return {CONFIDENCE: lines[min(own, key=own.get)]}
+
+
+def whole_table_wrong(pages, reads):
+    """Pages where Patram's answer to the plain question is empty, or where three or more right numbers stand in a column that the packet does not print."""
+    empty, moved = [], []
+    for p in pages:
+        said, truth = {c: a["value"] for c, a in reads[p["page"]]["plain"].items() if a["value"]}, {c: v for c, v in p["truth"].items() if v}
+        if truth and not said:
+            empty.append(p["page"])
+        for here, there in (("100g", "serving"), ("serving", "100g")):
+            absent = all(f"{n}|{here}" in p["cells"] and f"{n}|{here}" not in truth for n in NUTRIENTS)
+            if absent and sum(f"{n}|{here}" in said and same(said[f"{n}|{here}"], truth.get(f"{n}|{there}")) for n in NUTRIENTS) >= 3:
+                moved.append(p["page"])
+    return empty, moved
 
 
 def gate(pages, reads, frozen):
@@ -80,8 +99,8 @@ def gate(pages, reads, frozen):
     return ours > max(kept.values())
 
 
-def by_probability(r, frozen):
-    return simple(r["first"], lambda c: True), {c: a["probability"] for c, a in r["first"].items()}
+def by_probability(question):
+    return lambda r, frozen: (simple(r[question], lambda c: True), {c: a["probability"] for c, a in r[question].items()})
 
 
 def by_everything(r, frozen):
@@ -89,10 +108,10 @@ def by_everything(r, frozen):
     return answers, {c: a["trust"] for c, a in answers.items()}
 
 
-def curves(pages, reads, frozen):
+def curves(pages, reads, frozen, numbers_only=True):
     """Wrong against accepted for the two methods that have a dial: Patram's own confidence alone, and everything together."""
     out = {}
-    for label, dial in ((CONFIDENCE, by_probability), ("Pakka", by_everything)):
+    for label, dial in (*((q, by_probability(q)) for q in QUESTIONS), ("Pakka", by_everything)):
         cells, printed, missed = [], 0, 0
         for p in pages:
             answers, sure = dial(reads[p["page"]], frozen)
@@ -103,7 +122,7 @@ def curves(pages, reads, frozen):
                     cells.append((sure[c], j["silent"], j["printed"]))
                 else:
                     missed += j["silent"]
-        out[label] = curve(cells, printed, missed)
+        out[label] = curve(cells, printed, 0 if numbers_only else missed)
     return out
 
 
@@ -115,11 +134,14 @@ def second_version(pages, reads, first, second, name, out, when=""):
         return {**m, "Pakka, version 1": ours, "Pakka, version 2": decide(r, second)}
     results = {name: report(TITLES[name] + when, pages, reads, first, both)}
     one, two = curves(pages, reads, first), curves(pages, reads, second)
-    lines = {CONFIDENCE: one[CONFIDENCE], "Pakka, version 1": one["Pakka"], "Pakka, version 2": two["Pakka"]}
-    near = equal_share(one["Pakka"], results[name]["Pakka, version 2"]["accepted_share"])
-    against_confidence(one[CONFIDENCE], results[name], "Pakka, version 2")
+    near = equal_share(curves(pages, reads, first, numbers_only=False)["Pakka"], results[name]["Pakka, version 2"]["accepted_share"])
+    lines = {**against_confidence(one, results[name], "Pakka, version 2"), "Pakka, version 1": one["Pakka"], "Pakka, version 2": two["Pakka"]}
     results[name]["version 1 made stricter"] = {"accepted_share": near[0], "wrong_among_accepted": near[1], "line": near[2]}
     print(f"  Version 1 made stricter until it accepts {near[0]:.1%}: {near[1]:.2%} wrong among accepted (cut-off {near[2]:.3f}).")
+    empty, moved = whole_table_wrong(pages, reads)
+    results[name]["whole table wrong"] = {"empty": empty, "in a column that is not printed": moved}
+    spoiled = [p for p in pages if p["page"] in {*empty, *moved} and any(judge(decide(reads[p["page"]], second)[c], p["truth"][c])["silent"] for c in p["cells"])]
+    print(f"  Asked plainly, Patram returns an empty table on {len(empty)} of the {len(pages)} packets, and on {len(moved)} it puts three or more right numbers in a column that is not printed. Version 2 lets an error through on {len(spoiled)} of these {len(empty) + len(moved)}.")
     if not when:  # the chart keeps the right answers from before the second look, like the others
         draw(name, results[name], lines, out / f"{name}.png")
     shown = [p for p in pages if any(p["truth"].values())]
@@ -135,13 +157,13 @@ def draw(name, results, lines, path):
     fig, ax = plt.subplots(figsize=(8, 4.6))
     colours = {CONFIDENCE: "#8a8f98", "Pakka": "#0b6e4f", "Pakka, version 1": "#86bfa6", "Pakka, version 2": "#0b6e4f"}
     for label, points in lines.items():
-        points = [q for q in points if q[0] >= 0.3]  # below this a few missed values swamp a handful of answers
+        points = [q for q in points if q[0] >= 0.3]  # below this the share rests on a handful of numbers
         ax.plot([100 * q[0] for q in points], [100 * q[1] for q in points], color=colours[label], lw=2.4, label=label)
         ours = results.get(label) or results.get(f"{label} (ours)")
         if ours:
-            ax.scatter(100 * ours["accepted_share"], 100 * ours["wrong_among_accepted"], color=colours[label], s=80, zorder=3)
+            ax.scatter(100 * ours["accepted_share"], 100 * ours["wrong_numbers"], color=colours[label], s=80, zorder=3)
     ax.axhline(100 * PROMISE, color="#c0392b", lw=1.6, ls="--", label=f"our goal, {PROMISE:.0%}")
-    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted (%)", title=f"{TITLES[name]} (dot: where we set the line beforehand)", ylim=(0, None), xlim=(29, 101))
+    ax.set(xlabel="Printed values accepted without a person (%)", ylabel="Wrong among accepted numbers (%)", title=f"{TITLES[name]} (dot: where we set the line beforehand)", ylim=(0, None), xlim=(29, 101))
     ax.grid(alpha=0.25)
     ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=4)
     fig.tight_layout()
@@ -196,7 +218,7 @@ def main():
         reads = get(name, pages)
         everything[name] = report(name, pages, reads, frozen)
         lines = curves(pages, reads, frozen)
-        against_confidence(lines[CONFIDENCE], everything[name], "Pakka (ours)")
+        lines = {**against_confidence(lines, everything[name], "Pakka (ours)"), "Pakka": lines["Pakka"]}
         draw(name, everything[name], lines, out / f"{name}.png")
         checked = after_second_look(pages)
         if checked != pages:

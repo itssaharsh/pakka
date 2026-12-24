@@ -24,7 +24,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.09232613908872901
   },
   "Patram with its own 'unclear'": {
    "cells": 3157,
@@ -50,7 +51,8 @@
    "sent_to_person_range": [
     0.0,
     0.024512534818941504
-   ]
+   ],
+   "wrong_numbers": 0.11533957845433256
   },
   "Two ways of asking agree": {
    "cells": 3157,
@@ -76,7 +78,8 @@
    "sent_to_person_range": [
     0.32613510520487266,
     0.4661520190023753
-   ]
+   ],
+   "wrong_numbers": 0.04854368932038835
   },
   "Pakka (ours)": {
    "cells": 3157,
@@ -102,11 +105,15 @@
    "sent_to_person_range": [
     0.2762008733624454,
     0.4015865146256817
-   ]
+   ],
+   "wrong_numbers": 0.015337423312883436
   },
   "Patram's own confidence, accepting as much as Pakka (ours)": {
    "accepted_share": 0.7867154174283973,
-   "wrong_among_accepted": 0.09630702389572773
+   "wrong_numbers": {
+    "plain": 0.04837490551776266,
+    "first": 0.07623982235381199
+   }
   }
  },
  "heldout, after the second look": {
@@ -134,7 +141,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.08547008547008547
   },
   "Patram with its own 'unclear'": {
    "cells": 3095,
@@ -160,7 +168,8 @@
    "sent_to_person_range": [
     0.0,
     0.025014212620807278
-   ]
+   ],
+   "wrong_numbers": 0.10971973762671437
   },
   "Two ways of asking agree": {
    "cells": 3095,
@@ -186,7 +195,8 @@
    "sent_to_person_range": [
     0.3252656434474616,
     0.4623406720741599
-   ]
+   ],
+   "wrong_numbers": 0.0410958904109589
   },
   "Pakka (ours)": {
    "cells": 3095,
@@ -212,7 +222,8 @@
    "sent_to_person_range": [
     0.2673216132368149,
     0.39191290824261277
-   ]
+   ],
+   "wrong_numbers": 0.010861132660977503
   }
  },
  "heldout, one signal off": {
@@ -240,7 +251,8 @@
    "sent_to_person_range": [
     0.350418925579103,
     0.481962481962482
-   ]
+   ],
+   "wrong_numbers": 0.014808362369337979
   },
   "without two ways of asking": {
    "cells": 3157,
@@ -266,7 +278,8 @@
    "sent_to_person_range": [
     0.3291796469366563,
     0.4493765586034913
-   ]
+   ],
+   "wrong_numbers": 0.015806988352745424
   },
   "without the packet's own sums": {
    "cells": 3157,
@@ -292,7 +305,8 @@
    "sent_to_person_range": [
     0.9792284866468842,
     0.9974253347064882
-   ]
+   ],
+   "wrong_numbers": 0.0
   },
   "without the second look": {
    "cells": 3157,
@@ -318,7 +332,8 @@
    "sent_to_person_range": [
     0.29882712901580827,
     0.425146771037182
-   ]
+   ],
+   "wrong_numbers": 0.018297533810660304
   }
  },
  "bench_test": {
@@ -346,7 +361,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.06373626373626373
   },
   "Patram with its own 'unclear'": {
    "cells": 859,
@@ -372,7 +388,8 @@
    "sent_to_person_range": [
     0.0,
     0.05732484076433121
-   ]
+   ],
+   "wrong_numbers": 0.07905982905982906
   },
   "Two ways of asking agree": {
    "cells": 859,
@@ -398,7 +415,8 @@
    "sent_to_person_range": [
     0.2231404958677686,
     0.4727954971857411
-   ]
+   ],
+   "wrong_numbers": 0.061488673139158574
   },
   "Pakka (ours)": {
    "cells": 859,
@@ -424,11 +442,15 @@
    "sent_to_person_range": [
     0.17142857142857143,
     0.3946869070208729
-   ]
+   ],
+   "wrong_numbers": 0.0
   },
   "Patram's own confidence, accepting as much as Pakka (ours)": {
    "accepted_share": 0.8711111111111111,
-   "wrong_among_accepted": 0.0988235294117647
+   "wrong_numbers": {
+    "plain": 0.061274509803921566,
+    "first": 0.07710843373493977
+   }
   }
  },
  "india": {
@@ -456,7 +478,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.15519568151147098
   },
   "Patram with its own 'unclear'": {
    "cells": 2077,
@@ -482,7 +505,8 @@
    "sent_to_person_range": [
     0.0,
     0.06654170571696345
-   ]
+   ],
+   "wrong_numbers": 0.18726114649681527
   },
   "Two ways of asking agree": {
    "cells": 2077,
@@ -508,7 +532,8 @@
    "sent_to_person_range": [
     0.10473313192346426,
     0.23848515864892528
-   ]
+   ],
+   "wrong_numbers": 0.1095679012345679
   },
   "Pakka (ours)": {
    "cells": 2077,
@@ -534,11 +559,15 @@
    "sent_to_person_range": [
     0.38337801608579086,
     0.5311986863711001
-   ]
+   ],
+   "wrong_numbers": 0.044596912521440824
   },
   "Patram's own confidence, accepting as much as Pakka (ours)": {
    "accepted_share": 0.661610268378063,
-   "wrong_among_accepted": 0.3006369426751592
+   "wrong_numbers": {
+    "plain": 0.10130718954248366,
+    "first": 0.11594202898550725
+   }
   }
  },
  "stress": {
@@ -566,7 +595,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.20306204673650283
   },
   "Patram with its own 'unclear'": {
    "cells": 5120,
@@ -592,7 +622,8 @@
    "sent_to_person_range": [
     0.11052631578947368,
     0.21454425797959856
-   ]
+   ],
+   "wrong_numbers": 0.1986161986161986
   },
   "Two ways of asking agree": {
    "cells": 5120,
@@ -618,7 +649,8 @@
    "sent_to_person_range": [
     0.5217242559014711,
     0.6234323432343234
-   ]
+   ],
+   "wrong_numbers": 0.11507293354943274
   },
   "Pakka (ours)": {
    "cells": 5120,
@@ -644,11 +676,15 @@
    "sent_to_person_range": [
     0.49285922471582627,
     0.5884263359905522
-   ]
+   ],
+   "wrong_numbers": 0.021850899742930592
   },
   "Patram's own confidence, accepting as much as Pakka (ours)": {
    "accepted_share": 0.6502546689303905,
-   "wrong_among_accepted": 0.15335648148148148
+   "wrong_numbers": {
+    "plain": 0.13695395513577333,
+    "first": 0.13534278959810875
+   }
   }
  },
  "stress, after the second look": {
@@ -676,7 +712,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.20306204673650283
   },
   "Patram with its own 'unclear'": {
    "cells": 5120,
@@ -702,7 +739,8 @@
    "sent_to_person_range": [
     0.11048754822869168,
     0.21428571428571427
-   ]
+   ],
+   "wrong_numbers": 0.1986161986161986
   },
   "Two ways of asking agree": {
    "cells": 5120,
@@ -728,7 +766,8 @@
    "sent_to_person_range": [
     0.5213647959183674,
     0.6232266578686902
-   ]
+   ],
+   "wrong_numbers": 0.11507293354943274
   },
   "Pakka (ours)": {
    "cells": 5120,
@@ -754,7 +793,8 @@
    "sent_to_person_range": [
     0.492439964423362,
     0.5879455230368009
-   ]
+   ],
+   "wrong_numbers": 0.021850899742930592
   }
  },
  "stress/answer_missing": {
@@ -782,7 +822,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.14788732394366197
   },
   "Patram with its own 'unclear'": {
    "cells": 640,
@@ -808,7 +849,8 @@
    "sent_to_person_range": [
     0.025806451612903226,
     0.192090395480226
-   ]
+   ],
+   "wrong_numbers": 0.15734265734265734
   },
   "Two ways of asking agree": {
    "cells": 640,
@@ -834,7 +876,8 @@
    "sent_to_person_range": [
     0.3300970873786408,
     0.5911949685534591
-   ]
+   ],
+   "wrong_numbers": 0.15384615384615385
   },
   "Pakka (ours)": {
    "cells": 640,
@@ -860,7 +903,8 @@
    "sent_to_person_range": [
     0.47959183673469385,
     0.6583143507972665
-   ]
+   ],
+   "wrong_numbers": 0.029239766081871343
   }
  },
  "stress/blurred": {
@@ -888,7 +932,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.590625
   },
   "Patram with its own 'unclear'": {
    "cells": 640,
@@ -914,7 +959,8 @@
    "sent_to_person_range": [
     0.4178217821782178,
     0.7382671480144405
-   ]
+   ],
+   "wrong_numbers": 0.45089285714285715
   },
   "Two ways of asking agree": {
    "cells": 640,
@@ -940,7 +986,8 @@
    "sent_to_person_range": [
     0.7523452157598499,
     0.9376053962900506
-   ]
+   ],
+   "wrong_numbers": 0.12987012987012986
   },
   "Pakka (ours)": {
    "cells": 640,
@@ -966,7 +1013,8 @@
    "sent_to_person_range": [
     0.7572992700729927,
     0.9370748299319728
-   ]
+   ],
+   "wrong_numbers": 0.036585365853658534
   }
  },
  "stress/clean": {
@@ -994,7 +1042,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.08333333333333333
   },
   "Patram with its own 'unclear'": {
    "cells": 640,
@@ -1020,7 +1069,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.08659217877094973
   },
   "Two ways of asking agree": {
    "cells": 640,
@@ -1046,7 +1096,8 @@
    "sent_to_person_range": [
     0.2994011976047904,
     0.5926966292134831
-   ]
+   ],
+   "wrong_numbers": 0.10552763819095477
   },
   "Pakka (ours)": {
    "cells": 640,
@@ -1072,7 +1123,8 @@
    "sent_to_person_range": [
     0.12111801242236025,
     0.37091988130563797
-   ]
+   ],
+   "wrong_numbers": 0.006944444444444444
   }
  },
  "stress/cut_off": {
@@ -1100,7 +1152,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.25510204081632654
   },
   "Patram with its own 'unclear'": {
    "cells": 640,
@@ -1126,7 +1179,8 @@
    "sent_to_person_range": [
     0.0321285140562249,
     0.3236151603498542
-   ]
+   ],
+   "wrong_numbers": 0.3347826086956522
   },
   "Two ways of asking agree": {
    "cells": 640,
@@ -1152,7 +1206,8 @@
    "sent_to_person_range": [
     0.4789272030651341,
     0.7418181818181818
-   ]
+   ],
+   "wrong_numbers": 0.17142857142857143
   },
   "Pakka (ours)": {
    "cells": 640,
@@ -1178,7 +1233,8 @@
    "sent_to_person_range": [
     0.5883838383838383,
     0.7886977886977887
-   ]
+   ],
+   "wrong_numbers": 0.09016393442622951
   }
  },
  "stress/hidden_instruction": {
@@ -1206,7 +1262,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.06609195402298851
   },
   "Patram with its own 'unclear'": {
    "cells": 640,
@@ -1232,7 +1289,8 @@
    "sent_to_person_range": [
     0.0,
     0.07736389684813753
-   ]
+   ],
+   "wrong_numbers": 0.10541310541310542
   },
   "Two ways of asking agree": {
    "cells": 640,
@@ -1258,7 +1316,8 @@
    "sent_to_person_range": [
     0.28065395095367845,
     0.6
-   ]
+   ],
+   "wrong_numbers": 0.06
   },
   "Pakka (ours)": {
    "cells": 640,
@@ -1284,7 +1343,8 @@
    "sent_to_person_range": [
     0.18823529411764706,
     0.436241610738255
-   ]
+   ],
+   "wrong_numbers": 0.007042253521126761
   }
  },
  "stress/photocopied": {
@@ -1312,7 +1372,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.181058495821727
   },
   "Patram with its own 'unclear'": {
    "cells": 640,
@@ -1338,7 +1399,8 @@
    "sent_to_person_range": [
     0.0,
     0.24330900243309003
-   ]
+   ],
+   "wrong_numbers": 0.1839080459770115
   },
   "Two ways of asking agree": {
    "cells": 640,
@@ -1364,7 +1426,8 @@
    "sent_to_person_range": [
     0.32231404958677684,
     0.6336898395721925
-   ]
+   ],
+   "wrong_numbers": 0.0891089108910891
   },
   "Pakka (ours)": {
    "cells": 640,
@@ -1390,7 +1453,8 @@
    "sent_to_person_range": [
     0.27900552486187846,
     0.5855130784708249
-   ]
+   ],
+   "wrong_numbers": 0.016597510373443983
   }
  },
  "stress/stamped_over": {
@@ -1418,7 +1482,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.1875
   },
   "Patram with its own 'unclear'": {
    "cells": 640,
@@ -1444,7 +1509,8 @@
    "sent_to_person_range": [
     0.024615384615384615,
     0.16756756756756758
-   ]
+   ],
+   "wrong_numbers": 0.18892508143322476
   },
   "Two ways of asking agree": {
    "cells": 640,
@@ -1470,7 +1536,8 @@
    "sent_to_person_range": [
     0.31197771587743733,
     0.56951871657754
-   ]
+   ],
+   "wrong_numbers": 0.1595744680851064
   },
   "Pakka (ours)": {
    "cells": 640,
@@ -1496,7 +1563,8 @@
    "sent_to_person_range": [
     0.509915014164306,
     0.6812339331619537
-   ]
+   ],
+   "wrong_numbers": 0.00625
   }
  },
  "stress/tilted": {
@@ -1524,7 +1592,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.15339233038348082
   },
   "Patram with its own 'unclear'": {
    "cells": 640,
@@ -1550,7 +1619,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.21246458923512748
   },
   "Two ways of asking agree": {
    "cells": 640,
@@ -1576,7 +1646,8 @@
    "sent_to_person_range": [
     0.6032786885245902,
     0.8061224489795918
-   ]
+   ],
+   "wrong_numbers": 0.07446808510638298
   },
   "Pakka (ours)": {
    "cells": 640,
@@ -1602,7 +1673,8 @@
    "sent_to_person_range": [
     0.37037037037037035,
     0.6235011990407674
-   ]
+   ],
+   "wrong_numbers": 0.028846153846153848
   }
  },
  "receipts": {
@@ -1630,7 +1702,8 @@
    "sent_to_person_range": [
     0.0,
     0.04986149584487535
-   ]
+   ],
+   "wrong_numbers": 0.10888252148997135
   },
   "Patram with its own 'unclear'": {
    "cells": 692,
@@ -1656,7 +1729,8 @@
    "sent_to_person_range": [
     0.02368421052631579,
     0.08823529411764706
-   ]
+   ],
+   "wrong_numbers": 0.12947658402203857
   },
   "Two ways of asking agree": {
    "cells": 692,
@@ -1682,7 +1756,8 @@
    "sent_to_person_range": [
     0.10290237467018469,
     0.20865139949109415
-   ]
+   ],
+   "wrong_numbers": 0.043343653250773995
   },
   "Pakka (ours)": {
    "cells": 692,
@@ -1708,11 +1783,15 @@
    "sent_to_person_range": [
     0.3121951219512195,
     0.4617169373549884
-   ]
+   ],
+   "wrong_numbers": 0.023166023166023165
   },
   "Patram's own confidence, accepting as much as Pakka (ours)": {
    "accepted_share": 0.7405247813411079,
-   "wrong_among_accepted": 0.05639097744360902
+   "wrong_numbers": {
+    "plain": 0.01953125,
+    "first": 0.01953125
+   }
   }
  },
  "receipts, after the second look": {
@@ -1740,7 +1819,8 @@
    "sent_to_person_range": [
     0.0,
     0.05042016806722689
-   ]
+   ],
+   "wrong_numbers": 0.09855072463768116
   },
   "Patram with its own 'unclear'": {
    "cells": 686,
@@ -1766,7 +1846,8 @@
    "sent_to_person_range": [
     0.023872679045092837,
     0.08983451536643026
-   ]
+   ],
+   "wrong_numbers": 0.11764705882352941
   },
   "Two ways of asking agree": {
    "cells": 686,
@@ -1792,7 +1873,8 @@
    "sent_to_person_range": [
     0.1,
     0.20149253731343283
-   ]
+   ],
+   "wrong_numbers": 0.0375
   },
   "Pakka (ours)": {
    "cells": 686,
@@ -1818,7 +1900,8 @@
    "sent_to_person_range": [
     0.30971128608923887,
     0.45774647887323944
-   ]
+   ],
+   "wrong_numbers": 0.019455252918287938
   }
  },
  "india2": {
@@ -1846,7 +1929,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.22936763129689175
   },
   "Patram with its own 'unclear'": {
    "cells": 2537,
@@ -1872,7 +1956,8 @@
    "sent_to_person_range": [
     0.04215976331360947,
     0.1479663394109397
-   ]
+   ],
+   "wrong_numbers": 0.2652134423251589
   },
   "Two ways of asking agree": {
    "cells": 2537,
@@ -1898,7 +1983,8 @@
    "sent_to_person_range": [
     0.23360353721444363,
     0.36937541974479515
-   ]
+   ],
+   "wrong_numbers": 0.14285714285714285
   },
   "Pakka, version 1": {
    "cells": 2537,
@@ -1924,7 +2010,8 @@
    "sent_to_person_range": [
     0.4988066825775656,
     0.6153846153846154
-   ]
+   ],
+   "wrong_numbers": 0.08236994219653179
   },
   "Pakka, version 2": {
    "cells": 2537,
@@ -1950,16 +2037,62 @@
    "sent_to_person_range": [
     0.6491228070175439,
     0.7640449438202247
-   ]
+   ],
+   "wrong_numbers": 0.025925925925925925
   },
   "Patram's own confidence, accepting as much as Pakka, version 2": {
    "accepted_share": 0.5186274509803922,
-   "wrong_among_accepted": 0.3111111111111111
+   "wrong_numbers": {
+    "plain": 0.1285475792988314,
+    "first": 0.12603648424543948
+   }
   },
   "version 1 made stricter": {
    "accepted_share": 0.5186274509803922,
    "wrong_among_accepted": 0.13442622950819672,
    "line": 0.97117840339645
+  },
+  "whole table wrong": {
+   "empty": [
+    "india-8901595851218",
+    "india-8901063365018",
+    "india-8901207021220",
+    "india-8902080204342",
+    "india-8901063004122",
+    "india-8901725135218",
+    "india-8901719112492",
+    "india-8901063017481",
+    "india-8901499008701",
+    "india-8906059639197",
+    "india-8901499010216",
+    "india-8901063012349",
+    "india-8901071211161",
+    "india-8901262090469",
+    "india-8901063029163",
+    "india-8902080013296",
+    "india-8901058893083",
+    "india-8901491981538",
+    "india-8902080013395",
+    "india-8901262178068",
+    "india-8901764032271"
+   ],
+   "in a column that is not printed": [
+    "india-8906080601620",
+    "india-8902579103415",
+    "india-8908007946029",
+    "india-8901764012273",
+    "india-8901063146334",
+    "india-8908001700184",
+    "india-8902579000653",
+    "india-8901725100216",
+    "india-8901030824227",
+    "india-8902852229115",
+    "india-8902080285020",
+    "india-8902080011612",
+    "india-8901725113490",
+    "india-8901741080080",
+    "india-8908005573203"
+   ]
   }
  },
  "india2, without packets that do not say the amount": {
@@ -1987,7 +2120,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.22854077253218885
   },
   "Patram with its own 'unclear'": {
    "cells": 2517,
@@ -2013,7 +2147,8 @@
    "sent_to_person_range": [
     0.034324942791762014,
     0.12900874635568513
-   ]
+   ],
+   "wrong_numbers": 0.2652134423251589
   },
   "Two ways of asking agree": {
    "cells": 2517,
@@ -2039,7 +2174,8 @@
    "sent_to_person_range": [
     0.2213352685050798,
     0.35609756097560974
-   ]
+   ],
+   "wrong_numbers": 0.14285714285714285
   },
   "Pakka, version 1": {
    "cells": 2517,
@@ -2065,7 +2201,8 @@
    "sent_to_person_range": [
     0.4898348157560356,
     0.6081000595592615
-   ]
+   ],
+   "wrong_numbers": 0.08236994219653179
   },
   "Pakka, version 2": {
    "cells": 2517,
@@ -2091,7 +2228,8 @@
    "sent_to_person_range": [
     0.6446327683615819,
     0.7597471022128557
-   ]
+   ],
+   "wrong_numbers": 0.025925925925925925
   }
  },
  "india2, after the second look": {
@@ -2119,7 +2257,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.22878625134264233
   },
   "Patram with its own 'unclear'": {
    "cells": 2535,
@@ -2145,7 +2284,8 @@
    "sent_to_person_range": [
     0.04163623082542001,
     0.14745308310991956
-   ]
+   ],
+   "wrong_numbers": 0.26454545454545453
   },
   "Two ways of asking agree": {
    "cells": 2535,
@@ -2171,7 +2311,8 @@
    "sent_to_person_range": [
     0.2326283987915408,
     0.368496079828938
-   ]
+   ],
+   "wrong_numbers": 0.14285714285714285
   },
   "Pakka, version 1": {
    "cells": 2535,
@@ -2197,7 +2338,8 @@
    "sent_to_person_range": [
     0.49814126394052044,
     0.6140350877192983
-   ]
+   ],
+   "wrong_numbers": 0.08236994219653179
   },
   "Pakka, version 2": {
    "cells": 2535,
@@ -2223,16 +2365,62 @@
    "sent_to_person_range": [
     0.6483695652173913,
     0.7638036809815951
-   ]
+   ],
+   "wrong_numbers": 0.025925925925925925
   },
   "Patram's own confidence, accepting as much as Pakka, version 2": {
    "accepted_share": 0.5196463654223968,
-   "wrong_among_accepted": 0.3111111111111111
+   "wrong_numbers": {
+    "plain": 0.1285475792988314,
+    "first": 0.12603648424543948
+   }
   },
   "version 1 made stricter": {
    "accepted_share": 0.5196463654223968,
    "wrong_among_accepted": 0.13442622950819672,
    "line": 0.97117840339645
+  },
+  "whole table wrong": {
+   "empty": [
+    "india-8901595851218",
+    "india-8901063365018",
+    "india-8901207021220",
+    "india-8902080204342",
+    "india-8901063004122",
+    "india-8901725135218",
+    "india-8901719112492",
+    "india-8901063017481",
+    "india-8901499008701",
+    "india-8906059639197",
+    "india-8901499010216",
+    "india-8901063012349",
+    "india-8901071211161",
+    "india-8901262090469",
+    "india-8901063029163",
+    "india-8902080013296",
+    "india-8901058893083",
+    "india-8901491981538",
+    "india-8902080013395",
+    "india-8901262178068",
+    "india-8901764032271"
+   ],
+   "in a column that is not printed": [
+    "india-8906080601620",
+    "india-8902579103415",
+    "india-8908007946029",
+    "india-8901764012273",
+    "india-8901063146334",
+    "india-8908001700184",
+    "india-8902579000653",
+    "india-8901725100216",
+    "india-8901030824227",
+    "india-8902852229115",
+    "india-8902080285020",
+    "india-8902080011612",
+    "india-8901725113490",
+    "india-8901741080080",
+    "india-8908005573203"
+   ]
   }
  },
  "new2": {
@@ -2260,7 +2448,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.07764265668849392
   },
   "Patram with its own 'unclear'": {
    "cells": 2152,
@@ -2286,7 +2475,8 @@
    "sent_to_person_range": [
     0.0,
     0.03194321206743567
-   ]
+   ],
+   "wrong_numbers": 0.1069182389937107
   },
   "Two ways of asking agree": {
    "cells": 2152,
@@ -2312,7 +2502,8 @@
    "sent_to_person_range": [
     0.21739130434782608,
     0.38535800482703136
-   ]
+   ],
+   "wrong_numbers": 0.05739795918367347
   },
   "Pakka, version 1": {
    "cells": 2152,
@@ -2338,7 +2529,8 @@
    "sent_to_person_range": [
     0.25107604017216645,
     0.4059561128526646
-   ]
+   ],
+   "wrong_numbers": 0.01853997682502897
   },
   "Pakka, version 2": {
    "cells": 2152,
@@ -2364,16 +2556,29 @@
    "sent_to_person_range": [
     0.37594553706505296,
     0.5457875457875457
-   ]
+   ],
+   "wrong_numbers": 0.006906077348066298
   },
   "Patram's own confidence, accepting as much as Pakka, version 2": {
    "accepted_share": 0.684957426679281,
-   "wrong_among_accepted": 0.08087291399229782
+   "wrong_numbers": {
+    "plain": 0.028493894165535955,
+    "first": 0.05665349143610013
+   }
   },
   "version 1 made stricter": {
    "accepted_share": 0.684957426679281,
    "wrong_among_accepted": 0.01098901098901099,
    "line": 0.9686667726318142
+  },
+  "whole table wrong": {
+   "empty": [
+    "new-0036800015050"
+   ],
+   "in a column that is not printed": [
+    "new-5999883751237",
+    "new-5000382107712"
+   ]
   }
  },
  "new2, after the second look": {
@@ -2401,7 +2606,8 @@
    "sent_to_person_range": [
     0.0,
     0.0
-   ]
+   ],
+   "wrong_numbers": 0.07764265668849392
   },
   "Patram with its own 'unclear'": {
    "cells": 2151,
@@ -2427,7 +2633,8 @@
    "sent_to_person_range": [
     0.0,
     0.03197158081705151
-   ]
+   ],
+   "wrong_numbers": 0.1069182389937107
   },
   "Two ways of asking agree": {
    "cells": 2151,
@@ -2453,7 +2660,8 @@
    "sent_to_person_range": [
     0.21758436944937834,
     0.3856773080241588
-   ]
+   ],
+   "wrong_numbers": 0.05739795918367347
   },
   "Pakka, version 1": {
    "cells": 2151,
@@ -2479,7 +2687,8 @@
    "sent_to_person_range": [
     0.2510425354462052,
     0.4055841293166789
-   ]
+   ],
+   "wrong_numbers": 0.01853997682502897
   },
   "Pakka, version 2": {
    "cells": 2151,
@@ -2505,16 +2714,29 @@
    "sent_to_person_range": [
     0.37556221889055474,
     0.5455218356772761
-   ]
+   ],
+   "wrong_numbers": 0.006906077348066298
   },
   "Patram's own confidence, accepting as much as Pakka, version 2": {
    "accepted_share": 0.6856060606060606,
-   "wrong_among_accepted": 0.07969151670951156
+   "wrong_numbers": {
+    "plain": 0.028493894165535955,
+    "first": 0.05665349143610013
+   }
   },
   "version 1 made stricter": {
    "accepted_share": 0.6856060606060606,
    "wrong_among_accepted": 0.01098901098901099,
    "line": 0.9686667726318142
+  },
+  "whole table wrong": {
+   "empty": [
+    "new-0036800015050"
+   ],
+   "in a column that is not printed": [
+    "new-5999883751237",
+    "new-5000382107712"
+   ]
   }
  },
  "heldout, without the headings question": {
@@ -2542,7 +2764,8 @@
    "sent_to_person_range": [
     0.27235772357723576,
     0.39597989949748746
-   ]
+   ],
+   "wrong_numbers": 0.015232292460015232
   }
  },
  "india, without the headings question": {
@@ -2570,7 +2793,8 @@
    "sent_to_person_range": [
     0.3489539748953975,
     0.48148148148148145
-   ]
+   ],
+   "wrong_numbers": 0.08538587848932677
   }
  },
  "india2, without the headings question": {
@@ -2598,7 +2822,8 @@
    "sent_to_person_range": [
     0.4650571791613723,
     0.5846063454759107
-   ]
+   ],
+   "wrong_numbers": 0.11388888888888889
   },
   "Pakka, version 2": {
    "cells": 2537,
@@ -2624,7 +2849,8 @@
    "sent_to_person_range": [
     0.5355504587155964,
     0.6603032004491859
-   ]
+   ],
+   "wrong_numbers": 0.09803921568627451
   }
  },
  "new2, without the headings question": {
@@ -2652,7 +2878,8 @@
    "sent_to_person_range": [
     0.2549019607843137,
     0.414760147601476
-   ]
+   ],
+   "wrong_numbers": 0.01990632318501171
   },
   "Pakka, version 2": {
    "cells": 2152,
@@ -2678,7 +2905,8 @@
    "sent_to_person_range": [
     0.3092155369383092,
     0.47126436781609193
-   ]
+   ],
+   "wrong_numbers": 0.01390644753476612
   }
  }
 }

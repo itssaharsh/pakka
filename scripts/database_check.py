@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 
 from pakka.data import ROOT, load_pages, load_reads
 from pakka.decide import FROZEN2, decide
-from pakka.values import Value
+from pakka.values import Value, same
 
 HERE = ROOT / "data/database"
 NAMES = {"energy_kcal": "energy-kcal", "fat": "fat", "saturated_fat": "saturated-fat", "carbohydrate": "carbohydrates", "sugars": "sugars", "fibre": "fiber", "protein": "proteins", "salt": "salt", "sodium": "sodium"}
@@ -58,17 +58,31 @@ def agrees(printed: Value, text, unit):
     return abs(a - b) <= max(step(f"{printed.number:f}".rstrip("0"), printed.unit), step(text, unit)) * (1 + 1e-6)
 
 
-def differences(there):
-    """there: {page: {cell: (text, unit)}}. Returns [(page, cell, accepted value, typed text, typed unit)] and what was counted on the way."""
-    frozen, out, n = json.loads(FROZEN2.read_text()), [], Counter()
+def pakka(r, frozen=json.loads(FROZEN2.read_text())):
+    return {c: Value(*a["value"]) for c, a in decide(r, frozen).items() if a["status"] == "accept"}
+
+
+def patram_alone(r):
+    """Every number Patram gives to the plain question. The 17 packets of india_tune were never asked it: there, the first question."""
+    asked = r["first"] if all(a["unclear"] for a in r["plain"].values()) else r["plain"]
+    return {c: a["value"] for c, a in asked.items() if a["value"]}
+
+
+def differences(there, who=pakka):
+    """there: {page: {cell: (text, unit)}}. who: whose numbers to compare. Returns [(page, cell, its number, typed text, typed unit)] and what was counted on the way,
+    with "misread": its number is not what our own label says that the photo it read prints. Where we have no label for that value, it is not counted."""
+    out, n = [], Counter()
     for name in SETS:
         pages = [p for p in load_pages(name) if p["page"] in there]
+        labels = {p["page"]: p for p in pages}
         for page, r in load_reads(name, pages).items():
             n["packets"] += 1
-            accepted = {c: Value(*a["value"]) for c, a in decide(r, frozen).items() if a["status"] == "accept" and not c.startswith("energy_kj")}
+            accepted = {c: v for c, v in who(r).items() if not c.startswith("energy_kj")}
             both = [c for c in accepted if c in there[page]]
             n.update(accepted=len(accepted), compared=len(both), packets_compared=bool(both))
-            out += [(page, c, accepted[c], *there[page][c]) for c in both if not agrees(accepted[c], *there[page][c])]
+            apart = [c for c in both if not agrees(accepted[c], *there[page][c])]
+            out += [(page, c, accepted[c], *there[page][c]) for c in apart]
+            n["misread"] += sum(c in labels[page]["cells"] and not same(accepted[c], labels[page]["truth"][c]) for c in apart)
     return out, n
 
 
@@ -98,7 +112,8 @@ def load():
 
 def main():
     entries, verdicts = load()
-    found, n = differences({p: e["typed"] for p, e in entries.items()})
+    there = {p: e["typed"] for p, e in entries.items()}
+    found, n = differences(there)
     assert {(p, c) for p, c, *_ in found} == set(verdicts), "every difference needs a verdict, and every verdict a difference"
     dates = sorted(e["asked"][:10] for e in entries.values())
     print(f"Open Food Facts on {dates[0]}{'' if dates[0] == dates[-1] else ' to ' + dates[-1]}, against what Pakka version 2 accepts from Patram's saved answers")
@@ -109,6 +124,13 @@ def main():
         on[v["verdict"]].add(page)
     for kind, k in kinds.most_common():
         print(f"  {kind:42s} {k:4d} values on {len(on[kind]):3d} packets")
+    alone, m = differences(there, patram_alone)
+    wrong = {k for k, v in verdicts.items() if v["verdict"] == WRONG}
+    seen = {f[:2] for f in alone} & wrong
+    print("\nThe same comparison with every number Patram gives to the plain question. A false alarm: it differs because the reader misread its photo, by our labels.")
+    print(f"  Patram alone  {m['compared']} compared, {len(alone)} differ, at least {m['misread']} of them false alarms. It also sees {len(seen)} of the {len(wrong)} wrong entries, on {len({p for p, _ in seen})} of the {len(on[WRONG])} packets.")
+    print(f"  Pakka         {n['compared']} compared, {len(found)} differ, {n['misread']} of them false alarms.")
+    print("  Patram's other differences were not looked at one by one, so there may be more wrong entries among them.")
     flagged = [p for p in on[WRONG] if entries[p]["flagged"]]
     print(f"\nWrong entries, {kinds[WRONG]} values on {len(on[WRONG])} packets. The site's own checks doubt a number on {len(flagged)} of these packets, and on {len([1 for e in entries.values() if e['flagged']])} of all {len(entries)}.")
     for (page, cell), v in verdicts.items():

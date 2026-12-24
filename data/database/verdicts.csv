@@ -94,9 +94,9 @@ india-8902050000028,sodium|100g,164.5 g,0.167132,g,164.5g,164.5g,164.5g,misprint
 india-8901058869088,sugars|100g,2.2 g,1.2,g,2.2,2.2,2.2 g,wrong entry,the sucrose row
 india-8908017139176,protein|100g,21.95 g,21.92,g,21.95,21.95,21.95,under 5% apart,
 india-8908017139176,sodium|100g,15 mg,6.8,g,15,15,15 mg,wrong entry,15 mg became 6.8 g
-india-8901652140583,saturated_fat|serving,3 g,11.23,g,3g,3g,3 g,wrong entry,the per 100 g numbers typed as per serving (28 g)
-india-8901652140583,carbohydrate|serving,19 g,64.35,g,19g,19g,19 g,wrong entry,the per 100 g numbers typed as per serving (28 g)
-india-8901652140583,sugars|serving,9 g,29,g,9g,9g,9 g,wrong entry,the per 100 g numbers typed as per serving (28 g)
+india-8901652140583,saturated_fat|serving,3 g,11.23,g,3g,3g,3g,another recipe or pack,
+india-8901652140583,carbohydrate|serving,19 g,64.35,g,19g,19g,19g,another recipe or pack,
+india-8901652140583,sugars|serving,9 g,29,g,9g,9g,9g,another recipe or pack,
 india-8901764032271,carbohydrate|100g,12.2 g,10,g,12.2g,12.2g,12.2g,another recipe or pack,
 india-8901764032271,sugars|100g,11.7 g,9.8,g,11.7g,11.7g,11.7g,another recipe or pack,
 india-8906059635069,energy_kcal|serving,79 kcal,78,kcal,79kcal,79kcal,79kcal,under 5% apart,
