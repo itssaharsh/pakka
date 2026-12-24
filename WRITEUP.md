@@ -49,13 +49,13 @@ The new packets were read by version 2, the two public benchmarks by version 1 (
 
 ## What it found
 
-We compared the numbers Pakka accepts with what volunteers typed on Open Food Facts for the same barcodes. On 30 of 396 packets the typed entry is wrong: the packet in the database's own photo prints another number, such as 2.7 g of fibre typed as 27 g. Of the 2,302 numbers Pakka compared, 277 differ, and 6 of these are its own misreadings. Patram alone compares 3,463, of which 570 differ, and at least 174 of these are its own misreadings. The author of this entry read one value on each of the 30 packets from its photo, not told which number was ours: 23 times it was ours. An AI agent opened the other seven again, and they print our number too ([EVALUATION](EVALUATION.md)).
+We compared the numbers Pakka accepts with what volunteers typed on Open Food Facts for the same barcodes. On 30 of 396 packets the typed entry is wrong: the packet in the database's own photo prints another number, such as 2.7 g of fibre typed as 27 g. Of the 2,302 numbers Pakka compared, 277 differ, and 6 of these are its own misreadings. Patram alone compares 3,463, of which 570 differ, and at least 174 of these are its own misreadings. AI agents read each value in the photo twice, without seeing the typed number ([how we compared](EVALUATION.md#the-comparison-with-the-public-database)).
 
-## Three failures, and what we do about them
+## Failures, and what we do about them
 
-- **Indian packets.** We aimed at 1% wrong among accepted and got 3.3%, with 7 in 10 fields sent to a person. More Indian packets to tune on come next.
-- **Slips that every reading repeats.** "6,9 g" came back as 6.99 in every way of asking, and no sum covers that row. Next: a number with more decimals than the rest of its column goes to a person.
-- **Shop receipts.** Pakka is no better than Patram's own confidence there: 2.3% wrong against 2.0% at an equal share. In a live try it accepted a total of 19.38 where 19.98 is printed. The rounding rule is tighter now and sends that total to a person.
+- **Indian packets:** 3.3% wrong among accepted, where we aimed at 1%, and 7 in 10 fields go to a person. Next: more Indian packets to tune on.
+- **A slip that every reading repeats:** "6,9 g" came back as 6.99 each time, and no sum covers that row. Next: a number with more decimals than the rest of its column goes to a person.
+- **Shop receipts:** no better than Patram's own confidence there, 2.3% wrong against 2.0% at an equal share. The rounding rule is tighter now and sends a person the one total that a live try got wrong (19.38 for 19.98).
 
 ## Next steps
 

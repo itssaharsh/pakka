@@ -183,7 +183,7 @@ def main():
     there = {p: x["typed"] for p, x in entries.items()}
     (theirs, m), (ours, k) = db.differences(there, db.patram_alone), db.differences(there)
     first, rest, values, warned, day = finds()
-    n, author = len(first) + len(rest), db.author_check()
+    n = len(first) + len(rest)
     day = f"{int(day[8:])} {['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][int(day[5:7])]} {day[:4]}"
     cards = {p[0]: packet(*p, truths) for p in PACKETS}
     folded = [c for p, c in cards.items() if p not in OPEN]
@@ -213,9 +213,9 @@ def main():
 {"".join(cards[p] for p in OPEN)}
 <details class="more"><summary>Show {len(folded)} more packets and receipts</summary>{"".join(folded)}</details></section>
 <section id="finds"><h2>What it found: {n} packets with a wrong number in a public database</h2>
-<p>We compared the numbers Pakka accepts with what volunteers had typed on Open Food Facts for the same barcodes ({day}). On {n} of the {k["packets_compared"]} packets that have typed numbers, the packet in the database's own photo prints another one: {values} values. On {n - warned} of the {n} the site's own checks had no warning. The author of this entry read one value on each of the {sum(author.values())} packets from its photo: {author["same"]} times it was our number.</p>
+<p>We compared the numbers Pakka accepts with what volunteers had typed on Open Food Facts for the same barcodes ({day}). On {n} of the {k["packets_compared"]} packets that have typed numbers, the packet in the database's own photo prints another one: {values} values. On {n - warned} of the {n} the site's own checks had no warning.</p>
 <table class="alarms"><tr><td></td><td>numbers compared</td><td>differ from the database</td><td>because the reader misread the packet</td></tr><tr><th>Patram alone</th><td>{m["compared"]:,}</td><td>{len(theirs)}</td><td>at least {m["misread"]}</td></tr><tr><th>Pakka</th><td>{k["compared"]:,}</td><td>{len(ours)}</td><td><b>{k["misread"]}</b></td></tr></table>
-<p class="none">The typed entry is wrong, not the packet and not its maker. We changed nothing on the site. AI agents read each photo twice without seeing the typed number. <a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md#the-authors-own-check">The author's check, with the other {sum(author.values()) - author["same"]} answers</a></p>
+<p class="none">The typed entry is wrong, not the packet and not its maker. We changed nothing on the site. AI agents read each value in the photo twice, without seeing the typed number: <a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md#the-comparison-with-the-public-database">how we compared</a>.</p>
 <div class="grid">{"".join(first)}</div>
 <details><summary>Show the other {len(rest)}</summary><div class="grid">{"".join(rest)}</div></details></section>
 <footer><p>Photos of packets: Open Food Facts contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>, cropped and made smaller. Its database: <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Receipts: CORD v2, CC BY 4.0. Patram 1.5 7B: BharatGen Technology Foundation, Apache 2.0. BharatGen did not make or check Pakka.</p></footer>

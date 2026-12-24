@@ -233,7 +233,7 @@ A small bug goes with this: Patram sometimes returns the headings as a bare list
 - **Checks.** 16 random pages against the photo: all values right. 656 of the Indian values had also been typed in by volunteers: 569 are the same. Where a slip of ours seemed possible we looked at the photo, and our label was right each time.
 - One Indian packet does not show what amount its numbers are for, because a thumb covers the heading. It stays in, with "not printed" as the right answer everywhere.
 - **These pages are not like the held-out ones.** 56 of the 108 other packets print only a serving column, against 33 of 158 in the held-out set, because here nothing was picked by layout. Compare version 1 and version 2 on the same pages, not with the tables above.
-- No person has checked these labels. (Later the author looked at ten of them: [his check](#the-authors-own-check).)
+- No person has checked these labels. (Later the author looked at ten of them: [the check](#the-authors-own-check).)
 
 ## Version 2, what came out
 
@@ -334,14 +334,21 @@ This is a use of Pakka, not a test of it: we did not count what it missed.
 
 24 December 2026. The author of this entry answered 41 questions in 445 seconds. Each showed a photo and up to four numbers in random order, with "I cannot tell" as a further choice, and did not say which number was ours. One question was about packet 8901652140583, which is no longer counted. That leaves one value on each of the 30 packets with a wrong entry, and ten right answers of the test, one on each packet where version 2 let an error through.
 
-| | He read our number | He read the other number | He could not tell |
-|---|---|---|---|
-| Wrong entries, one value on each of 30 packets | 23 | 6, the typed one | 1 |
-| Right answers of the test, 10 packets | 6 | 3, what version 2 had accepted | 1 |
+The seven photos of wrong entries that did not match were shown a second time, with the same choices and one hint: find the column first, then the row. That took 48 seconds. It did not say which number was ours either, but being asked again is a hint in itself. So both looks are counted here.
 
-- **The seven wrong entries.** An AI agent (Claude) opened these photos again. All seven print our number in the row and column that was asked, so the 30 stay. On four the number he chose stands in the next column (8901414000346, 00291583, 5056517320105, 7612376001371), on one in the row below (8901058869088, sucrose instead of total sugars), and on one it is the kJ number beside the kcal (8000571005918). The one he could not tell is a Swedish label (7311171008430).
-- **The four right answers of the test.** Two drinks print their zeros per 100 ml only, and the question was about a serving. One jar prints "added salt 0" and has no row for salt. The last photo is blurred. We keep our labels; with his answers Pakka would have fewer errors, not more.
-- His answers are kept as he gave them, in `data/database/author_check.csv`. All other right answers of the test were read by AI agents only.
+| | The author read our number | The other number | Could not tell |
+|---|---|---|---|
+| Wrong entries, one value on each of 30 packets, first look | 23 | 6, the typed one | 1 |
+| The same 30, after the second look at seven of them | 24 | 5, the typed one | 1 |
+| Right answers of the test, 10 packets, one look | 6 | 3, what version 2 had accepted | 1 |
+
+- **The seven photos.** An AI agent (Claude) opened them again after the first look, and another one after the second. All seven print our number in the row and column that was asked, so the 30 stay.
+  - On four the author took the number from the neighbouring column, both times (8901414000346, 00291583, 5056517320105, 7612376001371). This is the mistake Pakka asks about the headings for.
+  - On one it was the kJ number beside the kcal, both times (8000571005918).
+  - On one it was the row below, sucrose instead of total sugars (8901058869088). The second look gave our number, 2.2 g.
+  - One is a Swedish label that the author could not tell, both times (7311171008430).
+- **The four right answers of the test.** Two drinks print their zeros per 100 ml only, and the question was about a serving. One jar prints "added salt 0" and has no row for salt. The last photo is blurred. We keep our labels; with the author's answers Pakka would have fewer errors, not more.
+- The answers of both looks are kept as they were given, in `data/database/author_check.csv`. All other right answers of the test were read by AI agents only.
 
 ### Five documents nobody had used
 

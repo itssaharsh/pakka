@@ -40,9 +40,8 @@ def test_author_checked_one_value_on_every_packet_with_a_wrong_entry():
     wrong = {(r["page"], r["cell"]): r["accepted"] for r in csv.DictReader(open(ROOT / "data/database/verdicts.csv")) if r["verdict"] == db.WRONG}
     rows = [r for r in csv.DictReader(open(ROOT / "data/database/author_check.csv")) if r["kind"] == "find"]
     assert sorted(r["page"] for r in rows) == sorted({page for page, _ in wrong}) and all(wrong[r["page"], r["cell"]] == r["we_read"] for r in rows)
-    assert all(bool(r["photo_looked_at_again"]) == (r["author_read"] != r["we_read"]) for r in rows)
-    count = db.author_check()
-    assert (count["same"], count["typed"], count["cannot tell"]) == (23, 6, 1)  # as README, page and write-up say
+    assert all(bool(r["photo_looked_at_again"]) == bool(r["second_look"]) == (r["author_read"] != r["we_read"]) for r in rows)
+    assert [(c["same"], c["typed"], c["cannot tell"]) for c in db.author_check()] == [(23, 6, 1), (24, 5, 1)]  # both looks, as EVALUATION.md says
 
 
 def test_page_needs_nothing_from_outside():

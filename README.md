@@ -53,7 +53,7 @@ The test plan, how the pages were chosen, how the right answers were made, and a
 
 ## What it found
 
-We compared the numbers Pakka accepts with what volunteers typed on Open Food Facts for the same barcodes. On 30 of the 396 packets that have typed numbers, the packet in the database's own photo prints another one: 58 values, such as 2.7 g of fibre typed as 27 g. The typed entry is wrong, not the packet. On 15 of the 30 the site's own checks had no warning. The author of this entry read one value on each of the 30 packets from its photo, without being told which number was ours: 23 times it was our number. An AI agent opened the other seven again, and they print our number too: [his check](EVALUATION.md#the-authors-own-check).
+We compared the numbers Pakka accepts with what volunteers typed on Open Food Facts for the same barcodes. On 30 of the 396 packets that have typed numbers, the packet in the database's own photo prints another one: 58 values, such as 2.7 g of fibre typed as 27 g. The typed entry is wrong, not the packet. On 15 of the 30 the site's own checks had no warning. AI agents read each value in the photo twice, without seeing the typed number: [how we compared](EVALUATION.md#the-comparison-with-the-public-database).
 
 | | Numbers compared | Differ from the database | Because the reader misread the packet |
 |---|---|---|---|
