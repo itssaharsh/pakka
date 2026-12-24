@@ -5,6 +5,7 @@
 
 data/database/typed.jsonl    what the site held on the date in each line. Open Food Facts contributors, Open Database License
 data/database/verdicts.csv   one line for every difference: what the packet prints in the site's own nutrition photo (read twice, blind), and why the two differ
+data/database/author_check.csv  what the author of the entry read in the photo, one value on each packet with a wrong entry, and ten of the test's right answers
 Nothing was changed or posted on the site. Left out: kJ, and every number the site works out itself. Only the same column is compared.
 """
 import argparse, csv, json, time, urllib.error, urllib.request
@@ -110,6 +111,12 @@ def load():
     return entries, {(r["page"], r["cell"]): r for r in csv.DictReader(open(HERE / "verdicts.csv"))}
 
 
+def author_check():
+    """How often the author read in the photo what we read, what is typed in the database, or could not tell."""
+    rows = [r for r in csv.DictReader(open(HERE / "author_check.csv")) if r["kind"] == "find"]
+    return Counter("same" if r["author_read"] == r["we_read"] else "typed" if r["author_read"] == r["other_number"] else r["author_read"] for r in rows)
+
+
 def main():
     entries, verdicts = load()
     there = {p: e["typed"] for p, e in entries.items()}
@@ -133,6 +140,8 @@ def main():
     print("  Patram's other differences were not looked at one by one, so there may be more wrong entries among them.")
     flagged = [p for p in on[WRONG] if entries[p]["flagged"]]
     print(f"\nWrong entries, {kinds[WRONG]} values on {len(on[WRONG])} packets. The site's own checks doubt a number on {len(flagged)} of these packets, and on {len([1 for e in entries.values() if e['flagged']])} of all {len(entries)}.")
+    by_author = author_check()
+    print(f"The author of this entry read one value on each of the {sum(by_author.values())} packets from its photo: {by_author['same']} times our number, {by_author['typed']} times the typed one, {by_author['cannot tell']} time he could not tell. Notes on those in data/database/author_check.csv.")
     for (page, cell), v in verdicts.items():
         if v["verdict"] == WRONG:
             print(f"  {page.split('-')[1]:14s} {str(entries[page]['name'])[:34]:34s} {cell.replace('|', ' per '):26s} packet {v['printed']:>10s}   typed {float(v['typed']):g} {v['unit']:5s} {v['why']}")

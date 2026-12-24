@@ -49,7 +49,7 @@ The new packets were read by version 2, the two public benchmarks by version 1 (
 
 ## What it found
 
-We compared the numbers Pakka accepts with what volunteers typed on Open Food Facts for the same barcodes. On 30 of 396 packets the typed entry is wrong: the packet in the database's own photo prints another number, such as 2.7 g of fibre typed as 27 g. Of the 2,302 numbers Pakka compared, 277 differ, and 6 of these are its own misreadings. Patram alone compares 3,463, of which 570 differ, and at least 174 of these are its own misreadings.
+We compared the numbers Pakka accepts with what volunteers typed on Open Food Facts for the same barcodes. On 30 of 396 packets the typed entry is wrong: the packet in the database's own photo prints another number, such as 2.7 g of fibre typed as 27 g. Of the 2,302 numbers Pakka compared, 277 differ, and 6 of these are its own misreadings. Patram alone compares 3,463, of which 570 differ, and at least 174 of these are its own misreadings. The author of this entry read one value on each of the 30 packets from its photo, not told which number was ours: 23 times it was ours. An AI agent opened the other seven again, and they print our number too ([EVALUATION](EVALUATION.md)).
 
 ## Three failures, and what we do about them
 
@@ -59,7 +59,7 @@ We compared the numbers Pakka accepts with what volunteers typed on Open Food Fa
 
 ## Next steps
 
-Each needs new test pages, because we have seen the answers on these.
+Each on new test pages, because we have seen the answers on these.
 
 - **Indian packets:** fewer fields to a person, with no more wrong ones among the accepted.
 - **GST bills:** a labelled test set. On four bills we made, every accepted amount was right.
