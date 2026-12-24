@@ -1,6 +1,8 @@
 # How we test, written before any result
 
-Written 23 December 2026, before Patram 1.5 had been run once on any page here. Later changes are listed at the bottom, with the reason. Only the next section was added afterwards.
+Written 23 December 2026, before Patram 1.5 had been run once on any page here. Later changes are listed further down, with the reason. The next section and those about version 2 and what we added at the end were written afterwards.
+
+*Held-out packets* are test packets we never used to build or tune anything. *Token probability* is Patram's own confidence: how likely it found the least certain piece of a number it wrote. *Stress pages* are copies of photos that we damaged on purpose.
 
 ## Results, 24 December 2026
 
@@ -45,7 +47,7 @@ Patram 1.5 does all the reading. The rest is plain code. No other model and no o
 
 ## Why this task
 
-Someone with diabetes or kidney disease eats by these numbers. A label that says 23 g of sugar and comes back as 2.3 g looks perfectly normal. Nobody notices.
+Somebody types labels into a food database or a shop. A label that says 23 g of sugar and comes back as 2.3 g looks perfectly normal. Nobody notices.
 
 ## The pages
 
@@ -178,6 +180,7 @@ On the **new line** set only (until the failed gate: the line set), we take the 
   - The other signals and the questions "plain", "first" and "second" are unchanged. For six old pages the new column rules ask for a second look that the first run had not made; those six pages are read again so that all pages went through the same steps.
 - 24 December (1 AM in India), the gate on the new line set: **passed, at the 1% we promised.** On 350 packets that no rule was made from, Patram alone is wrong in 431 of 3,738 answers (11.5%, 95% range 8.8% to 14.6%). Pakka's loosest cut-off that keeps the promise is 0.933. There it accepts 81.2% of the printed values with 19 of 2,882 wrong (0.66%); the upper limit is 0.997%, so just under the line. No baseline keeps 1% at any cut-off. The cut-off and all weights are in `pakka/frozen.json`, committed before any final page was read. The final sets are opened once with it, whatever comes out.
   - The vLLM server stopped twice in this run with an error of its own ("Encoder cache miss") and restarted, on the same card with the same settings. The first time, after 98 pages, 252 pages went unanswered; they were asked after the restart. Since then our code waits for a server that comes back, so the second stop lost nothing.
+- 24 December, when all results were known: the paragraph "Why this task" now names the person Pakka is for, somebody who types labels into a food database or a shop. It named people who eat by the label before. Three terms are explained at the top.
 
 ## Version 2, the plan
 
@@ -245,3 +248,69 @@ Run once, 24 December 2026, 4:10 to 5:01 AM in India. Patram's raw answers were 
 - After the run we changed only how `evaluate.py` names its tables.
 
 There is no version 3. The numbers of version 1 at the top stay the result of the entry; these stand next to them.
+
+## Added when all results were known, 24 December 2026
+
+Nothing here is a new test. No rule, weight or accept line changed, and Patram was not asked about any test page again.
+
+**Without the question about headings.** The same saved answers, the same weights and accept lines, only the headings left out:
+
+| | With the headings question | Without it |
+|---|---|---|
+| Held-out, 158, version 1 | 2.2% wrong, 78.7% accepted | 2.2% wrong, 79.2% accepted |
+| Indian, 106, version 1 | 11.7% wrong, 66.2% accepted | 18.1% wrong, 66.2% accepted |
+| New Indian, 129, version 1 | 14.5% wrong, 62.7% accepted | 19.6% wrong, 63.0% accepted |
+| New Indian, 129, version 2 | **3.3%** wrong, 51.9% accepted | **15.8%** wrong, 58.9% accepted |
+| Other new, 108, version 1 | 2.0% wrong, 80.7% accepted | 2.1% wrong, 79.8% accepted |
+| Other new, 108, version 2 | 0.7% wrong, 68.5% accepted | 1.4% wrong, 74.3% accepted |
+
+So on the held-out packets the question is worth nothing, and on new Indian packets version 2 depends on it: its second rule and half of its first read the headings.
+
+**Patram's own confidence at an equal share.** The first tables showed "token probability" with 0% accepted, because no cut-off kept 1%. That row said little, so `evaluate.py` now lets that confidence pick as many values as Pakka accepts:
+
+| Accepting the same share | Patram's own confidence, wrong | Pakka, wrong |
+|---|---|---|
+| Held-out, 78.7% | 9.6% | 2.2% |
+| Benchmark, 87.1% | 9.9% | 0 of 392 |
+| Indian, 66.2% | 30.1% | 11.7% |
+| Damaged copies, 65.0% | 15.3% | 2.5% |
+| Receipts, 74.1% | 5.6% | 2.7% |
+| New Indian, 51.9%, version 2 | 31.1% | 3.3% |
+| Other new, 68.5%, version 2 | 8.1% | 0.7% |
+
+**None wrong among 392** on the benchmark half does not mean never. Counting each value alone, the true share could still be up to 0.76%; values on one page go wrong together, so the honest limit is higher.
+
+### The comparison with the public database
+
+This is a use of Pakka, not a test of it: we did not count what it missed.
+
+- **What was compared.** 710 packets with saved answers whose photos come from the live Open Food Facts site: all Indian packets, the new line set and the other new packets. Its public interface was asked for each barcode on 24 December 2026, never more than once a second, and every answer was saved with the time. Only values version 2 accepts were compared, and only with a number somebody had typed for the same column. Left out: kJ, and salt, sodium or other numbers that the site works out itself. 3,918 accepted values, 2,302 of them with a typed number, on 396 packets.
+- **What was counted.** 277 values on 105 packets differ by more than rounding. Two AI agents (Claude) read each value in the photo the database shows today, without the typed number, Pakka's number or each other's answer. Then we (Claude again) looked at every photo that is counted. **61 values on 31 packets are wrong entries:** the photo prints another number for the same column, while the packet is the same one: its other rows agree, or one slip explains the whole column.
+
+| Not counted | Values | Packets |
+|---|---|---|
+| Another recipe, pack or serving size | 156 | 35 |
+| Worked out by the site itself (mostly salt from sodium) | 34 | 17 |
+| Under 5% apart | 19 | 18 |
+| Pakka's own mistake: the packet does not print what Pakka accepted | 6 | 6 |
+| Misprint on the packet itself (164.5 g of sodium) | 1 | 1 |
+
+- "Another recipe or pack" means that many rows differ a little, or that all rows differ and no slip explains it. The photo may be older or newer than the typed numbers.
+- The class "under 5% apart" was added after the first sorting. It only makes the count smaller.
+- The site's own checks already had a nutrition warning on 16 of the 31 packets.
+- Drink 8908007946029 prints 9.6 g of carbohydrate and is typed as 96 g. It is not counted, because Pakka had sent that value to a person.
+- Nothing was changed or posted on the site. The typed entry is wrong, not the packet or its maker. No person has checked these yet. Everything is in `data/database`; `python scripts/database_check.py` prints it.
+
+### Five documents nobody had used
+
+24 December 2026, on a new NVIDIA A10G, set up with the commands of the README. Five documents are too few for a rate, so here is what happened. They were chosen before Patram had read them.
+
+| Document | What Pakka did |
+|---|---|
+| Indian packet, glare on the row names (Open Food Facts 8901088068758) | Accepted sugars, fibre and saturated fat, all three right. Patram called the 376 kcal "kJ"; the sums did not fit, so energy, fat, carbohydrate and protein went to a person. |
+| Spanish cheese (Open Food Facts 2350284003555) | Accepted no number. Patram read all eight right, but did not return the heading "por 100g", so a person has to look at each. |
+| [Indonesian shop receipt](https://commons.wikimedia.org/wiki/File:Receipt_from_Lawson_in_South_Tangerang,_Indonesia_with_QRIS_CPM_(2025-09-02).jpg), CC BY 4.0 | Accepted the change, 0, which is right. Patram first took the 12,613 before tax for the tax of 1,387. The parts did not add up, so the rest went to a person. |
+| Nepali restaurant bill (Wikimedia Commons, "2015-03-09 Dalbath Receipt of Yin Yang Restaurant"), CC BY-SA 4.0 | Accepted subtotal, service, tax and total, all four right. |
+| [Railway timetable, Lonavla](https://commons.wikimedia.org/wiki/File:Lonavla_railway_station_timetable_-_panoramio.jpg), CC BY-SA 3.0 | Accepted nothing and said why, in one line. |
+
+The two nutrition tables took 26 to 37 seconds each, the receipts 5 and 14. A second run of the two tables gave the same answers.

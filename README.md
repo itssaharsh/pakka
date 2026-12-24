@@ -1,66 +1,79 @@
 # Pakka
 
-Pakka reads the nutrition table on a food packet with [Patram 1.5](https://huggingface.co/bharatgenai/Patram1.5-7B) and tells you which numbers you can use without checking. Every value comes back with one status:
+![The page: a packet that prints 2.7 g of fibre, typed as 27 g in the database](results/page.png)
 
-- **accept**: use it.
-- **send for review**: a person should look, and here is why.
-- **abstain**: not printed on this packet, or it cannot be read.
+**31 food packets have a wrong number in Open Food Facts, a public database that volunteers fill in. Pakka found them:** it accepted a number from the photo, the database held another one, and the packet in the database's own photo prints ours. 61 values in all, such as 2.7 g of fibre typed as 27 g. The typed entry is wrong, not the packet. This is a use of Pakka, not a test result.
 
-Patram does all the reading. Plain code then decides how far to trust each number: do two ways of asking agree, do the packet's own sums add up, and does a second, enlarged look show the same thing.
+Pakka is for the person who types labels into a food database or a shop. BharatGen Patram 1.5 7B reads the nutrition table. Pakka marks every number **accept**, **send for review** with the reason, or **abstain** because it is not printed or cannot be read.
 
-## What came out
+- On 158 test packets, 2.2% of what Pakka accepts is wrong. If Patram's own confidence picks as many values, 9.6% is wrong.
+- On 129 new Indian packets Patram alone is wrong in 39.8% of its answers, Pakka in 3.3% of what it accepts. It accepts about half of the printed values there.
+- We aimed at 1% and missed it.
 
-**On 158 packets nobody had tuned on, Patram alone is wrong in 11.1% of its answers. Of the answers Pakka accepts, 2.2% are wrong. We had promised 1%, so we missed our own mark.** Pakka accepts 78.7% of the printed values and sends the rest to a person.
+**See it:** [itssaharsh.github.io/pakka](https://itssaharsh.github.io/pakka/) shows 15 packets and receipts with every reading Patram gave, the failures too, and all 31 finds with photo. After cloning, open `docs/index.html`. The right answers were made by AI agents. No person has checked them.
 
-| Final set, run once | Patram alone, wrong | Pakka, wrong among accepted (95% range) | Printed values accepted |
-|---|---|---|---|
-| Held-out packets, 158 | 11.1% | **2.2%** (0.5 to 4.8) | 78.7% |
-| Benchmark test half, 43 | 9.0% | 0 of 392 | 87.1% |
-| Indian packets, 106 | 33.0% | **11.7%** (6.3 to 17.8) | 66.2% |
-| Blurred, cut, stamped and other damaged copies, 256 | 24.7% | 2.5% (1.4 to 3.8) | 65.0% |
-| Shop receipts, 100, nothing learned again | 15.0% | 2.7% (1.1 to 4.7) | 74.1% |
+## How it decides
 
-**Do not rely on it for Indian packets yet.** Most errors there come from 7 packets where Patram returned an empty table and Pakka believed it.
+1. Ask Patram for the table twice, the second time from the last row up and with the columns swapped.
+2. Let the packet check itself: calories follow from fat, carbohydrate and protein, kJ match kcal, a part is not more than its whole, the two columns keep one ratio. These sums are known; Open Food Facts itself flags saturated fat above fat. Using them to decide which of Patram's answers need a person is our part.
+3. If a sum fails or the two readings differ, cut that part out, enlarge it, and read again.
+4. Ask what each column is for. This catches the error that no sum can see: right numbers in the wrong column.
 
-![Wrong answers against answers accepted, held-out packets](results/heldout.png)
+Without step 4, 15.8% of what Pakka accepts on the new Indian packets would be wrong, not 3.3%. We measured this afterwards, from the same answers.
 
-Our first check, on other pages, failed with 4.2% wrong. What that taught us, where Pakka fails now, and how the right answers were checked is in [EVALUATION.md](EVALUATION.md). Patram's raw answers are in `reads/`.
+![Wrong answers against answers accepted, on the 158 test packets](results/heldout.png)
 
-### Version 2, on 237 other new packets
+*Test packets* are packets we never used to build or tune anything. *Patram's own confidence* is how likely Patram found the least certain piece of a number it wrote. All results, both versions, and what failed: [EVALUATION.md](EVALUATION.md).
 
-We then wrote two rules for the two faults we had found: do not believe an empty table when the column headings show numbers, and send a column to a person when nothing says what amount it is for. Rules, accept line and right answers were committed first. Patram then read the new packets once.
+## Try it without a graphics card
 
-| New packets | Patram alone, wrong | Version 1, wrong among accepted | Version 2, wrong among accepted (95% range) | Accepted, version 1 and 2 |
-|---|---|---|---|---|
-| Indian, 129 | 39.8% | 14.5% | **3.3%** (0.6 to 7.6) | 62.7%, 51.9% |
-| Others, 108 | 10.4% | 2.0% | **0.7%** (0.0 to 1.7) | 80.7%, 68.5% |
-
-**Indian packets are still above 1%, and only about half of their printed values are accepted.** `check.py` uses version 2.
-
-## Try it
-
-Python 3.12. Patram needs a graphics card with about 24 GB.
+Python 3.12.
 
 ```bash
 pip install -r requirements.txt
 export PYTHONPATH=.
-
-# 1. fetch the photos (about 1.1 GB) and build the same test pages
-python scripts/build_sets.py && python scripts/build_new_line.py && python scripts/build_india.py && python scripts/build_version2.py && python scripts/build_receipts.py && python scripts/make_stress.py
-
-# 2. start Patram as its own page shows (vllm_patch/launch_vllm.sh), then
-export PATRAM_URL=http://localhost:8000
-python check.py photo.jpg          # one photo of your own
-python evaluate.py --live          # ask Patram about every test page again and print the results
+python check.py --saved india-8906101090105     # one page from Patram's saved answers: right numbers, wrong column
+python evaluate.py                              # every result, from saved answers, in about half a minute
+python scripts/database_check.py                # the finds, and what we left out and why
+python -m pytest -q
 ```
 
-`python evaluate.py` alone prints the results from Patram's saved answers and needs no graphics card. `python -m pytest` runs the tests.
+## Your own photo
+
+You need an NVIDIA card with 24 GB (we used an A10G and an L4), Docker with the [NVIDIA container toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/), and 45 GB of disk.
+
+1. Patram's weights are free, but behind a form. Fill it in on [its page](https://huggingface.co/bharatgenai/Patram1.5-7B); access comes at once. Make a read token under Settings, Access Tokens.
+2. Start Patram. The script downloads the weights and Patram's own server files, and says when it is ready:
+
+```bash
+pip install huggingface_hub
+export HF_TOKEN=hf_...
+bash scripts/start_patram.sh
+```
+
+3. Ask:
+
+```bash
+export PATRAM_URL=http://localhost:8000
+python check.py photo.jpg                       # a nutrition table
+python check.py --receipt photo.jpg             # a shop receipt
+```
+
+A number for a person comes with every reading Patram gave. On any other kind of page nothing is accepted, because Pakka knows no sums for it.
+
+We tried this on a new graphics card with five documents nobody had used. Ready in 11 minutes, about half a minute for a nutrition table. Pakka accepted 8 numbers, all right; on one clear Spanish label it accepted none, and on a railway timetable it said that it knows no sums for this page. [What happened with each](EVALUATION.md#five-documents-nobody-had-used).
+
+To ask Patram about every test page again, fetch the photos first (about 1.1 GB):
+
+```bash
+python scripts/build_sets.py && python scripts/build_new_line.py && python scripts/build_india.py && python scripts/build_version2.py && python scripts/build_receipts.py && python scripts/make_stress.py
+python evaluate.py --live
+```
 
 ## Credits and licences
 
 - The code here is under the [Apache License 2.0](LICENSE).
 - Reading is done by BharatGen Patram 1.5 7B, Apache 2.0, Copyright 2026 BharatGen Technology Foundation. Its weights are not in this repo and were not changed. BharatGen did not make or check Pakka.
 - Label pages: [openfoodfacts/nutrient-detection-layout](https://huggingface.co/datasets/openfoodfacts/nutrient-detection-layout), CC BY-SA 3.0. Our corrected answers in `data/sets` for these pages carry the same licence.
-- New line set, Indian packets and the packets for version 2: photos from [Open Food Facts](https://world.openfoodfacts.org), CC BY-SA; its database is under the Open Database License.
+- All other packets, and the photos in `docs/img`: [Open Food Facts](https://world.openfoodfacts.org) contributors, CC BY-SA, cropped and made smaller. What its database held, in `data/database`: Open Database License.
 - Receipts: [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2), CC BY 4.0.
-- No photos are stored in this repo. The scripts fetch them from their sources.
