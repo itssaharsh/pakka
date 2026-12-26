@@ -13,7 +13,8 @@ from pakka.fit import PROMISE, freeze, redraws, upper_limit
 from pakka.score import count, curve, judge, with_ranges
 from pakka.values import NUTRIENTS, same
 
-TITLES = FINAL | NEW
+TOGETHER = {"india2+india3": "All new Indian packets"}  # both tests of version 2 on Indian packets, counted as one set
+TITLES = FINAL | NEW | TOGETHER
 CONFIDENCE = "Patram's own confidence"  # how likely it found the least certain piece of the number it wrote
 QUESTIONS = ("plain", "first")  # the two ways of asking whose numbers that confidence could pick from
 
@@ -144,7 +145,7 @@ def second_version(pages, reads, first, second, name, out, when=""):
     print(f"  Asked plainly, Patram returns an empty table on {len(empty)} of the {len(pages)} packets, and on {len(moved)} it puts three or more right numbers in a column that is not printed. Version 2 lets an error through on {len(spoiled)} of these {len(empty) + len(moved)}.")
     if not when:  # the chart keeps the right answers from before the second look, like the others
         draw(name, results[name], lines, out / f"{name}.png")
-    shown = [p for p in pages if any(p["truth"].values())]
+    shown = [p for p in pages if any(p["truth"].values()) or len(p["cells"]) < len(p["truth"])]  # a page with values that nobody could read is not one without an amount
     if len(shown) < len(pages):
         results[f"{name}, without packets that do not say the amount"] = report(f"{TITLES[name]}{when}, without the {len(pages) - len(shown)} that do not show what amount the numbers are for", shown, reads, first, both)
     return results
@@ -231,17 +232,18 @@ def main():
     if FROZEN2.exists() and not args.stub:
         second = json.loads(FROZEN2.read_text())
         print(f"\nVERSION 2, on packets no earlier version was tried on. Accept line {second['line']}.")
-        for name in NEW:
-            if (folder / f"{name}.jsonl").exists():
-                pages = load_pages(name)
-                reads = get(name, pages)
+        for name in [*NEW, *TOGETHER]:
+            parts = name.split("+")
+            if all((folder / f"{part}.jsonl").exists() for part in parts):
+                pages = [p for part in parts for p in load_pages(part)]
+                reads = {page: r for part in parts for page, r in get(part, load_pages(part)).items()}
                 everything |= second_version(pages, reads, frozen, second, name, out)
                 checked = after_second_look(pages)
                 if checked != pages:
                     everything[f"{name}, after the second look"] = second_version(checked, reads, frozen, second, name, out, ", after the second look at the right answers")[name]
     if not args.stub:
         print("\nDONE AFTERWARDS, when all results above were known: the same answers without the question about headings. Same weights, same accept lines.")
-        for name, versions in {"heldout": {1: frozen}, "india": {1: frozen}, "india2": {1: frozen, 2: second}, "new2": {1: frozen, 2: second}}.items():
+        for name, versions in {"heldout": {1: frozen}, "india": {1: frozen}, "india2": {1: frozen, 2: second}, "new2": {1: frozen, 2: second}, "india3": {1: frozen, 2: second}}.items():
             everything[f"{name}, without the headings question"] = without_headings(name, load_pages(name), folder, versions)
     (out / "results.json").write_text(json.dumps(everything, indent=1))
     print(f"\nCharts and results.json are in {out}")

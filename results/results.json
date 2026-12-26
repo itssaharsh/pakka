@@ -2739,6 +2739,928 @@
    ]
   }
  },
+ "india3": {
+  "Patram alone, always accepted": {
+   "cells": 3838,
+   "alone": 3838,
+   "silent": 614,
+   "printed": 1559,
+   "accepted": 1514,
+   "wrong_accept": 311,
+   "empty_ok": 2021,
+   "person": 0,
+   "printed_accepted": 1256,
+   "wrong_among_accepted": 0.33791964777105116,
+   "accepted_share": 0.8056446440025657,
+   "sent_to_person": 0.0,
+   "wrong_among_accepted_range": [
+    0.2843680709534368,
+    0.39613809245172615
+   ],
+   "accepted_share_range": [
+    0.7492043284532145,
+    0.8573178199632578
+   ],
+   "sent_to_person_range": [
+    0.0,
+    0.0
+   ],
+   "wrong_numbers": 0.20541611624834874
+  },
+  "Patram with its own 'unclear'": {
+   "cells": 3838,
+   "alone": 3747,
+   "silent": 603,
+   "printed": 1559,
+   "accepted": 1642,
+   "wrong_accept": 392,
+   "empty_ok": 1894,
+   "person": 91,
+   "printed_accepted": 1325,
+   "wrong_among_accepted": 0.32541824069077174,
+   "accepted_share": 0.849903784477229,
+   "sent_to_person": 0.04681069958847737,
+   "wrong_among_accepted_range": [
+    0.2730210016155089,
+    0.38201634877384194
+   ],
+   "accepted_share_range": [
+    0.8042813455657493,
+    0.8937728937728938
+   ],
+   "sent_to_person_range": [
+    0.017543859649122806,
+    0.08061325420375866
+   ],
+   "wrong_numbers": 0.2387332521315469
+  },
+  "Two ways of asking agree": {
+   "cells": 3838,
+   "alone": 3431,
+   "silent": 387,
+   "printed": 1559,
+   "accepted": 1326,
+   "wrong_accept": 176,
+   "empty_ok": 1894,
+   "person": 407,
+   "printed_accepted": 1181,
+   "wrong_among_accepted": 0.2517891997397528,
+   "accepted_share": 0.7575368826170622,
+   "sent_to_person": 0.20936213991769548,
+   "wrong_among_accepted_range": [
+    0.19656019656019655,
+    0.3141503046716317
+   ],
+   "accepted_share_range": [
+    0.7051363348129359,
+    0.8058705803869246
+   ],
+   "sent_to_person_range": [
+    0.15880758807588075,
+    0.26051697921946276
+   ],
+   "wrong_numbers": 0.13273001508295626
+  },
+  "Pakka, version 1": {
+   "cells": 3838,
+   "alone": 2731,
+   "silent": 157,
+   "printed": 1559,
+   "accepted": 1131,
+   "wrong_accept": 81,
+   "empty_ok": 1524,
+   "person": 1107,
+   "printed_accepted": 1061,
+   "wrong_among_accepted": 0.1300745650372825,
+   "accepted_share": 0.6805644644002565,
+   "sent_to_person": 0.4783923941227312,
+   "wrong_among_accepted_range": [
+    0.08823529411764706,
+    0.17986230636833048
+   ],
+   "accepted_share_range": [
+    0.6224350205198358,
+    0.7309417040358744
+   ],
+   "sent_to_person_range": [
+    0.4323104693140794,
+    0.5277056277056277
+   ],
+   "wrong_numbers": 0.07161803713527852
+  },
+  "Pakka, version 2": {
+   "cells": 3838,
+   "alone": 2141,
+   "silent": 26,
+   "printed": 1559,
+   "accepted": 942,
+   "wrong_accept": 17,
+   "empty_ok": 1190,
+   "person": 1697,
+   "printed_accepted": 931,
+   "wrong_among_accepted": 0.027339642481598318,
+   "accepted_share": 0.5971776779987171,
+   "sent_to_person": 0.6408610271903323,
+   "wrong_among_accepted_range": [
+    0.011627906976744186,
+    0.04659498207885305
+   ],
+   "accepted_share_range": [
+    0.5360623781676414,
+    0.6538944723618091
+   ],
+   "sent_to_person_range": [
+    0.5881458966565349,
+    0.6929725667042466
+   ],
+   "wrong_numbers": 0.018046709129511677
+  },
+  "Patram's own confidence, accepting as much as Pakka, version 2": {
+   "accepted_share": 0.5971776779987171,
+   "wrong_numbers": {
+    "plain": 0.1167953667953668,
+    "first": 0.13218390804597702
+   }
+  },
+  "version 1 made stricter": {
+   "accepted_share": 0.5971776779987171,
+   "wrong_among_accepted": 0.11302681992337164,
+   "line": 0.9711595829825145
+  },
+  "whole table wrong": {
+   "empty": [
+    "india-8901063004146",
+    "india-8901491000208",
+    "india-8908012203216",
+    "india-8906002004553",
+    "india-8902246014273",
+    "india-8901063016613",
+    "india-8901063162327",
+    "india-8901499008190",
+    "india-8901262260152",
+    "india-8901063162426",
+    "india-8901719115400",
+    "india-8901063032484",
+    "india-8901071706834",
+    "india-8906022370843",
+    "india-8901042958361",
+    "india-8906069403566",
+    "india-8906080600647",
+    "india-8901928014006",
+    "india-8901595862740",
+    "india-8901725116071",
+    "india-8906112666474",
+    "india-8906010500764",
+    "india-8904043901015",
+    "india-8908006135516",
+    "india-8901063139329",
+    "india-8901499009623"
+   ],
+   "in a column that is not printed": [
+    "india-8901499008176",
+    "india-8901063026162",
+    "india-8908006168118",
+    "india-8901725001230",
+    "india-8901246003591",
+    "india-8906067026996",
+    "india-8908009670021",
+    "india-8901233021645",
+    "india-8902080504046",
+    "india-8902080000227",
+    "india-8901764061257"
+   ]
+  }
+ },
+ "india3, without packets that do not say the amount": {
+  "Patram alone, always accepted": {
+   "cells": 3758,
+   "alone": 3758,
+   "silent": 605,
+   "printed": 1559,
+   "accepted": 1505,
+   "wrong_accept": 302,
+   "empty_ok": 1950,
+   "person": 0,
+   "printed_accepted": 1256,
+   "wrong_among_accepted": 0.3346238938053097,
+   "accepted_share": 0.8056446440025657,
+   "sent_to_person": 0.0,
+   "wrong_among_accepted_range": [
+    0.27603305785123966,
+    0.38894849785407726
+   ],
+   "accepted_share_range": [
+    0.7543231961836613,
+    0.8560558021559924
+   ],
+   "sent_to_person_range": [
+    0.0,
+    0.0
+   ],
+   "wrong_numbers": 0.20066445182724252
+  },
+  "Patram with its own 'unclear'": {
+   "cells": 3758,
+   "alone": 3667,
+   "silent": 589,
+   "printed": 1559,
+   "accepted": 1628,
+   "wrong_accept": 378,
+   "empty_ok": 1828,
+   "person": 91,
+   "printed_accepted": 1325,
+   "wrong_among_accepted": 0.32028276237085374,
+   "accepted_share": 0.849903784477229,
+   "sent_to_person": 0.047150259067357515,
+   "wrong_among_accepted_range": [
+    0.2656926406926407,
+    0.3715277777777778
+   ],
+   "accepted_share_range": [
+    0.8045112781954887,
+    0.8940949935815148
+   ],
+   "sent_to_person_range": [
+    0.01936912008854455,
+    0.08032955715756952
+   ],
+   "wrong_numbers": 0.2321867321867322
+  },
+  "Two ways of asking agree": {
+   "cells": 3758,
+   "alone": 3356,
+   "silent": 378,
+   "printed": 1559,
+   "accepted": 1317,
+   "wrong_accept": 167,
+   "empty_ok": 1828,
+   "person": 402,
+   "printed_accepted": 1181,
+   "wrong_among_accepted": 0.24738219895287958,
+   "accepted_share": 0.7575368826170622,
+   "sent_to_person": 0.20829015544041452,
+   "wrong_among_accepted_range": [
+    0.19250317662007624,
+    0.3053040103492885
+   ],
+   "accepted_share_range": [
+    0.7046215673141326,
+    0.8097686375321337
+   ],
+   "sent_to_person_range": [
+    0.15883306320907617,
+    0.2621981271562346
+   ],
+   "wrong_numbers": 0.12680334092634776
+  },
+  "Pakka, version 1": {
+   "cells": 3758,
+   "alone": 2687,
+   "silent": 152,
+   "printed": 1559,
+   "accepted": 1126,
+   "wrong_accept": 76,
+   "empty_ok": 1485,
+   "person": 1071,
+   "printed_accepted": 1061,
+   "wrong_among_accepted": 0.1264559068219634,
+   "accepted_share": 0.6805644644002565,
+   "sent_to_person": 0.4711834579850418,
+   "wrong_among_accepted_range": [
+    0.08265802269043761,
+    0.17349397590361446
+   ],
+   "accepted_share_range": [
+    0.6235146966854284,
+    0.7358611825192802
+   ],
+   "sent_to_person_range": [
+    0.4205607476635514,
+    0.5193899782135076
+   ],
+   "wrong_numbers": 0.0674955595026643
+  },
+  "Pakka, version 2": {
+   "cells": 3758,
+   "alone": 2122,
+   "silent": 26,
+   "printed": 1559,
+   "accepted": 942,
+   "wrong_accept": 17,
+   "empty_ok": 1171,
+   "person": 1636,
+   "printed_accepted": 931,
+   "wrong_among_accepted": 0.027339642481598318,
+   "accepted_share": 0.5971776779987171,
+   "sent_to_person": 0.6323927328952454,
+   "wrong_among_accepted_range": [
+    0.011764705882352941,
+    0.04851157662624035
+   ],
+   "accepted_share_range": [
+    0.5357598978288634,
+    0.6580604534005038
+   ],
+   "sent_to_person_range": [
+    0.5752880413190306,
+    0.6835631755497578
+   ],
+   "wrong_numbers": 0.018046709129511677
+  }
+ },
+ "india2+india3": {
+  "Patram alone, always accepted": {
+   "cells": 6375,
+   "alone": 6375,
+   "silent": 1089,
+   "printed": 2579,
+   "accepted": 2447,
+   "wrong_accept": 525,
+   "empty_ok": 3364,
+   "person": 0,
+   "printed_accepted": 2015,
+   "wrong_among_accepted": 0.36167386250415146,
+   "accepted_share": 0.7813105854982552,
+   "sent_to_person": 0.0,
+   "wrong_among_accepted_range": [
+    0.3162835869213338,
+    0.40643863179074446
+   ],
+   "accepted_share_range": [
+    0.7388207360506529,
+    0.8241284763023894
+   ],
+   "sent_to_person_range": [
+    0.0,
+    0.0
+   ],
+   "wrong_numbers": 0.21454842664487128
+  },
+  "Patram with its own 'unclear'": {
+   "cells": 6375,
+   "alone": 6155,
+   "silent": 1057,
+   "printed": 2579,
+   "accepted": 2743,
+   "wrong_accept": 684,
+   "empty_ok": 3039,
+   "person": 220,
+   "printed_accepted": 2175,
+   "wrong_among_accepted": 0.33921694480102693,
+   "accepted_share": 0.8433501357115161,
+   "sent_to_person": 0.06594724220623502,
+   "wrong_among_accepted_range": [
+    0.2983660130718954,
+    0.3801302931596091
+   ],
+   "accepted_share_range": [
+    0.8057412504915454,
+    0.878125
+   ],
+   "sent_to_person_range": [
+    0.03959511759452218,
+    0.0971010413734872
+   ],
+   "wrong_numbers": 0.24936201239518774
+  },
+  "Two ways of asking agree": {
+   "cells": 6375,
+   "alone": 5550,
+   "silent": 665,
+   "printed": 2579,
+   "accepted": 2138,
+   "wrong_accept": 292,
+   "empty_ok": 3039,
+   "person": 825,
+   "printed_accepted": 1882,
+   "wrong_among_accepted": 0.2648347272003186,
+   "accepted_share": 0.7297402093834819,
+   "sent_to_person": 0.24730215827338128,
+   "wrong_among_accepted_range": [
+    0.21784565916398713,
+    0.3133503401360544
+   ],
+   "accepted_share_range": [
+    0.6825581395348838,
+    0.7728140511645666
+   ],
+   "sent_to_person_range": [
+    0.20722668313773934,
+    0.2916907097518754
+   ],
+   "wrong_numbers": 0.13657623947614594
+  },
+  "Pakka, version 1": {
+   "cells": 6375,
+   "alone": 4334,
+   "silent": 265,
+   "printed": 2579,
+   "accepted": 1823,
+   "wrong_accept": 138,
+   "empty_ok": 2384,
+   "person": 2041,
+   "printed_accepted": 1701,
+   "wrong_among_accepted": 0.1358974358974359,
+   "accepted_share": 0.6595579682047306,
+   "sent_to_person": 0.511400651465798,
+   "wrong_among_accepted_range": [
+    0.10075187969924812,
+    0.17709384460141273
+   ],
+   "accepted_share_range": [
+    0.6164383561643836,
+    0.70120572720422
+   ],
+   "sent_to_person_range": [
+    0.47368421052631576,
+    0.5500252652854978
+   ],
+   "wrong_numbers": 0.07569939659901262
+  },
+  "Pakka, version 2": {
+   "cells": 6375,
+   "alone": 3357,
+   "silent": 44,
+   "printed": 2579,
+   "accepted": 1482,
+   "wrong_accept": 31,
+   "empty_ok": 1862,
+   "person": 3018,
+   "printed_accepted": 1460,
+   "wrong_among_accepted": 0.0294314381270903,
+   "accepted_share": 0.5661108956960063,
+   "sent_to_person": 0.6687347662308886,
+   "wrong_among_accepted_range": [
+    0.013236267372600927,
+    0.04826648538409246
+   ],
+   "accepted_share_range": [
+    0.5174464710547185,
+    0.6106163163519772
+   ],
+   "sent_to_person_range": [
+    0.6295240184250932,
+    0.7085561497326203
+   ],
+   "wrong_numbers": 0.020917678812415654
+  },
+  "Patram's own confidence, accepting as much as Pakka, version 2": {
+   "accepted_share": 0.5661108956960063,
+   "wrong_numbers": {
+    "plain": 0.1200244947948561,
+    "first": 0.13474320241691842
+   }
+  },
+  "version 1 made stricter": {
+   "accepted_share": 0.5661108956960063,
+   "wrong_among_accepted": 0.12145015105740181,
+   "line": 0.9711595829825145
+  },
+  "whole table wrong": {
+   "empty": [
+    "india-8901595851218",
+    "india-8901063365018",
+    "india-8901207021220",
+    "india-8902080204342",
+    "india-8901063004122",
+    "india-8901725135218",
+    "india-8901719112492",
+    "india-8901063017481",
+    "india-8901499008701",
+    "india-8906059639197",
+    "india-8901499010216",
+    "india-8901063012349",
+    "india-8901071211161",
+    "india-8901262090469",
+    "india-8901063029163",
+    "india-8902080013296",
+    "india-8901058893083",
+    "india-8901491981538",
+    "india-8902080013395",
+    "india-8901262178068",
+    "india-8901764032271",
+    "india-8901063004146",
+    "india-8901491000208",
+    "india-8908012203216",
+    "india-8906002004553",
+    "india-8902246014273",
+    "india-8901063016613",
+    "india-8901063162327",
+    "india-8901499008190",
+    "india-8901262260152",
+    "india-8901063162426",
+    "india-8901719115400",
+    "india-8901063032484",
+    "india-8901071706834",
+    "india-8906022370843",
+    "india-8901042958361",
+    "india-8906069403566",
+    "india-8906080600647",
+    "india-8901928014006",
+    "india-8901595862740",
+    "india-8901725116071",
+    "india-8906112666474",
+    "india-8906010500764",
+    "india-8904043901015",
+    "india-8908006135516",
+    "india-8901063139329",
+    "india-8901499009623"
+   ],
+   "in a column that is not printed": [
+    "india-8906080601620",
+    "india-8902579103415",
+    "india-8908007946029",
+    "india-8901764012273",
+    "india-8901063146334",
+    "india-8908001700184",
+    "india-8902579000653",
+    "india-8901725100216",
+    "india-8901030824227",
+    "india-8902852229115",
+    "india-8902080285020",
+    "india-8902080011612",
+    "india-8901725113490",
+    "india-8901741080080",
+    "india-8908005573203",
+    "india-8901499008176",
+    "india-8901063026162",
+    "india-8908006168118",
+    "india-8901725001230",
+    "india-8901246003591",
+    "india-8906067026996",
+    "india-8908009670021",
+    "india-8901233021645",
+    "india-8902080504046",
+    "india-8902080000227",
+    "india-8901764061257"
+   ]
+  }
+ },
+ "india2+india3, without packets that do not say the amount": {
+  "Patram alone, always accepted": {
+   "cells": 6275,
+   "alone": 6275,
+   "silent": 1079,
+   "printed": 2579,
+   "accepted": 2437,
+   "wrong_accept": 515,
+   "empty_ok": 3274,
+   "person": 0,
+   "printed_accepted": 2015,
+   "wrong_among_accepted": 0.3595468177274242,
+   "accepted_share": 0.7813105854982552,
+   "sent_to_person": 0.0,
+   "wrong_among_accepted_range": [
+    0.31408405518126403,
+    0.40625
+   ],
+   "accepted_share_range": [
+    0.736168455821635,
+    0.8245472837022133
+   ],
+   "sent_to_person_range": [
+    0.0,
+    0.0
+   ],
+   "wrong_numbers": 0.21132540008206813
+  },
+  "Patram with its own 'unclear'": {
+   "cells": 6275,
+   "alone": 6075,
+   "silent": 1043,
+   "printed": 2579,
+   "accepted": 2729,
+   "wrong_accept": 670,
+   "empty_ok": 2973,
+   "person": 200,
+   "printed_accepted": 2175,
+   "wrong_among_accepted": 0.3362346872985171,
+   "accepted_share": 0.8433501357115161,
+   "sent_to_person": 0.06056935190793458,
+   "wrong_among_accepted_range": [
+    0.2948717948717949,
+    0.3787628183923255
+   ],
+   "accepted_share_range": [
+    0.8057948316366484,
+    0.8785082660515187
+   ],
+   "sent_to_person_range": [
+    0.03336366393691234,
+    0.08850841555426582
+   ],
+   "wrong_numbers": 0.2455111762550385
+  },
+  "Two ways of asking agree": {
+   "cells": 6275,
+   "alone": 5475,
+   "silent": 656,
+   "printed": 2579,
+   "accepted": 2129,
+   "wrong_accept": 283,
+   "empty_ok": 2973,
+   "person": 800,
+   "printed_accepted": 1882,
+   "wrong_among_accepted": 0.2621902478017586,
+   "accepted_share": 0.7297402093834819,
+   "sent_to_person": 0.24227740763173833,
+   "wrong_among_accepted_range": [
+    0.21451743714517438,
+    0.3120844739929605
+   ],
+   "accepted_share_range": [
+    0.6837606837606838,
+    0.7718095238095238
+   ],
+   "sent_to_person_range": [
+    0.20235069885641677,
+    0.28545887961859356
+   ],
+   "wrong_numbers": 0.13292625645843117
+  },
+  "Pakka, version 1": {
+   "cells": 6275,
+   "alone": 4290,
+   "silent": 260,
+   "printed": 2579,
+   "accepted": 1818,
+   "wrong_accept": 133,
+   "empty_ok": 2345,
+   "person": 1985,
+   "printed_accepted": 1701,
+   "wrong_among_accepted": 0.13367609254498714,
+   "accepted_share": 0.6595579682047306,
+   "sent_to_person": 0.5050890585241731,
+   "wrong_among_accepted_range": [
+    0.09812568908489526,
+    0.17522658610271905
+   ],
+   "accepted_share_range": [
+    0.61364522417154,
+    0.7016034415330465
+   ],
+   "sent_to_person_range": [
+    0.4670722031208675,
+    0.5438907159119656
+   ],
+   "wrong_numbers": 0.07315731573157316
+  },
+  "Pakka, version 2": {
+   "cells": 6275,
+   "alone": 3338,
+   "silent": 44,
+   "printed": 2579,
+   "accepted": 1482,
+   "wrong_accept": 31,
+   "empty_ok": 1843,
+   "person": 2937,
+   "printed_accepted": 1460,
+   "wrong_among_accepted": 0.0294314381270903,
+   "accepted_share": 0.5661108956960063,
+   "sent_to_person": 0.6626805054151624,
+   "wrong_among_accepted_range": [
+    0.014084507042253521,
+    0.04842105263157895
+   ],
+   "accepted_share_range": [
+    0.5192536720921,
+    0.6095940959409594
+   ],
+   "sent_to_person_range": [
+    0.6236786469344608,
+    0.7007856341189674
+   ],
+   "wrong_numbers": 0.020917678812415654
+  }
+ },
+ "india2+india3, after the second look": {
+  "Patram alone, always accepted": {
+   "cells": 6373,
+   "alone": 6373,
+   "silent": 1088,
+   "printed": 2577,
+   "accepted": 2445,
+   "wrong_accept": 524,
+   "empty_ok": 3364,
+   "person": 0,
+   "printed_accepted": 2013,
+   "wrong_among_accepted": 0.3615819209039548,
+   "accepted_share": 0.7811408614668219,
+   "sent_to_person": 0.0,
+   "wrong_among_accepted_range": [
+    0.3160978972768011,
+    0.4063758389261745
+   ],
+   "accepted_share_range": [
+    0.7388207360506529,
+    0.8239905919247354
+   ],
+   "sent_to_person_range": [
+    0.0,
+    0.0
+   ],
+   "wrong_numbers": 0.21431492842535788
+  },
+  "Patram with its own 'unclear'": {
+   "cells": 6373,
+   "alone": 6154,
+   "silent": 1056,
+   "printed": 2577,
+   "accepted": 2742,
+   "wrong_accept": 683,
+   "empty_ok": 3039,
+   "person": 219,
+   "printed_accepted": 2174,
+   "wrong_among_accepted": 0.33900481540930977,
+   "accepted_share": 0.843616608459449,
+   "sent_to_person": 0.0656868626274745,
+   "wrong_among_accepted_range": [
+    0.29790712884238063,
+    0.3800064082024992
+   ],
+   "accepted_share_range": [
+    0.8062766369624177,
+    0.8783638320775027
+   ],
+   "sent_to_person_range": [
+    0.03947767992711813,
+    0.09661117717003567
+   ],
+   "wrong_numbers": 0.24908825674690008
+  },
+  "Two ways of asking agree": {
+   "cells": 6373,
+   "alone": 5550,
+   "silent": 665,
+   "printed": 2577,
+   "accepted": 2138,
+   "wrong_accept": 292,
+   "empty_ok": 3039,
+   "person": 823,
+   "printed_accepted": 1882,
+   "wrong_among_accepted": 0.2648347272003186,
+   "accepted_share": 0.7303065580131937,
+   "sent_to_person": 0.2468506298740252,
+   "wrong_among_accepted_range": [
+    0.21784565916398713,
+    0.3133503401360544
+   ],
+   "accepted_share_range": [
+    0.6830876648564779,
+    0.7732744783306581
+   ],
+   "sent_to_person_range": [
+    0.20671267252195735,
+    0.2912447885646218
+   ],
+   "wrong_numbers": 0.13657623947614594
+  },
+  "Pakka, version 1": {
+   "cells": 6373,
+   "alone": 4334,
+   "silent": 265,
+   "printed": 2577,
+   "accepted": 1823,
+   "wrong_accept": 138,
+   "empty_ok": 2384,
+   "person": 2039,
+   "printed_accepted": 1701,
+   "wrong_among_accepted": 0.1358974358974359,
+   "accepted_share": 0.660069848661234,
+   "sent_to_person": 0.5111556781148158,
+   "wrong_among_accepted_range": [
+    0.10075187969924812,
+    0.17709384460141273
+   ],
+   "accepted_share_range": [
+    0.6169354838709677,
+    0.7018909899888766
+   ],
+   "sent_to_person_range": [
+    0.4735042735042735,
+    0.5493353783231084
+   ],
+   "wrong_numbers": 0.07569939659901262
+  },
+  "Pakka, version 2": {
+   "cells": 6373,
+   "alone": 3357,
+   "silent": 44,
+   "printed": 2577,
+   "accepted": 1482,
+   "wrong_accept": 31,
+   "empty_ok": 1862,
+   "person": 3016,
+   "printed_accepted": 1460,
+   "wrong_among_accepted": 0.0294314381270903,
+   "accepted_share": 0.5665502522312766,
+   "sent_to_person": 0.6685878962536023,
+   "wrong_among_accepted_range": [
+    0.013236267372600927,
+    0.04826648538409246
+   ],
+   "accepted_share_range": [
+    0.5181090354555852,
+    0.611154144074361
+   ],
+   "sent_to_person_range": [
+    0.6290031574199368,
+    0.7083333333333334
+   ],
+   "wrong_numbers": 0.020917678812415654
+  },
+  "Patram's own confidence, accepting as much as Pakka, version 2": {
+   "accepted_share": 0.5665502522312766,
+   "wrong_numbers": {
+    "plain": 0.1200244947948561,
+    "first": 0.13474320241691842
+   }
+  },
+  "version 1 made stricter": {
+   "accepted_share": 0.5665502522312766,
+   "wrong_among_accepted": 0.12145015105740181,
+   "line": 0.9711595829825145
+  },
+  "whole table wrong": {
+   "empty": [
+    "india-8901595851218",
+    "india-8901063365018",
+    "india-8901207021220",
+    "india-8902080204342",
+    "india-8901063004122",
+    "india-8901725135218",
+    "india-8901719112492",
+    "india-8901063017481",
+    "india-8901499008701",
+    "india-8906059639197",
+    "india-8901499010216",
+    "india-8901063012349",
+    "india-8901071211161",
+    "india-8901262090469",
+    "india-8901063029163",
+    "india-8902080013296",
+    "india-8901058893083",
+    "india-8901491981538",
+    "india-8902080013395",
+    "india-8901262178068",
+    "india-8901764032271",
+    "india-8901063004146",
+    "india-8901491000208",
+    "india-8908012203216",
+    "india-8906002004553",
+    "india-8902246014273",
+    "india-8901063016613",
+    "india-8901063162327",
+    "india-8901499008190",
+    "india-8901262260152",
+    "india-8901063162426",
+    "india-8901719115400",
+    "india-8901063032484",
+    "india-8901071706834",
+    "india-8906022370843",
+    "india-8901042958361",
+    "india-8906069403566",
+    "india-8906080600647",
+    "india-8901928014006",
+    "india-8901595862740",
+    "india-8901725116071",
+    "india-8906112666474",
+    "india-8906010500764",
+    "india-8904043901015",
+    "india-8908006135516",
+    "india-8901063139329",
+    "india-8901499009623"
+   ],
+   "in a column that is not printed": [
+    "india-8906080601620",
+    "india-8902579103415",
+    "india-8908007946029",
+    "india-8901764012273",
+    "india-8901063146334",
+    "india-8908001700184",
+    "india-8902579000653",
+    "india-8901725100216",
+    "india-8901030824227",
+    "india-8902852229115",
+    "india-8902080285020",
+    "india-8902080011612",
+    "india-8901725113490",
+    "india-8901741080080",
+    "india-8908005573203",
+    "india-8901499008176",
+    "india-8901063026162",
+    "india-8908006168118",
+    "india-8901725001230",
+    "india-8901246003591",
+    "india-8906067026996",
+    "india-8908009670021",
+    "india-8901233021645",
+    "india-8902080504046",
+    "india-8902080000227",
+    "india-8901764061257"
+   ]
+  }
+ },
  "heldout, without the headings question": {
   "Pakka, version 1": {
    "cells": 3157,
@@ -2907,6 +3829,62 @@
     0.47126436781609193
    ],
    "wrong_numbers": 0.01390644753476612
+  }
+ },
+ "india3, without the headings question": {
+  "Pakka, version 1": {
+   "cells": 3838,
+   "alone": 2810,
+   "silent": 241,
+   "printed": 1559,
+   "accepted": 1185,
+   "wrong_accept": 131,
+   "empty_ok": 1515,
+   "person": 1028,
+   "printed_accepted": 1077,
+   "wrong_among_accepted": 0.1861003861003861,
+   "accepted_share": 0.6908274534958306,
+   "sent_to_person": 0.4425312096427034,
+   "wrong_among_accepted_range": [
+    0.13097072419106318,
+    0.2466996699669967
+   ],
+   "accepted_share_range": [
+    0.6370370370370371,
+    0.7385180649112064
+   ],
+   "sent_to_person_range": [
+    0.39924591537494764,
+    0.4862466725820763
+   ],
+   "wrong_numbers": 0.11054852320675106
+  },
+  "Pakka, version 2": {
+   "cells": 3838,
+   "alone": 2479,
+   "silent": 159,
+   "printed": 1559,
+   "accepted": 1111,
+   "wrong_accept": 100,
+   "empty_ok": 1309,
+   "person": 1359,
+   "printed_accepted": 1030,
+   "wrong_among_accepted": 0.1358974358974359,
+   "accepted_share": 0.6606799230275818,
+   "sent_to_person": 0.5373665480427047,
+   "wrong_among_accepted_range": [
+    0.07966804979253111,
+    0.19676113360323888
+   ],
+   "accepted_share_range": [
+    0.6061238691718859,
+    0.7085427135678392
+   ],
+   "sent_to_person_range": [
+    0.4843871975019516,
+    0.5888975155279503
+   ],
+   "wrong_numbers": 0.09000900090009001
   }
  }
 }
