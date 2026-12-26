@@ -41,7 +41,8 @@ def trust(features, weights):
 def decide(r, frozen=None):
     """One answer per cell: {status, value, reason, trust}."""
     frozen = frozen or json.loads(FROZEN.read_text())
-    feats, broken, agree = signals(r)
+    version = frozen.get("version", 1)
+    feats, broken, agree = signals({**r, "check": r["check3"]} if version >= 3 else r)
     rules = frozen.get("rules", True)  # off only when we measure what the packet's own rules are worth
     answers = {}
     for c in r["first"]:
@@ -63,7 +64,7 @@ def decide(r, frozen=None):
             why = ("Patram says part of it is unclear" if b["unclear"] else broken[c][0] if c in broken
                    else "two readings differ" if not agree[c] else "not enough to back it up")
             answers[c] = {"status": REVIEW, "value": list(a["value"]), "reason": why, "trust": t}
-    if frozen.get("version") == 2:
+    if version >= 2:
         for c, why in r["to_a_person"].items():
             if answers[c]["status"] == ACCEPT or answers[c]["reason"] == NOT_PRINTED:
                 answers[c].update(status=REVIEW, reason=why, trust=0.0)

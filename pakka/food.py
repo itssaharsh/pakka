@@ -119,8 +119,15 @@ def headed(values, said):
     return out
 
 
-def check(values, said):
-    backed, broken = rules.check(values)
+def check(values, said, third=False):
+    """third: with the two changes of version 3, a table of zeros in both columns and a kcal number written into the kJ row as well."""
+    copied = [f"energy_kj|{k}" for k in COLUMNS if third and (a := values.get(f"energy_kj|{k}")) and (b := values.get(f"energy_kcal|{k}")) and a.number == b.number > 0]
+    values = {c: v for c, v in values.items() if c not in copied}
+    backed, broken = rules.check(values, zeros=third)
+    for c in copied:
+        broken[c] = ["the same number stands in the kcal row, so the packet probably prints no kJ"]
+        if (kcal := c.replace("kj", "kcal")) not in backed:
+            broken.setdefault(kcal, []).append("the same number stands in the kJ row, and no other sum backs it up")
     heading = headed(values, said)
     for column, (kind, words) in heading.items():
         for c in (c for c in values if kind != column and c.endswith("|" + column)):

@@ -42,6 +42,14 @@ def test_one_column_read_into_both_is_not_backed_up():
     assert backed["fat|100g"] == 1  # its own calories, and nothing from the copy
 
 
+def test_a_table_of_zeros_can_stand_in_both_columns_too():
+    zeros = {f"{n}|{c}": parse("0 g", n) for n in ("fat", "carbohydrate", "sugars", "protein") for c in ("100g", "serving")}
+    assert not check(zeros)[1]  # versions 1 and 2
+    assert set(check(zeros, zeros=True)[1]) == {c for c in zeros if c.endswith("serving")}
+    assert not check({**zeros, "carbohydrate|serving": parse("0.4 g", "carbohydrate")}, zeros=True)[1]
+    assert check(values(), zeros=True) == check(values())
+
+
 def test_part_larger_than_whole():
     _, broken = check({"fat|100g": parse("3 g", "fat"), "saturated_fat|100g": parse("13 g", "saturated_fat")})
     assert "saturated_fat|100g" in broken

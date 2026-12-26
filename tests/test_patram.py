@@ -120,6 +120,19 @@ def test_version_two_does_not_believe_an_empty_reading():
     assert {a["status"] for a in decide(r, {**first, "version": 2}).values()} == {REVIEW}
 
 
+def test_version_three_drops_a_kj_that_is_only_the_kcal_again():
+    second = {"weights": [9.0] + [0.0] * (len(FEATURES) - 1), "line": 0.5, "version": 2}
+    third = {**second, "version": 3}
+    copied = {**TRUTH, "energy_kj|100g": Value(TRUTH["energy_kcal|100g"].number, "kj")}
+    heads = headed(("Per 100 g", "483 kcal", None), ("Per bar (30 g)", "193 kcal", None))
+    r = parse_answers([{"call": c, **clean(PROMPTS[c], copied)} for c in CALLS] + [heads])
+    old, new = decide(r, second), decide(r, third)
+    assert {old[c]["status"] for c in ("energy_kj|100g", "energy_kcal|100g")} == {REVIEW}
+    assert new["energy_kj|100g"]["status"] == REVIEW and new["energy_kcal|100g"]["status"] == "accept"
+    alone = {c: v for c, v in copied.items() if v and c.startswith("energy") and c.endswith("|100g")}
+    assert "energy_kcal|100g" in food.check(alone, {}, third=True)[1]  # nothing else backs it up
+
+
 def test_a_broken_answer_is_never_not_printed():
     for call in CALLS:
         for text in ("", '{"fat": {"per_100g": "3 g"', "[1, 2]", "{}", "Sorry, no table here."):

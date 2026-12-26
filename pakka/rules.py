@@ -28,8 +28,9 @@ def span(v: Value):
     return max(0.0, v.number - half_step(v)), v.number + half_step(v)
 
 
-def check(values):
-    """values: {cell: Value}. Returns ({cell: number of facts backing it}, {cell: [facts it breaks]})."""
+def check(values, zeros=False):
+    """values: {cell: Value}. Returns ({cell: number of facts backing it}, {cell: [facts it breaks]}).
+    zeros: a table of nothing but zeros can stand in both columns too. Versions 1 and 2 did not look for that, and their numbers must stay what they were."""
     backed, broken = defaultdict(int), defaultdict(list)
     values = {c: v for c, v in values.items() if v is not None and v.unit != "trace"}
 
@@ -75,7 +76,7 @@ def check(values):
                 heavy = [n for n, e in energy.items() if e > 2 * slack] if ok else [n for n in energy]
                 result(ok, key(*heavy, which) if heavy or not ok else [], "calories do not follow from fat, carbohydrate and protein")
 
-    _columns_agree(values, backed, broken)
+    _columns_agree(values, backed, broken, zeros)
     return dict(backed), dict(broken)
 
 
@@ -83,14 +84,16 @@ def _g(v):
     return grams(Value(1, v.unit))
 
 
-def _same_numbers_twice(values):
+def _same_numbers_twice(values, zeros):
     """One column read into both places. It is the serving that is marked: the law in the EU and in India asks for the amounts per 100 g."""
     both = [(values[f"{n}|100g"], values[f"{n}|serving"]) for n in NUTRIENTS if f"{n}|100g" in values and f"{n}|serving" in values]
+    if zeros and len(both) >= 3 and all(a.number == b.number == 0 for a, b in both):
+        return True
     both = [same(a, b) for a, b in both if a.number > 0 and not a.less_than]
     return sum(both) >= 2 and sum(both) > len(both) / 2
 
 
-def _columns_agree(values, backed, broken):
+def _columns_agree(values, backed, broken, zeros):
     """Per serving divided by per 100 g must be the same number on every row."""
     rows = {}
     for n in NUTRIENTS:
@@ -99,7 +102,7 @@ def _columns_agree(values, backed, broken):
             scale = 1.0 if n.startswith("energy") else _g(b) / _g(a)
             (alo, ahi), (blo, bhi) = span(a), span(b)
             rows[n] = (blo / ahi * scale * 0.99, bhi / alo * scale * 1.01 if alo > 0 else float("inf"))
-    if _same_numbers_twice(values):
+    if _same_numbers_twice(values, zeros):
         for n in NUTRIENTS:
             if f"{n}|serving" in values:
                 broken[f"{n}|serving"].append("the same numbers stand in both columns, so the packet probably prints only one")

@@ -7,13 +7,13 @@
 """
 import argparse, json, pathlib
 
-from pakka.data import FINAL, NEW, ROOT, after_second_look, load_pages, load_reads
+from pakka.data import FINAL, LAST, NEW, ROOT, after_second_look, load_pages, load_reads
 from pakka.decide import FROZEN, FROZEN2, by_token_probability, decide, simple
 from pakka.fit import PROMISE, freeze, redraws, upper_limit
 from pakka.score import count, curve, judge, with_ranges
 from pakka.values import NUTRIENTS, same
 
-TITLES = FINAL | NEW
+TITLES = FINAL | NEW | LAST
 CONFIDENCE = "Patram's own confidence"  # how likely it found the least certain piece of the number it wrote
 QUESTIONS = ("plain", "first")  # the two ways of asking whose numbers that confidence could pick from
 
@@ -150,12 +150,34 @@ def second_version(pages, reads, first, second, name, out, when=""):
     return results
 
 
+def third_version(pages, reads, first, second, name, out, when=""):
+    """Version 3 next to the older ones on the same answers. It has the weights and the accept line of version 2."""
+    third = {**second, "version": 3}
+
+    def all_three(r, frozen):
+        m = methods(r, first)
+        ours = m.pop("Pakka (ours)")
+        return {**m, "Pakka, version 1": ours, "Pakka, version 2": decide(r, second), "Pakka, version 3": decide(r, third)}
+    results = report(TITLES[name] + when, pages, reads, first, all_three)
+    lines = curves(pages, reads, third)
+    own = against_confidence(lines, results, "Pakka, version 3")
+    old, new = ([count([judge(decide(reads[p["page"]], f)[c], p["truth"][c]) for c in p["cells"]]) for p in pages] for f in (second, third))
+    wrong = lambda version, draw: sum(version[i]["silent"] for i in draw) / max(1, sum(version[i]["alone"] - version[i]["empty_ok"] for i in draw))
+    draws = redraws(pages)
+    fewer = sum(wrong(new, d) < wrong(old, d) for d in draws) / len(draws)
+    results["version 3 has the smaller share of wrong"] = fewer
+    print(f"  Drawing the packets again and again, version 3 has a smaller share of wrong ones than version 2 in {fewer:.0%} of the draws.")
+    if not when:
+        draw(name, results, {**own, "Pakka, version 2": curves(pages, reads, second)["Pakka"], "Pakka, version 3": lines["Pakka"]}, out / f"{name}.png")
+    return {name + when: results}
+
+
 def draw(name, results, lines, path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(8, 4.6))
-    colours = {CONFIDENCE: "#8a8f98", "Pakka": "#0b6e4f", "Pakka, version 1": "#86bfa6", "Pakka, version 2": "#0b6e4f"}
+    colours = {CONFIDENCE: "#8a8f98", "Pakka": "#0b6e4f", "Pakka, version 1": "#86bfa6", "Pakka, version 2": "#0b6e4f", "Pakka, version 3": "#c2571a"}
     for label, points in lines.items():
         points = [q for q in points if q[0] >= 0.3]  # below this the share rests on a handful of numbers
         ax.plot([100 * q[0] for q in points], [100 * q[1] for q in points], color=colours[label], lw=2.4, label=label)
@@ -205,7 +227,7 @@ def main():
         if args.live:
             from pakka.patram import collect, reader
             folder, patram = ROOT / "data/cache/live", reader()  # stopped halfway? run it again and it goes on where it was
-            for name in [*FINAL, *NEW]:
+            for name in [*FINAL, *NEW, *LAST]:
                 collect(name, folder, patram)
         frozen, get = json.loads(FROZEN.read_text()), lambda name, pages: load_reads(name, pages, folder)
     print(f"Accept line {frozen['line']}, set on tuning pages so that at most {frozen['promise']:.0%} of accepted answers are wrong.")
@@ -239,6 +261,15 @@ def main():
                 checked = after_second_look(pages)
                 if checked != pages:
                     everything[f"{name}, after the second look"] = second_version(checked, reads, frozen, second, name, out, ", after the second look at the right answers")[name]
+        for name in LAST:
+            if (folder / f"{name}.jsonl").exists():
+                print(f"\nVERSION 3, on packets no earlier version was tried on. The accept line is that of version 2.")
+                pages = load_pages(name)
+                reads = get(name, pages)
+                everything |= third_version(pages, reads, frozen, second, name, out)
+                checked = after_second_look(pages)
+                if checked != pages:
+                    everything |= third_version(checked, reads, frozen, second, name, out, ", after the second look at the right answers")
     if not args.stub:
         print("\nDONE AFTERWARDS, when all results above were known: the same answers without the question about headings. Same weights, same accept lines.")
         for name, versions in {"heldout": {1: frozen}, "india": {1: frozen}, "india2": {1: frozen, 2: second}, "new2": {1: frozen, 2: second}}.items():

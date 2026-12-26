@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CALLS = ["plain", "first", "second"]  # plain: no way out offered. first and second: two ways of asking, "unclear" allowed.
 FINAL = {"heldout": "Test packets, never used for tuning", "bench_test": "Public benchmark packets", "india": "Indian packets", "stress": "Stress set", "receipts": "Receipts"}  # closed until the line is frozen
 NEW = {"india2": "New Indian packets", "new2": "Other new packets"}  # the test of version 2, closed until its line is frozen
+LAST = {"india3": "Newest Indian packets"}  # the test of version 3
 
 
 def form_of(name):
@@ -62,7 +63,8 @@ def parse_answers(answers, form=food):
         else:
             out[a["call"]] = reading
     found = {c: v["value"] for c, v in out["first"].items() if v["value"] is not None}
-    return {**out, "look": merge_looks(looks, form.CELLS), "expected": form.expected(found, said), "to_a_person": form.to_a_person(found, said), "check": lambda values: form.check(values, said)}
+    return {**out, "look": merge_looks(looks, form.CELLS), "expected": form.expected(found, said), "to_a_person": form.to_a_person(found, said), "check": lambda values: form.check(values, said),
+            "check3": lambda values: food.check(values, said, third=True)}
 
 
 def load_reads(name, pages, folder=ROOT / "reads", skip=()):
