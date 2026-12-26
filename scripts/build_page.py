@@ -163,11 +163,11 @@ def crop(image, box):
     return (f'<span class="crop" style="aspect-ratio:{w2 * image[1]:.0f}/{h2 * image[2]:.0f};background:url({image[0]}) {100 * x / max(1e-9, 1 - w2):.1f}% {100 * y / max(1e-9, 1 - h2):.1f}%/{100 / w2:.0f}% {100 / h2:.0f}%"></span>')
 
 
-def slip(ident, cell, a, printed, piece=""):
+def slip(ident, cell, a, printed, piece="", per=""):
     """The paper that comes up when a number is touched: what the packet prints, every reading Patram gave, and Pakka's answer."""
     read = "".join(f'<li><span>{e(which)}</span> <b>{e(value.replace(" money", ""))}</b> <span>{"" if value == "unclear" else sure(p) + " sure"}</span></li>' for which, value, p in a["readings"])
     why = "use it" if a["status"] == "accept" else e(a["reason"])
-    return (f'<div popover id="{ident}" class="slip"><h3>{e(label(cell))}</h3>{piece}<p>On the packet: <b>{e(printed)}</b></p>'
+    return (f'<div popover id="{ident}" class="slip"><h3>{e(label(cell))}{per if cell.endswith("|100g") else ""}</h3>{piece}<p>On the packet: <b>{e(printed)}</b></p>'
             f'<p>Patram read:</p><ul>{read or "<li>nothing</li>"}</ul><p class="{a["status"]}"><i>{STATUS[a["status"]]}</i> {why}</p>'
             f'<button popovertarget="{ident}" popovertargetaction="hide" data-bench="back">Close</button></div>')
 
@@ -241,7 +241,7 @@ def three(truths):
             piece = crop((f"img/{PINK}-large.jpg", im.width, im.height), box)
         else:
             chips.append(f'<button class="chip {a["status"]}" popovertarget="{ident}">{e(label(c))}</button>')
-        slips.append(slip(ident, c, a, said(truth[c]) if truth[c] else "not printed", piece))
+        slips.append(slip(ident, c, a, said(truth[c]) if truth[c] else "not printed", piece, " g"))  # this packet prints "Per 100 g"
     figure = (f'<figure class="packet"><div><img src="img/{PINK}-large.jpg" width="{im.width}" height="{im.height}" loading="lazy" alt="A packet\'s nutrition table with Pakka\'s answer marked on every printed number">{"".join(marks)}</div>'
               f'<p class="off">Not on the packet: {"".join(chips)}</p>'
               f'<figcaption>Marked: the rows Pakka reads ({", ".join(sorted({label(c).split(",")[0] for c in out}))}). The packet\'s other rows have no mark. Photo: {OFF}</figcaption></figure>')
@@ -364,7 +364,7 @@ def main():
 <p>That is the share of right answers among what Pakka accepts, on packets read once, after the rules and the accept line were fixed. {twice}</p>
 <div class="sheets"><div class="sheet" style="--n:{alone["accepted"]}"><h3>Patram alone</h3><p class="big">{alone["wrong_accept"]}</p><p>of its {alone["accepted"]:,} numbers are wrong: {pct(wrong(alone))}</p>{waffle(alone)}</div>
 <div class="sheet" style="--n:{ours_there["accepted"]}"><h3>Accepted by Pakka</h3><p class="big">{ours_there["wrong_accept"]}</p><p>of {ours_there["accepted"]:,} numbers are wrong: {pct(wrong(ours_there))}. The rest go to a person.</p>{waffle(ours_there)}</div></div>
-<p class="none">{packets} new Indian packets, numbers only. {each} One dash is one number, a red one is wrong. With the {missed} printed values that Pakka called “not printed” counted as wrong too, it is {ours_there["silent"]} of {ours_there["accepted"] + missed:,}: {pct(right)} right, the figure in the heading.</p>
+<p class="count">{packets} new Indian packets, numbers only. {each} One dash is one number, a red one is wrong. With the {missed} printed values that Pakka called “not printed” counted as wrong too, it is {ours_there["silent"]} of {ours_there["accepted"] + missed:,}: {pct(right)} right, the figure in the heading.</p>
 <details class="more"><summary>All results</summary><div class="half"><div>
 <table><tr><td>What Pakka accepts</td><td>right (95% range)</td><td>printed values accepted</td><td>sent to a person</td></tr>{two}</table>
 <p>A printed value that Pakka calls “not printed” counts as wrong here. Numbers only, on the Indian packets: {pct(1 - wrong(ours_there))} of the {ours_there["accepted"]:,} that Pakka accepts are right. Patram, asked alone, gives {alone["accepted"]:,}, and {pct(1 - wrong(alone))} are right.</p>
