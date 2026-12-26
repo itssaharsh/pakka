@@ -432,3 +432,25 @@ No set has a wrong accepted value that version 2 did not have, and none has one 
 - **Checks.** 14 random pages against the photo: all values right. 1,107 of the values had also been typed in by volunteers: 997 are the same. For the eight packets where a slip of ours seemed most likely we looked at the photo, and our label was right each time.
 - Four packets do not show what amount their numbers are for. They stay in, with "not printed" as the right answer everywhere.
 - These labels were made by AI readers. No person has checked them.
+
+## Version 3, what came out
+
+Run once, 27 December 2026, 2:00 to 2:52 AM in India. Patram's raw answers were committed in `b4ab21e`, the comparison in `a43668b`. No rule, weight or line changed after `d46c855`.
+
+**Version 3 is not better, so version 2 stays and `check.py` still uses it.** It accepts 18 more right values and 2 more wrong ones. The rule in the plan allows no more wrong ones.
+
+| 194 new Indian packets, run once | Printed values accepted | Wrong among accepted (95% range) | Sent to a person |
+|---|---|---|---|
+| Patram alone | 80.6% | 33.8%, 614 of 1,817 (28.4 to 39.6) | 0% |
+| Two ways of asking agree | 75.8% | 25.2%, 387 of 1,537 (19.7 to 31.4) | 20.9% |
+| Pakka, version 1 | 68.1% | 13.0%, 157 of 1,207 (8.8 to 18.0) | 47.8% |
+| **Pakka, version 2** | 59.7% | **2.7%**, 26 of 951 (1.2 to 4.7) | 64.1% |
+| Pakka, version 3 | 61.0% | 2.9%, 28 of 971 (1.3 to 4.8) | 63.3% |
+
+- **A second test for version 2.** It was frozen on 24 December and had never seen these packets. On the first 129 it was wrong in 3.3% and accepted 51.9%.
+- **At an equal share,** numbers only: if Patram's own confidence picks as many values as version 2 accepts, at best 11.7% of them are wrong. With version 2 it is 1.8%, 17 of 942.
+- **What the two changes did here.** The table of zeros changed nothing. The copied kcal number changed 20 values, all kcal: 18 are right. In the other two Patram misread the number, 265 for 266 and 485.01 for 435.01, by too little for the sums to notice. On the old pages the same rule had let no error through.
+- **The card.** At Kaggle the check of 12 old pages waited in the queue for two hours and never started, so no page was read there. All new pages were read on the plan's other card, an A10G with the settings of the earlier runs. No page failed.
+- **The labels, looked at again.** Three AI agents (Claude Sonnet), who saw only photos and value names, read all 28 values where version 2 or version 3 let an error through, and 100 random accepted ones. They gave the label's answer on all 128. So the numbers before and after are the same. No person has checked these labels.
+
+![Newest Indian packets](results/india3.png)
