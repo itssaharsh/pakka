@@ -197,7 +197,7 @@ On the **new line** set only (until the failed gate: the line set), we take the 
 
 ## Version 2, the plan
 
-Written and committed 24 December 2026, 3 AM in India, before any code of version 2 and before anybody has looked at a packet it will be tested on. The results of version 1 above stay as they are. Version 2 is printed next to them, whatever comes out, also if it is worse. There is no version 3.
+Written and committed 24 December 2026, 3 AM in India, before any code of version 2 and before anybody has looked at a packet it will be tested on. The results of version 1 above stay as they are. Version 2 is printed next to them, whatever comes out, also if it is worse. There is no version 3. (So we wrote on 24 December. On 27 December we made one after all, with a new test: [the plan](#version-3-the-plan).)
 
 **Why.** Version 1 missed 1% on the held-out packets and failed on the Indian ones. Two faults caused most of that: it said "not printed" when Patram had returned an empty table, and it trusted numbers though nothing said what amount of food they are for.
 
@@ -386,3 +386,39 @@ They took 2 to 19 seconds each. A second run gave the same statuses and values.
 **The wrong total was our mistake.** Cash minus total must be the change, and Pakka allowed a gap of 100 there, because Indonesian receipts round to the hundred. On a receipt in euros that lets nearly anything pass: 50.00 minus 19.38 is 30.62, not 30.02. Now a gap is allowed only where the total itself is round: up to 100, and at most 0.5%, for round totals from 10,000 up, half a unit for other whole totals, and 0.03 for a total with cents. The bill got the same rule for paise. We changed this after we had seen the error, so the receipt no longer tests anything. Asked again on the same card, total, cash and change went to a person. The last part, for totals with cents, was written when the card was gone; it can only send more to a person.
 
 On the 200 saved receipts no status, no value and no reason changed. Three trust scores fell a little, one of them on the final set, so the curve in `results/receipts.png` moved slightly. All printed results are the same.
+
+## Version 3, the plan
+
+Written and committed 27 December 2026, 1 AM in India, before anybody has looked at a packet it will be tested on and before a graphics card was switched on. On 24 December we wrote that there would be no version 3. The entry can still be edited until 28 December, and the saved answers showed two small faults that need no new question to Patram, so there is one after all, with a test of its own. All results above stay as they are.
+
+**The changes.** Version 3 is version 2 with the same questions, the same weights and the same accept line (0.959). The second look is set off exactly as before. So both versions judge the very same answers. Only the packet's own sums change:
+
+1. *A table of zeros counts as doubled.* When the same numbers stand in both columns, the serving column goes to a person, because the packet probably prints only one. That rule skipped zeros. Now three or more rows that are all zero in both columns count too.
+2. *A kcal number that stands in the kJ row too.* On packets that print only kcal, Patram often writes that number into both energy rows. The two then contradict each other, and both went to a person. Now the kJ goes to a person, and the kcal is judged by the other sums. If no other sum backs it up, it goes to a person as well.
+
+**What the old pages say.** The rules were made from these pages, so this shows how they were built and is not a result. Numbers that version 2 and version 3 accept, on the same saved answers:
+
+| Set, pages | Version 2: right, wrong | Version 3: right, wrong |
+|---|---|---|
+| New Indian, 129 | 526, 14 | 549, 5 |
+| Other new, 108 | 719, 5 | 719, 5 |
+| Indian, 106 | 487, 9 | 499, 9 |
+| Held-out, 158 | 1,105, 4 | 1,105, 4 |
+| Benchmark, 43 | 357, 0 | 357, 0 |
+| New line, 350 | 2,433, 7 | 2,434, 7 |
+| Fit, 237 | 1,713, 2 | 1,713, 2 |
+| Line, 238 | 1,671, 5 | 1,671, 5 |
+
+No set has a wrong accepted value that version 2 did not have, and none has one on the damaged copies either. The nine wrong values that go away are all on one drink, so on new packets the gain may be small.
+
+**The new test pages,** read once: the next 215 Indian packets in the same order (hash of the barcode, same part of the public dump), after the 316 looked at before. Every usable packet is kept. The right answers are made as for version 2: two sets of AI agents (Claude Sonnet) read each photo without seeing each other's answers, Patram's or any other, each difference is settled on the enlarged photo, the rules for odd cases are the same, and all of it is committed before Patram reads one of these pages.
+
+**The card.** The free one at Kaggle: two NVIDIA T4, the same vLLM and the same patch, but half precision (fp16), because a T4 has no bf16. It first reads 12 held-out pages again. If more than 2% of the values on them differ from the saved ones, no new page is read there, and an A10G with the settings of the earlier runs is used.
+
+**What is measured.** Wrong among accepted with its 95% range, accepted share, and share sent to a person, for Patram alone, the simple rules and versions 1, 2 and 3, on the same answers.
+
+**When version 3 is better.** On the new packets it must have no more wrong answers among the accepted ones than version 2, a smaller share of wrong ones, and no fewer right values accepted. Only then does `check.py` use it. Otherwise version 2 stays. The numbers are printed here either way.
+
+**The labels, looked at again.** After the run, AI agents who see only photos and value names read every value again where version 2 or version 3 let an error through, and 100 random ones where it did not. Numbers before and after are both given.
+
+**Order:** this plan with the code and the tests; the labels; one run; the comparison.
