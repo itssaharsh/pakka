@@ -202,7 +202,7 @@ def hero(truths):
         return (x0, y0, x1, y1), (x0 / w, y0 / h, (x1 - x0) / w, (y1 - y0) / h)
     (cx, cy, cw, ch), shift = (COLUMN[0] / 1000, COLUMN[1] / 1000 * tall / h, (COLUMN[2] - COLUMN[0]) / 1000, (COLUMN[3] - COLUMN[1]) / 1000 * tall / h), SHIFT / 1000
     numbers, slips = [], []
-    for i, (c, r) in enumerate(rows):
+    for i, (c, r) in enumerate(sorted(rows, key=lambda row: ON_BOTTLE[row[0].partition("|")[0]][1])):  # from the top down, as they are read and as Tab goes
         n = c.partition("|")[0]
         (x0, y0, x1, y1), (fx, fy, fw, fh) = place(n)
         part = grey[y0:y1, x0:x1]
@@ -237,12 +237,12 @@ def three(truths):
         if c in ON_PINK:
             x0, y0, x1, y1 = ON_PINK[c]
             box = ((x0 - 3 - part[0]) / (part[2] - part[0]), (y0 + 1 - part[1]) / (part[3] - part[1]), (x1 - x0 + 6) / (part[2] - part[0]), (y1 - y0 - 2) / (part[3] - part[1]))
-            marks.append(f'<button class="m {a["status"]}" style="left:{100 * box[0]:.1f}%;top:{100 * box[1]:.1f}%;width:{100 * box[2]:.1f}%;height:{100 * box[3]:.1f}%" popovertarget="{ident}" data-s="{a["status"]}" aria-label="{e(label(c))}: {STATUS[a["status"]]}"></button>')
+            marks.append((y0 - .127 * x0, f'<button class="m {a["status"]}" style="left:{100 * box[0]:.1f}%;top:{100 * box[1]:.1f}%;width:{100 * box[2]:.1f}%;height:{100 * box[3]:.1f}%" popovertarget="{ident}" data-s="{a["status"]}" aria-label="{e(label(c))}: {STATUS[a["status"]]}"></button>'))  # the photo leans .127 down for every step to the right: this key is the reading order
             piece = crop((f"img/{PINK}-large.jpg", im.width, im.height), box)
         else:
             chips.append(f'<button class="chip {a["status"]}" popovertarget="{ident}">{e(label(c))}</button>')
         slips.append(slip(ident, c, a, said(truth[c]) if truth[c] else "not printed", piece, " g"))  # this packet prints "Per 100 g"
-    figure = (f'<figure class="packet"><div><img src="img/{PINK}-large.jpg" width="{im.width}" height="{im.height}" loading="lazy" alt="A packet\'s nutrition table with Pakka\'s answer marked on every printed number">{"".join(marks)}</div>'
+    figure = (f'<figure class="packet"><div><img src="img/{PINK}-large.jpg" width="{im.width}" height="{im.height}" loading="lazy" alt="A packet\'s nutrition table with Pakka\'s answer marked on every printed number">{"".join(m for _, m in sorted(marks))}</div>'
               f'<p class="off">Not on the packet: {"".join(chips)}</p>'
               f'<figcaption>Marked: the rows Pakka reads ({", ".join(sorted({label(c).split(",")[0] for c in out}))}). The packet\'s other rows have no mark. Photo: {OFF}</figcaption></figure>')
     return figure, "".join(slips), Counter(a["status"] for a in out.values())
@@ -337,18 +337,19 @@ def main():
 <meta property="og:image" content="https://itssaharsh.github.io/pakka/img/og.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="img/icon.svg"><link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
 <style>{STYLE}</style></head><body id="top">
 <header class="hero"><a class="logo" href="#top">{MARK}Pakka</a>
-<nav><a href="#numbers">Results</a> <a href="#finds">What it found</a> <a href="https://github.com/itssaharsh/pakka">Code</a> <a href="{FILM}">Film</a></nav>
+<nav aria-label="Sections"><a href="#numbers">Results</a> <a href="#finds">What it found</a> <a href="https://github.com/itssaharsh/pakka">Code</a> <a href="{FILM}">Film</a></nav>
 <div class="lead"><h1><span>Every number right.</span> <span>Every one in the wrong column.</span></h1>
 <p class="what">BharatGen Patram 1.5 7B reads the nutrition table on a food packet. Pakka says which numbers you can use and which a person should look at.</p></div>
 <div class="stage">{figure}</div>
 <div class="said"><p>This bottle says PER 100 ML. Patram read its six numbers right, was at least 99.9% sure of each, and put them all under “per serving”. Pakka asks what the heading says, and sends the six to a person.</p>
 <button class="go" popovertarget="b-energy_kcal" data-bench="primary">Touch a number</button></div></header>
-{slips}
+<main>
 <section class="alone"><div><p class="sum">{sums}</p><h2>The sums still add up. So nothing warns you.</h2>
 <p>A gram of fat gives 9 kcal, a gram of carbohydrate or protein 4. The six numbers fit each other, in the wrong column as well as in the right one.</p>
 <p>The bottle is not alone. Asked plainly, Patram returns an empty table on {empty} of {packets} new Indian packets, and on {moved} more it puts three or more right numbers in a column that is not printed.</p>
 <ul class="key"><li><i class="empty"></i> {empty} empty tables</li><li><i class="moved"><u></u></i> {moved} in a column that is not printed</li><li><i class="plain"><u></u></i> the other {packets - empty - moved}</li></ul></div>
 <div class="pad" style="--w:{44 if packets <= 150 else 28}px" role="img" aria-label="{packets} packets: {empty} read as an empty table, {moved} read into a column that is not printed">{sheets}</div></section>
+{slips}
 <section class="three"><div class="intro"><h2>Pakka gives every number one of three answers</h2>
 <p>Pakka is for the person who types labels into a food database or a shop. Patram does all the reading.</p>
 <ul class="key"><li class="accept"><i>accept</i> use it</li><li class="review"><i>send for review</i> a person should look, and here is why</li><li class="abstain"><i>abstain</i> not printed, or cannot be read</li></ul>
@@ -380,10 +381,11 @@ def main():
 <p class="none">The typed entry is wrong, not the packet and not its maker. We changed nothing on the site. AI agents read each value in the photo twice, without seeing the typed number: <a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md#the-comparison-with-the-public-database">how we compared</a>.</p>
 <div class="grid">{"".join(first)}</div>
 <details class="more"><summary>Show the other {len(rest)}</summary><div class="grid">{"".join(rest)}</div></details></section>
+</main>
 <footer><p class="big">Pakka is Hindi for: sure.</p>
 <p>The code and every answer Patram gave are public. One script repeats every test result from the saved answers: <code>python evaluate.py</code></p>
 <p>This page shows saved answers, not a live run.</p>
-<nav><a href="https://github.com/itssaharsh/pakka">Code</a> <a href="https://github.com/itssaharsh/pakka/blob/main/WRITEUP.md">Write-up</a> <a href="{FILM}">Film, 1:54</a> <a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md">Test plan and all results</a></nav>
+<nav aria-label="Links"><a href="https://github.com/itssaharsh/pakka">Code</a> <a href="https://github.com/itssaharsh/pakka/blob/main/WRITEUP.md">Write-up</a> <a href="{FILM}">Film, 1:54</a> <a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md">Test plan and all results</a></nav>
 <p class="none">Photos of packets: Open Food Facts contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>, cropped, cut out and made smaller. Its database: <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Receipts: CORD v2, CC BY 4.0. Patram 1.5 7B: BharatGen Technology Foundation, Apache 2.0. BharatGen did not make or check Pakka. Type: Newsreader and Saira, SIL Open Font License.</p></footer>
 </body></html>
 """
