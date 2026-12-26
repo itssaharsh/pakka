@@ -422,3 +422,13 @@ No set has a wrong accepted value that version 2 did not have, and none has one 
 **The labels, looked at again.** After the run, AI agents who see only photos and value names read every value again where version 2 or version 3 let an error through, and 100 random ones where it did not. Numbers before and after are both given.
 
 **Order:** this plan with the code and the tests; the labels; one run; the comparison.
+
+### The new pages for version 3, finished before Patram read one
+
+27 December 2026, 1 AM in India. The rules were frozen in commit `d46c855` and the plan in `12e15da`, before anybody had looked at one of these photos.
+
+- **194 Indian packets with 1,559 values.** Of the 215 photos 21 were left out: 9 have a serving of exactly 100 g or ml, or one column that means both, 5 show no nutrition table with any of our ten nutrients, 5 are photos of a screen, 2 are too blurred. Reasons and right answers are in `data/sets/india3_picks.csv`.
+- **Two sets of AI agents** (Claude Sonnet) each read all 215 photos without seeing each other's answers. 206 were the same in every cell; 21 cells on 9 pages differed. They disagreed on whether to use 2 pages. We (Claude Opus) looked at all of these on the photo, and at the pages the readers called doubtful. A value that could not be read for sure, or where two answers can be defended, is not scored: 42 values.
+- **Checks.** 14 random pages against the photo: all values right. 1,107 of the values had also been typed in by volunteers: 997 are the same. For the eight packets where a slip of ours seemed most likely we looked at the photo, and our label was right each time.
+- Four packets do not show what amount their numbers are for. They stay in, with "not printed" as the right answer everywhere.
+- These labels were made by AI readers. No person has checked them.

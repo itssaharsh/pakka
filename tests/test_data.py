@@ -31,7 +31,7 @@ def test_second_look_changes_only_what_it_lists():
 
 
 def test_no_packet_sits_in_two_sets():
-    names = ["fit", "line", "line2", "heldout", "bench_test", "india_tune", "india", "stress_tune", "stress", "india2", "new2"]
+    names = ["fit", "line", "line2", "heldout", "bench_test", "india_tune", "india", "stress_tune", "stress", "india2", "new2", "india3"]
     barcodes = [{p["page"].replace("india-", "off-").split("-")[1].split("_")[0].lstrip("0") for p in load_pages(n)} for n in names]
     assert sum(map(len, barcodes)) == len(set().union(*barcodes))
 
@@ -45,5 +45,7 @@ def test_version_two_is_tested_on_packets_nobody_had_looked_at():
     looked_at = {r["barcode"].lstrip("0") for name in ("line2", "india") for r in picks(name)}
     new = [r for name in NEW for r in picks(name)]
     assert not looked_at & {r["barcode"].lstrip("0") for r in new} and len(new) == 248
-    without_an_amount = {r["barcode"] for r in new if r["note"]}
-    assert without_an_amount == {p["page"].split("-")[1] for name in NEW for p in load_pages(name) if not any(p["truth"].values())}
+    third = picks("india3")
+    assert not {r["barcode"].lstrip("0") for r in third} & (looked_at | {r["barcode"].lstrip("0") for r in new}) and len(third) == 215
+    without_an_amount = {r["barcode"] for r in new + third if r["note"]}
+    assert without_an_amount == {p["page"].split("-")[1] for name in [*NEW, "india3"] for p in load_pages(name) if len(p["cells"]) == len(CELLS) and not any(p["truth"].values())}
