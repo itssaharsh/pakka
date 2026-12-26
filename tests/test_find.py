@@ -50,8 +50,8 @@ def test_page_needs_nothing_from_outside():
 
         def handle_starttag(self, tag, attrs):
             self.tags.add(tag)
-            self.used += [v for k, v in attrs if k == "src" or k == "href" and v.startswith("img/")]
+            self.used += [v for k, v in attrs if k == "src" or k == "href" and (tag == "link" or v.startswith("img/"))]  # a link may only point at a file of the page itself
     page = Links()
     page.feed((ROOT / "docs/index.html").read_text())
-    assert not page.tags & {"script", "link", "iframe"}
+    assert not page.tags & {"script", "iframe"}
     assert page.used and all((ROOT / "docs" / u).exists() for u in page.used)
