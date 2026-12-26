@@ -248,7 +248,8 @@ def three(truths):
     return figure, "".join(slips), Counter(a["status"] for a in out.values())
 
 
-TESTS = ("india2",)  # the fresh sets of new Indian packets behind the proof: the page adds them up, so a second set is one more name here
+TESTS = ("india2", "india3")  # the fresh tests on new Indian packets behind the proof, in their order: the page shows each and adds them up
+ORDER = ("First", "Second", "Third")
 
 
 def pad(whole):
@@ -260,8 +261,8 @@ def pad(whole):
 
 
 def waffle(m):
-    """One dash for every number, the wrong ones last."""
-    return f'<div class="waffle" aria-hidden="true">{"<b></b>" * (m["accepted"] - m["wrong_accept"])}{"<b class=x></b>" * m["wrong_accept"]}</div>'
+    """One dash for every number, the wrong ones first."""
+    return f'<div class="waffle" aria-hidden="true">{"<b class=x></b>" * m["wrong_accept"]}{"<b></b>" * (m["accepted"] - m["wrong_accept"])}</div>'
 
 
 def pct(x):
@@ -275,7 +276,10 @@ def results():
         lo, hi = m["wrong_among_accepted_range"]
         right = f'<b>{pct(1 - m["wrong_among_accepted"])}</b> ({100 - 100 * hi:.1f} to {100 - 100 * lo:.1f})' if m["silent"] else f'<b>{m["accepted"]} of {m["accepted"]}</b>'
         return f'<tr><th>{name}</th><td>{right}</td><td>{pct(m["accepted_share"])}</td><td>{pct(m["sent_to_person"])}</td></tr>'
-    two = "".join(line(name, r[s][who]) for s, name, who in (("new2", "108 new packets", "Pakka, version 2"), *((s, f"{len(load_pages(s))} new Indian packets", "Pakka, version 2") for s in TESTS), ("bench_test", "Benchmark, 43 label pages, version 1", "Pakka (ours)"), ("receipts", "CORD v2, 100 receipts, version 1", "Pakka (ours)")))
+    sizes = [len(load_pages(s)) for s in TESTS]
+    fresh = [(s, f"{ORDER[i]} test, {sizes[i]} new Indian packets" if len(TESTS) > 1 else f"{sizes[i]} new Indian packets", "Pakka, version 2") for i, s in enumerate(TESTS)]
+    fresh += [("+".join(TESTS), f"Both tests, {sum(sizes)} new Indian packets", "Pakka, version 2")] * (len(TESTS) > 1)
+    two = "".join(line(name, r[s][who]) for s, name, who in (("new2", "108 new packets", "Pakka, version 2"), *fresh, ("bench_test", "Benchmark, 43 label pages, version 1", "Pakka (ours)"), ("receipts", "CORD v2, 100 receipts, version 1", "Pakka (ours)")))
     kinds = "".join(f'<tr><th>{name}</th><td>{pct(a["wrong_among_accepted"])}</td><td><b>{pct(b["wrong_among_accepted"])}</b></td><td>{pct(b["accepted_share"])}</td></tr>'
                     for kind, name in (("clean", "Clean"), ("blurred", "Blurred"), ("tilted", "Tilted"), ("photocopied", "Photocopied"), ("hidden_instruction", "Hidden instruction"))
                     for a, b in [(r[f"stress/{kind}"]["Patram alone, always accepted"], r[f"stress/{kind}"]["Pakka (ours)"])])
@@ -290,12 +294,15 @@ MARK = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect
 def main():
     (DOCS / "img").mkdir(parents=True, exist_ok=True)
     truths = {p["page"]: p for s in ("heldout", "india", "india2", "stress", "receipts", "bench_test") for p in load_pages(s)}
-    shutil.copy(ROOT / "results/india2.png", DOCS / "img/india2.png")
+    chart = "+".join(TESTS) + ".png"  # all fresh tests in one chart
+    shutil.copy(ROOT / "results" / chart, DOCS / "img" / chart)
+    chart_w, chart_h = Image.open(ROOT / "results" / chart).size
     r, two, kinds = results()
-    india, sets = r["india2"], [r[s] for s in TESTS]
+    both, sets = r["+".join(TESTS)], [r[s] for s in TESTS]
     alone, ours_there = ({k: sum(s[who][k] for s in sets) for k in ("accepted", "wrong_accept", "silent")} for who in ("Patram alone, always accepted", "Pakka, version 2"))  # the fresh sets together
     whole = {k: [p for s in sets for p in s["whole table wrong"][k]] for k in ("empty", "in a column that is not printed")}
-    own = india["Patram's own confidence, accepting as much as Pakka, version 2"]["wrong_numbers"]
+    assert all(both[who][k] == m[k] for who, m in (("Patram alone, always accepted", alone), ("Pakka, version 2", ours_there)) for k in m) and all(sorted(both["whole table wrong"][k]) == sorted(whole[k]) for k in whole)  # the file's own sum says the same
+    own = both["Patram's own confidence, accepting as much as Pakka, version 2"]["wrong_numbers"]
     empty, moved = len(whole["empty"]), len(whole["in a column that is not printed"])
     entries, _ = db.load()
     there = {p: x["typed"] for p, x in entries.items()}
@@ -310,11 +317,13 @@ def main():
     wrong = lambda m: m["wrong_accept"] / m["accepted"]  # the share of wrong numbers, as the dashes show it
     missed = ours_there["silent"] - ours_there["wrong_accept"]  # printed values that Pakka called "not printed"
     right = 1 - ours_there["silent"] / (ours_there["accepted"] + missed)  # the figure of the heading
-    for t in sets:  # the result files count both shares this way, so the sets can be added up
-        v = t["Pakka, version 2"]
-        assert abs(v["silent"] / (v["accepted"] + v["silent"] - v["wrong_accept"]) - v["wrong_among_accepted"]) < 1e-9
-        assert all(abs(wrong(x) - x["wrong_numbers"]) < 1e-9 for x in (v, t["Patram alone, always accepted"]))
-    each = " ".join(f'{len(load_pages(name))} packets: {t["Pakka, version 2"]["wrong_accept"]} of {t["Pakka, version 2"]["accepted"]} wrong, {pct(t["Pakka, version 2"]["wrong_numbers"])}.' for name, t in zip(TESTS, sets)) if len(sets) > 1 else ""
+    for each_test in sets + [both]:  # the result files count both shares this way
+        got = each_test["Pakka, version 2"]
+        assert abs(got["silent"] / (got["accepted"] + got["silent"] - got["wrong_accept"]) - got["wrong_among_accepted"]) < 1e-9
+        assert all(abs(wrong(x) - x["wrong_numbers"]) < 1e-9 for x in (got, each_test["Patram alone, always accepted"]))
+    each = " ".join(f'{ORDER[i]} test, {len(load_pages(name))} packets: Patram alone {a["wrong_accept"]:,} of {a["accepted"]:,} wrong ({pct(a["wrong_numbers"])}), Pakka {p["wrong_accept"]:,} of {p["accepted"]:,} ({pct(p["wrong_numbers"])}).'
+                    for i, name in enumerate(TESTS) for a, p in [(r[name]["Patram alone, always accepted"], r[name]["Pakka, version 2"])]) if len(sets) > 1 else ""
+    twice = f'The new Indian packets came in {("one", "two", "three")[len(sets) - 1]} tests: ' + ", then ".join(f'{pct(1 - r[name]["Pakka, version 2"]["wrong_among_accepted"])} on {len(load_pages(name))} packets' for name in TESTS) + "." if len(sets) > 1 else ""
     _, verdicts = db.load()
     star = verdicts[STAR]
     digits = star["printed"].split()[0].partition(".")
@@ -352,15 +361,15 @@ def main():
 <details class="more" id="packets"><summary>Show {len(cards)} more packets and receipts with every reading</summary>{"".join(cards.values())}</details></section>
 {packet_slips}
 <section id="numbers"><h2>{pct(1 - r["new2"]["Pakka, version 2"]["wrong_among_accepted"])} right on new packets, {pct(right)} on new Indian ones</h2>
-<p>That is the share of right answers among what Pakka accepts, on packets read once, after the rules and the accept line were fixed.</p>
-<div class="sheets"><div class="sheet" style="--n:{alone["accepted"]}"><h3>Patram alone</h3><p class="big">{alone["wrong_accept"]}</p><p>of its {alone["accepted"]} numbers are wrong: {pct(wrong(alone))}</p>{waffle(alone)}</div>
-<div class="sheet" style="--n:{ours_there["accepted"]}"><h3>Accepted by Pakka</h3><p class="big">{ours_there["wrong_accept"]}</p><p>of {ours_there["accepted"]} numbers are wrong: {pct(wrong(ours_there))}. The rest go to a person.</p>{waffle(ours_there)}</div></div>
-<p class="none">{packets} new Indian packets, numbers only. {each} One dash is one number, a red one is wrong. With the {missed} printed values that Pakka called “not printed” counted as wrong too, it is {ours_there["silent"]} of {ours_there["accepted"] + missed}: {pct(right)} right, the figure in the heading.</p>
+<p>That is the share of right answers among what Pakka accepts, on packets read once, after the rules and the accept line were fixed. {twice}</p>
+<div class="sheets"><div class="sheet" style="--n:{alone["accepted"]}"><h3>Patram alone</h3><p class="big">{alone["wrong_accept"]}</p><p>of its {alone["accepted"]:,} numbers are wrong: {pct(wrong(alone))}</p>{waffle(alone)}</div>
+<div class="sheet" style="--n:{ours_there["accepted"]}"><h3>Accepted by Pakka</h3><p class="big">{ours_there["wrong_accept"]}</p><p>of {ours_there["accepted"]:,} numbers are wrong: {pct(wrong(ours_there))}. The rest go to a person.</p>{waffle(ours_there)}</div></div>
+<p class="none">{packets} new Indian packets, numbers only. {each} One dash is one number, a red one is wrong. With the {missed} printed values that Pakka called “not printed” counted as wrong too, it is {ours_there["silent"]} of {ours_there["accepted"] + missed:,}: {pct(right)} right, the figure in the heading.</p>
 <details class="more"><summary>All results</summary><div class="half"><div>
 <table><tr><td>What Pakka accepts</td><td>right (95% range)</td><td>printed values accepted</td><td>sent to a person</td></tr>{two}</table>
-<p>A printed value that Pakka calls “not printed” counts as wrong here. Numbers only, on the Indian packets: {pct(1 - wrong(ours_there))} of the {ours_there["accepted"]} that Pakka accepts are right. Patram, asked alone, gives {alone["accepted"]}, and {pct(1 - wrong(alone))} are right.</p>
+<p>A printed value that Pakka calls “not printed” counts as wrong here. Numbers only, on the Indian packets: {pct(1 - wrong(ours_there))} of the {ours_there["accepted"]:,} that Pakka accepts are right. Patram, asked alone, gives {alone["accepted"]:,}, and {pct(1 - wrong(alone))} are right.</p>
 <table><tr><td>32 pages damaged by us, version 1</td><td>Patram alone, wrong or missing</td><td>Pakka, wrong among accepted</td><td>accepted</td></tr>{kinds}</table></div>
-<div><figure><img src="img/india2.png" width="1280" height="736" loading="lazy" alt="Wrong among accepted numbers against share accepted, on 129 new Indian packets"><figcaption>129 new Indian packets, numbers only. If Patram's own confidence picks as many values as Pakka accepts, at best {pct(min(own.values()))} of them are wrong. With Pakka it is {pct(india["Pakka, version 2"]["wrong_numbers"])}.</figcaption></figure>
+<div><figure><img src="img/{chart}" width="{chart_w}" height="{chart_h}" loading="lazy" alt="Wrong among accepted numbers against share accepted, on {packets} new Indian packets"><figcaption>{packets} new Indian packets, numbers only. If Patram's own confidence picks as many values as Pakka accepts, at best {pct(min(own.values()))} of them are wrong. With Pakka it is {pct(wrong(ours_there))}.</figcaption></figure>
 <p class="none"><a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md">The test plan, how the right answers were made, and all results</a></p></div></div></details></section>
 <section id="finds"><h2>What it found: {n} packets with a wrong number in a public database</h2>
 <div class="star"><figure><img src="img/find-{STAR[0].split("-")[1]}.jpg" loading="lazy" alt="The packet's nutrition table, with its fibre value marked"><i style="left:{FIRST[STAR[0]][0] / 10}%;top:{FIRST[STAR[0]][1] / 10}%;width:{(FIRST[STAR[0]][2] - FIRST[STAR[0]][0]) / 10}%;height:{(FIRST[STAR[0]][3] - FIRST[STAR[0]][1]) / 10}%"></i></figure>

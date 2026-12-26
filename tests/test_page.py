@@ -17,7 +17,7 @@ def test_the_proof_draws_the_numbers_of_the_results():
     for name, who in (("Patram alone", "Patram alone, always accepted"), ("Accepted by Pakka", "Pakka, version 2")):
         accepted, wrong = (sum(s[who][k] for s in SETS) for k in ("accepted", "wrong_accept"))
         sheet = PAGE.split(f"<h3>{name}</h3>")[1].split("</div></div>")[0]
-        assert f'<p class="big">{wrong}</p>' in sheet and f' {accepted} numbers are wrong' in sheet
+        assert f'<p class="big">{wrong}</p>' in sheet and f' {accepted:,} numbers are wrong' in sheet
         assert (sheet.count("<b></b>"), sheet.count("<b class=x></b>")) == (accepted - wrong, wrong)
 
 
