@@ -1,17 +1,19 @@
-"""Write docs/index.html and its small photos from the saved answers. The page itself is plain HTML: no build step, no scripts.
+"""Write docs/index.html and its pictures from the saved answers. The page itself is plain HTML and CSS: no build step, no scripts.
 
   python scripts/build_page.py      needs the photos in data/cache/images (the build_*.py scripts fetch them)
 """
 import html, json, pathlib, shutil, urllib.request
 from collections import Counter, defaultdict
 
-from PIL import Image, ImageDraw, ImageOps
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 import check
 import database_check as db
 from pakka.data import ROOT, load_pages, parse_answers
 from pakka.decide import FROZEN, FROZEN2, decide
 from pakka.patram import photo_of
+from pakka.rules import PER_GRAM
 from pakka.score import judge
 from pakka.values import Value
 
@@ -31,10 +33,21 @@ PACKETS = [
     ("cord-final-036", 1, WHOLE, 0, "The cash read as the total", "The total is 40,000. Patram answered 100,000, the cash that was handed over. Then the change does not fit."),
     ("india-8901725135218", 2, (20, 140, 1000, 900), 0, "An empty reading goes to a person", "One of the two readings of this packet came back empty. Pakka does not call the values “not printed” then. It asks a person to look."),
 ]
-OPEN = ["india-8904004400601", "off-7613036177757-4", "off-3760056265590-3__stamped_over", "india-8901725135218"]  # with the bottle at the top: five
 # the first finds, and where the number in question stands in the photo (of 1000, after cutting)
 FIRST = {"india-89005637": (548, 466, 700, 545), "new-5420058018089": (840, 478, 925, 557), "india-8906023417745": (765, 655, 890, 752), "india-8901725192327": (648, 205, 754, 637), "new-5056517320105": (648, 150, 932, 935), "new-8000571005918": (700, 195, 810, 300)}
 PARTS = {"india-8901652140583": (170, 220, 700, 860), "new-0859945006178": (200, 130, 700, 690), "new-0041220191918": (190, 90, 860, 960), "india-8901192205100": (230, 290, 910, 450), "new-00291583": (50, 0, 760, 190), "new-4711518008995": (30, 220, 980, 540), "new-5060534671140": (120, 330, 880, 600), "new-5056517320105": (110, 480, 830, 800), "new-8420982902185": (70, 440, 960, 820)}
+# the bottle of the first screen, cut out of its photo. All places are of 1000 of the whole photo
+CUT = 762  # the photo ends here, above the maker's address
+OUTLINE = [(180, 0), (183, 42), (200, 61), (189, 85), (200, 103), (245, 119), (248, 136), (220, 158), (167, 187), (130, 218), (115, 255), (110, 311), (110, 620), (114, 800), (122, 1000),
+           (985, 1000), (975, 800), (966, 600), (970, 450), (978, 320), (988, 262), (993, 226), (973, 192), (933, 158), (907, 127), (923, 112), (930, 93), (937, 60), (935, 0)]
+ON_BOTTLE = {"heading": (168, 250, 392, 270), "energy_kcal": (873, 295, 902, 312), "carbohydrate": (871, 326, 902, 340), "sugars": (868, 352, 898, 367), "protein": (875, 407, 893, 421), "fat": (870, 434, 889, 448), "saturated_fat": (847, 460, 885, 475)}
+SHIFT, COLUMN = 165, (665, 276, 820, 486)  # Patram's "per serving": how far left of the print the page draws it, and the strip it stands on
+# the packet with an answer on every printed number
+PINK = "india-8904004400601"
+ON_PINK = {"energy_kcal|100g": (721, 110, 848, 136), "carbohydrate|100g": (735, 138, 845, 163), "sugars|100g": (755, 165, 845, 189), "fat|100g": (732, 193, 843, 217), "saturated_fat|100g": (729, 221, 842, 245), "protein|100g": (737, 346, 837, 372),
+           "fibre|100g": (737, 375, 836, 400), "sodium|100g": (718, 404, 834, 431), "energy_kj|100g": (649, 718, 757, 745), "energy_kj|serving": (413, 688, 515, 713), "protein|serving": (420, 718, 504, 746), "fat|serving": (414, 744, 506, 771),
+           "saturated_fat|serving": (415, 772, 499, 798), "carbohydrate|serving": (411, 797, 504, 824), "sugars|serving": (418, 822, 499, 850), "sodium|serving": (398, 844, 518, 874)}
+STAR = ("india-89005637", "fibre|100g")  # the find the page shows large
 STATUS = {"accept": "accept", "review": "send for review", "abstain": "abstain"}
 
 
@@ -127,7 +140,8 @@ def finds():
         if not source.exists():
             with urllib.request.urlopen(urllib.request.Request(entries[page]["photo"], headers={"User-Agent": "nutrition-label-research/1.0"}), timeout=60) as r:
                 source.write_bytes(r.read())
-        code, name = page.split("-")[1], entries[page]["name"] or "A packet with no name"
+        code = page.split("-")[1]
+        name = f"Packet {code}"  # the database's own name is a product's name, and the page names no product
         rows = "".join(f'<tr><th>{e(label(c))}</th><td class="typed">{float(v["typed"]):g} {e(v["unit"])}</td><td><b>{e(v["printed"])}</b></td></tr>' for c, v in cells)
         why = "; ".join(dict.fromkeys(v["why"] for _, v in cells))
         cards[page] = (f'<article class="find">{small(source, "find-" + code, PARTS.get(page, WHOLE), most=560, mark=FIRST.get(page)).format(e("Nutrition table of " + name))}<h3>{e(name)}</h3>'
@@ -137,17 +151,112 @@ def finds():
     return [cards[p] for p in first], [c for p, c in cards.items() if p not in first], sum(map(len, by.values())), sum(bool(entries[p]["flagged"]) for p in by), entries_on
 
 
-def bottle(truths):
-    """The packet at the top: what Patram said about it, and what Pakka makes of that."""
+def sure(p):
+    return "at least 99.9%" if p >= 0.999 else f"{int(1000 * p) / 10:g}%"  # rounded down, or it would say 100%
+
+
+def crop(image, box):
+    """A piece of a photo as a CSS background. image: (address, width, height); box: (x, y, w, h) as shares of the picture. Some of what stands around it is shown too."""
+    x, y, w, h = box
+    w2, h2 = min(1, w * 2.4), min(1, h * 1.9)
+    x, y = min(max(0, x - (w2 - w) / 2), 1 - w2), min(max(0, y - (h2 - h) / 2), 1 - h2)
+    return (f'<span class="crop" style="aspect-ratio:{w2 * image[1]:.0f}/{h2 * image[2]:.0f};background:url({image[0]}) {100 * x / max(1e-9, 1 - w2):.1f}% {100 * y / max(1e-9, 1 - h2):.1f}%/{100 / w2:.0f}% {100 / h2:.0f}%"></span>')
+
+
+def slip(ident, cell, a, printed, piece=""):
+    """The paper that comes up when a number is touched: what the packet prints, every reading Patram gave, and Pakka's answer."""
+    read = "".join(f'<li><span>{e(which)}</span> <b>{e(value.replace(" money", ""))}</b> <span>{"" if value == "unclear" else sure(p) + " sure"}</span></li>' for which, value, p in a["readings"])
+    why = "use it" if a["status"] == "accept" else e(a["reason"])
+    return (f'<div popover id="{ident}" class="slip"><h3>{e(label(cell))}</h3>{piece}<p>On the packet: <b>{e(printed)}</b></p>'
+            f'<p>Patram read:</p><ul>{read or "<li>nothing</li>"}</ul><p class="{a["status"]}"><i>{STATUS[a["status"]]}</i> {why}</p>'
+            f'<button popovertarget="{ident}" popovertargetaction="hide">Close</button></div>')
+
+
+def hero(truths):
+    """The first screen: the bottle cut out of its photo, Patram's six numbers as a blue copy of the print, one column over, and Pakka's answer."""
     answers, form = check.saved(BOTTLE)
     out, first = check.check(answers, form), parse_answers(answers, form)["first"]
     rows = [(c, r) for c, r in first.items() if r["value"]]
     right = truths[BOTTLE]["truth"]
     assert all(c.endswith("|serving") and out[c]["status"] == "review" and right[c.replace("serving", "100g")] == r["value"] and r["probability"] >= 0.999 for c, r in rows) and len(rows) == 6
-    body = "".join(f'<tr><th>{e(label(c))}</th><td>{e(r["value"])}</td><td>{int(1000 * r["probability"]) / 10}%</td></tr>' for c, r in rows)  # rounded down, or it would say 100%
-    photo = small(photo_of(BOTTLE), BOTTLE, (130, 205, 1000, 610), mark=(28, 100, 314, 170)).format("A bottle whose nutrition table says PER 100 ML")
-    return (f'<article class="review" id="{BOTTLE}"><figure>{photo}</figure><table><tr><td>Patram put it under</td><td>it read</td><td>sure, at least</td></tr>{body}</table>'
-            f'<p><i>send for review</i> {e(out[rows[0][0]]["reason"])}</p></article>')
+    read = {c.partition("|")[0]: Value(*r["value"]) for c, r in rows}
+    assert set(read) == set(ON_BOTTLE) - {"heading"}
+    parts = [(k, read[n].number) for n, k in PER_GRAM.items()]
+    assert sum(k * v for k, v in parts) == read["energy_kcal"].number  # the sum the page writes out
+    sums = " + ".join(f"{k} × {v:g}" for k, v in parts) + f" = {read['energy_kcal'].number:g}"
+
+    im = ImageOps.exif_transpose(Image.open(photo_of(BOTTLE))).convert("RGB")
+    im = im.resize((1100, round(im.height * 1100 / im.width)), Image.LANCZOS)
+    w, tall, h = im.width, im.height, im.height * CUT // 1000
+    shape = Image.new("L", im.size, 0)
+    ImageDraw.Draw(shape).polygon([(x * w / 1000, y * tall / 1000) for x, y in OUTLINE], fill=255)
+    cut = im.copy()
+    cut.putalpha(shape.filter(ImageFilter.GaussianBlur(1.6)))
+    cut.crop((0, 0, w, h)).save(DOCS / "img/bottle.webp", quality=82, method=6)
+    grey = np.asarray(im.convert("L"), float)
+
+    def place(name, pad=4):
+        """(x, y, w, h) on the cut-out, as shares of it."""
+        x0, y0, x1, y1 = ON_BOTTLE[name]
+        x0, y0, x1, y1 = round(x0 * w / 1000) - pad, round(y0 * tall / 1000) - pad, round(x1 * w / 1000) + pad, round(y1 * tall / 1000) + pad
+        return (x0, y0, x1, y1), (x0 / w, y0 / h, (x1 - x0) / w, (y1 - y0) / h)
+    (cx, cy, cw, ch), shift = (COLUMN[0] / 1000, COLUMN[1] / 1000 * tall / h, (COLUMN[2] - COLUMN[0]) / 1000, (COLUMN[3] - COLUMN[1]) / 1000 * tall / h), SHIFT / 1000
+    numbers, slips = [], []
+    for i, (c, r) in enumerate(rows):
+        n = c.partition("|")[0]
+        (x0, y0, x1, y1), (fx, fy, fw, fh) = place(n)
+        part = grey[y0:y1, x0:x1]
+        paper, ink = np.percentile(part, 92), np.percentile(part, 3)
+        rgba = np.full((*part.shape, 4), 255, np.uint8)  # white, and as dense as the print is dark: the page colours it through a mask
+        rgba[..., 3] = (np.clip((paper - 14 - part) / max(1, paper - 24 - ink), 0, 1) * 255).astype(np.uint8)
+        Image.fromarray(rgba, "RGBA").save(DOCS / "img" / f"ink-{n}.png", optimize=True)
+        numbers.append(f'<button class="n" style="left:{100 * (fx - shift - cx) / cw:.1f}%;top:{100 * (fy - cy) / ch:.1f}%;width:{100 * fw / cw:.1f}%;height:{100 * fh / ch:.1f}%;--from:{100 * shift / fw:.0f}%;--i:{i}" popovertarget="b-{n}" '
+                       f'aria-label="{e(read[n])}, put under per serving: what Patram read"><i style="-webkit-mask-image:url(img/ink-{n}.png);mask-image:url(img/ink-{n}.png)"></i></button>')
+        slips.append(slip(f"b-{n}", c, out[c], f'{said(right[c.replace("serving", "100g")])}, per 100 ml', crop(("img/bottle.webp", w, h), (fx, fy, fw, fh))))
+    _, (hx, hy, hw, hh) = place("heading", 2)
+    figure = (f'<figure class="bottle" style="--ar:{w}/{h}"><img src="img/bottle.webp" width="{w}" height="{h}" fetchpriority="high" alt="A bottle whose nutrition table says PER 100 ML">'
+              f'<span class="hl" style="left:{100 * hx:.1f}%;top:{100 * hy:.1f}%;width:{100 * hw:.1f}%;height:{100 * hh:.1f}%"></span>'
+              f'<div class="col" style="left:{100 * cx:.1f}%;top:{100 * cy:.1f}%;width:{100 * cw:.1f}%;height:{100 * ch:.1f}%"><b>per serving</b>{"".join(numbers)}'
+              f'<p class="tag"><b>send for review</b> {e(out[rows[0][0]]["reason"])}</p></div></figure>')
+    return figure, "".join(slips), sums
+
+
+def three(truths):
+    """One packet with Pakka's answer on every printed number. Touch one, and its slip comes up."""
+    answers, form = check.saved(PINK)
+    out, truth, part = check.check(answers, form), truths[PINK]["truth"], PACKETS[0][2]
+    assert PACKETS[0][0] == PINK and all((c in ON_PINK) == bool(truth[c]) for c in out)  # a mark on every printed number, and nowhere else
+    im = ImageOps.exif_transpose(Image.open(photo_of(PINK))).convert("RGB")
+    im = im.crop((part[0] * im.width // 1000, part[1] * im.height // 1000, part[2] * im.width // 1000, part[3] * im.height // 1000))
+    im.thumbnail((1100, 1100), Image.LANCZOS)
+    im.save(DOCS / "img" / f"{PINK}-large.jpg", quality=76, optimize=True)
+    marks, chips, slips = [], [], []
+    for c, a in out.items():
+        ident, piece = "p-" + c.replace("|", "-"), ""
+        if c in ON_PINK:
+            x0, y0, x1, y1 = ON_PINK[c]
+            box = ((x0 - 4 - part[0]) / (part[2] - part[0]), (y0 - 3 - part[1]) / (part[3] - part[1]), (x1 - x0 + 8) / (part[2] - part[0]), (y1 - y0 + 6) / (part[3] - part[1]))
+            marks.append(f'<button class="m {a["status"]}" style="left:{100 * box[0]:.1f}%;top:{100 * box[1]:.1f}%;width:{100 * box[2]:.1f}%;height:{100 * box[3]:.1f}%" popovertarget="{ident}" data-s="{a["status"]}" aria-label="{e(label(c))}: {STATUS[a["status"]]}"></button>')
+            piece = crop((f"img/{PINK}-large.jpg", im.width, im.height), box)
+        else:
+            chips.append(f'<button class="chip {a["status"]}" popovertarget="{ident}">{e(label(c))}</button>')
+        slips.append(slip(ident, c, a, said(truth[c]) if truth[c] else "not printed", piece))
+    figure = (f'<figure class="packet"><div><img src="img/{PINK}-large.jpg" width="{im.width}" height="{im.height}" loading="lazy" alt="A packet\'s nutrition table with Pakka\'s answer marked on every printed number">{"".join(marks)}</div>'
+              f'<p class="off">Not on the packet: {"".join(chips)}</p><figcaption>Photo: {OFF}</figcaption></figure>')
+    return figure, "".join(slips), Counter(a["status"] for a in out.values())
+
+
+def pad(whole):
+    """The new Indian packets as small sheets, in the order of the test: empty where Patram returned an empty table, the column one place over where it filled a column that is not printed."""
+    pages = [p["page"] for p in load_pages("india2")]
+    kind = {**{p: "empty" for p in whole["empty"]}, **{p: "moved" for p in whole["in a column that is not printed"]}}
+    assert set(kind) <= set(pages) and len(kind) == len(whole["empty"]) + len(whole["in a column that is not printed"])
+    return len(pages), "".join(f'<i class="{kind[p]}"><u></u></i>' if p in kind else "<i><u></u></i>" for p in pages)
+
+
+def waffle(m):
+    """One dash for every number, the wrong ones last."""
+    return f'<div class="waffle" aria-hidden="true">{"<b></b>" * (m["accepted"] - m["wrong_accept"])}{"<b class=x></b>" * m["wrong_accept"]}</div>'
 
 
 def pct(x):
@@ -169,6 +278,8 @@ def results():
 
 
 STYLE = (pathlib.Path(__file__).with_name("page.css")).read_text()
+FILM = "https://youtu.be/A_n_gwAORlQ"
+MARK = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="5" y="4" width="15" height="20" fill="#fff"/><rect x="12" y="8" width="15" height="20" fill="#0141BA"/></svg>'  # a sheet and its copy, one place over
 
 
 def main():
@@ -186,39 +297,70 @@ def main():
     n = len(first) + len(rest)
     day = f"{int(day[8:])} {['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][int(day[5:7])]} {day[:4]}"
     cards = {p[0]: packet(*p, truths) for p in PACKETS}
-    folded = [c for p, c in cards.items() if p not in OPEN]
+    figure, slips, sums = hero(truths)
+    packet_figure, packet_slips, answers = three(truths)
+    packets, sheets = pad(whole)
+    assert packets == 129 and all(abs(m["wrong_numbers"] * m["accepted"] - m["wrong_accept"]) < 1e-6 for m in (alone, ours_there))  # the dashes are the numbers of the sentence under them
+    _, verdicts = db.load()
+    star = verdicts[STAR]
+    digits = star["printed"].split()[0].partition(".")
+    assert star["verdict"] == db.WRONG and f"{float(star['typed']):g}" == digits[0] + digits[2] and STAR[0] in FIRST  # the typed number is the printed one without its point
+    (DOCS / "img/icon.svg").write_text(MARK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace('<rect ', '<rect width="32" height="32" rx="6" fill="#F7D22A"/><rect ', 1))
     text = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pakka: which numbers on this packet can you use?</title>
 <meta name="description" content="BharatGen Patram 1.5 7B reads the nutrition table on a food packet. Pakka says which numbers you can use and which a person should look at.">
-<style>{STYLE}</style></head><body>
-<header><div><p class="brand">Pakka</p>
-<h1>Every number right. Every one in the wrong column.</h1>
-<p>This bottle says PER 100 ML. BharatGen Patram 1.5 7B read its six numbers right, was at least 99.9% sure of each, and put them all under “per serving”. The sums still add up. So Pakka also asks what the heading says, and sends the six to a person.</p>
-<p>The bottle is not alone. Asked plainly, Patram returns an empty table on {empty} of 129 new Indian packets, and on {moved} more it puts three or more right numbers in a column that is not printed.</p>
-<p>Pakka is for the person who types labels into a food database or a shop. Patram does all the reading. Pakka gives every number one of three answers. Of what it accepts, 99.3% is right on 108 new packets and 96.7% on the 129 Indian ones.</p>
+<meta name="theme-color" content="#F7D22A"><meta property="og:title" content="Pakka: every number right, every one in the wrong column"><meta property="og:description" content="Patram reads the packet. Pakka says which of its numbers you can use without checking.">
+<meta property="og:image" content="https://itssaharsh.github.io/pakka/img/og.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="img/icon.svg">
+<style>{STYLE}</style></head><body id="top">
+<header class="hero"><a class="logo" href="#top">{MARK}Pakka</a>
+<nav><a href="#numbers">Results</a> <a href="#finds">What it found</a> <a href="https://github.com/itssaharsh/pakka">Code</a> <a href="{FILM}">Film</a></nav>
+<h1><span>Every number right.</span> <span>Every one in the wrong column.</span></h1>
+<div class="stage">{figure}</div>
+<div class="said"><p>This bottle says PER 100 ML. BharatGen Patram 1.5 7B read its six numbers right, was at least 99.9% sure of each, and put them all under “per serving”. Pakka asks what the heading says, and sends the six to a person.</p>
+<button class="go" popovertarget="b-energy_kcal">Touch a number</button></div></header>
+{slips}
+<section class="alone"><div><p class="sum">{sums}</p><h2>The sums still add up. So nothing warns you.</h2>
+<p>A gram of fat gives 9 kcal, a gram of carbohydrate or protein 4. The six numbers fit each other, in the wrong column as well as in the right one.</p>
+<p>The bottle is not alone. Asked plainly, Patram returns an empty table on {empty} of {packets} new Indian packets, and on {moved} more it puts three or more right numbers in a column that is not printed.</p>
+<ul class="key"><li><i class="empty"></i> {empty} empty tables</li><li><i class="moved"><u></u></i> {moved} in a column that is not printed</li></ul></div>
+<div class="pad" role="img" aria-label="{packets} packets: {empty} read as an empty table, {moved} read into a column that is not printed">{sheets}</div></section>
+<section class="three"><div><h2>Pakka gives every number one of three answers</h2>
+<p>Pakka is for the person who types labels into a food database or a shop. Patram does all the reading.</p>
 <ul class="key"><li class="accept"><i>accept</i> use it</li><li class="review"><i>send for review</i> a person should look, and here is why</li><li class="abstain"><i>abstain</i> not printed, or cannot be read</li></ul>
-</div>{bottle(truths)}
-<nav><a href="#numbers">Results</a> <a href="#packets">More packets</a> <a href="#finds">What it found</a> <a href="https://github.com/itssaharsh/pakka">Code</a></nav></header>
+<p><b>Touch a number on this packet.</b> {e(PACKETS[0][5])}</p>
+<p>Here Pakka accepts {answers["accept"]} values, sends {answers["review"]} to a person and finds {answers["abstain"]} not printed.</p>
+<ol class="how"><li>Ask Patram for the table twice, the second time from the last row up.</li><li>Let the packet check itself: calories follow from fat, carbohydrate and protein, and a part is not more than its whole.</li>
+<li>If a sum fails or the two readings differ, cut that part out, enlarge it, and read again.</li><li>Ask what each column is for. This catches right numbers in the wrong column.</li></ol></div>
+{packet_figure}</section>
+{packet_slips}
 <section id="numbers"><h2>99.3% right on new packets, 96.7% on new Indian ones</h2>
 <p>That is the share of right answers among what Pakka accepts, on packets read once, after the rules and the accept line were fixed.</p>
-<div class="half"><div>
+<div class="sheets"><div class="sheet" style="--n:{alone["accepted"]}"><h3>Patram alone</h3><p class="big">{alone["wrong_accept"]}</p><p>of its {alone["accepted"]} numbers are wrong: {pct(alone["wrong_numbers"])}</p>{waffle(alone)}</div>
+<div class="sheet" style="--n:{ours_there["accepted"]}"><h3>Accepted by Pakka</h3><p class="big">{ours_there["wrong_accept"]}</p><p>of {ours_there["accepted"]} numbers are wrong: {pct(ours_there["wrong_numbers"])}. The rest go to a person.</p>{waffle(ours_there)}</div></div>
+<p class="none">{packets} new Indian packets, numbers only. One dash is one number, a red one is wrong.</p>
+<details class="more"><summary>All results</summary><div class="half"><div>
 <table><tr><td>What Pakka accepts</td><td>right (95% range)</td><td>printed values accepted</td><td>sent to a person</td></tr>{two}</table>
 <p>A printed value that Pakka calls “not printed” counts as wrong here. Numbers only, on the Indian packets: {pct(1 - ours_there["wrong_numbers"])} of the {ours_there["accepted"]} that Pakka accepts are right. Patram, asked alone, gives {alone["accepted"]}, and {pct(1 - alone["wrong_numbers"])} are right.</p>
 <table><tr><td>32 pages damaged by us, version 1</td><td>Patram alone, wrong or missing</td><td>Pakka, wrong among accepted</td><td>accepted</td></tr>{kinds}</table></div>
-<div><figure><img src="img/india2.png" width="1280" height="736" alt="Wrong among accepted numbers against share accepted, on 129 new Indian packets"><figcaption>129 new Indian packets, numbers only. If Patram's own confidence picks as many values as Pakka accepts, at best {pct(min(own.values()))} of them are wrong. With Pakka it is {pct(ours_there["wrong_numbers"])}.</figcaption></figure>
-<p class="none"><a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md">The test plan, how the right answers were made, and all results</a></p></div></div></section>
-<section id="packets"><h2>Four more packets, as Patram read them</h2>
-<p>Saved answers, not a live run. When a value goes to a person, every reading Patram gave is shown.</p>
-{"".join(cards[p] for p in OPEN)}
-<details class="more"><summary>Show {len(folded)} more packets and receipts</summary>{"".join(folded)}</details></section>
+<div><figure><img src="img/india2.png" width="1280" height="736" loading="lazy" alt="Wrong among accepted numbers against share accepted, on 129 new Indian packets"><figcaption>129 new Indian packets, numbers only. If Patram's own confidence picks as many values as Pakka accepts, at best {pct(min(own.values()))} of them are wrong. With Pakka it is {pct(ours_there["wrong_numbers"])}.</figcaption></figure>
+<p class="none"><a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md">The test plan, how the right answers were made, and all results</a></p></div></div></details></section>
 <section id="finds"><h2>What it found: {n} packets with a wrong number in a public database</h2>
+<div class="star"><img src="img/find-{STAR[0].split("-")[1]}.jpg" loading="lazy" alt="The packet's nutrition table, with its fibre value marked">
+<p class="point" aria-hidden="true">{digits[0]}<span>.</span>{digits[2]}</p>
+<p class="say"><b>{e(star["printed"])} of fibre, typed as <s>{float(star["typed"]):g} {e(star["unit"])}</s>.</b> The point is on the packet and was lost on the way into the database.</p></div>
 <p>We compared the numbers Pakka accepts with what volunteers had typed on Open Food Facts for the same barcodes ({day}). On {n} of the {k["packets_compared"]} packets that have typed numbers, the packet in the database's own photo prints another one: {values} values. On {n - warned} of the {n} the site's own checks had no warning.</p>
 <table class="alarms"><tr><td></td><td>numbers compared</td><td>differ from the database</td><td>because the reader misread the packet</td></tr><tr><th>Patram alone</th><td>{m["compared"]:,}</td><td>{len(theirs)}</td><td>at least {m["misread"]}</td></tr><tr><th>Pakka</th><td>{k["compared"]:,}</td><td>{len(ours)}</td><td><b>{k["misread"]}</b></td></tr></table>
 <p class="none">The typed entry is wrong, not the packet and not its maker. We changed nothing on the site. AI agents read each value in the photo twice, without seeing the typed number: <a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md#the-comparison-with-the-public-database">how we compared</a>.</p>
 <div class="grid">{"".join(first)}</div>
-<details><summary>Show the other {len(rest)}</summary><div class="grid">{"".join(rest)}</div></details></section>
-<footer><p>Photos of packets: Open Food Facts contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>, cropped and made smaller. Its database: <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Receipts: CORD v2, CC BY 4.0. Patram 1.5 7B: BharatGen Technology Foundation, Apache 2.0. BharatGen did not make or check Pakka.</p></footer>
+<details class="more"><summary>Show the other {len(rest)}</summary><div class="grid">{"".join(rest)}</div></details></section>
+<section id="packets"><h2>More packets, as Patram read them</h2>
+<p>Saved answers, not a live run. When a value goes to a person, every reading Patram gave is shown.</p>
+<details class="more"><summary>Show {len(cards)} packets and receipts with every reading</summary>{"".join(cards.values())}</details></section>
+<footer><p class="big">Pakka is Hindi for: sure.</p>
+<p>The code and every answer Patram gave are public. One script repeats every test result from the saved answers: <code>python evaluate.py</code></p>
+<nav><a href="https://github.com/itssaharsh/pakka">Code</a> <a href="https://github.com/itssaharsh/pakka/blob/main/WRITEUP.md">Write-up</a> <a href="{FILM}">Film, 1:54</a> <a href="https://github.com/itssaharsh/pakka/blob/main/EVALUATION.md">Test plan and all results</a></nav>
+<p class="none">Photos of packets: Open Food Facts contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>, cropped, cut out and made smaller. Its database: <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Receipts: CORD v2, CC BY 4.0. Patram 1.5 7B: BharatGen Technology Foundation, Apache 2.0. BharatGen did not make or check Pakka. Type: Newsreader and Saira, SIL Open Font License.</p></footer>
 </body></html>
 """
     (DOCS / "index.html").write_text(text)
