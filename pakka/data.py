@@ -8,7 +8,7 @@ from pakka.values import Value, parse
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CALLS = ["plain", "first", "second"]  # plain: no way out offered. first and second: two ways of asking, "unclear" allowed.
 FINAL = {"heldout": "Test packets, never used for tuning", "bench_test": "Public benchmark packets", "india": "Indian packets", "stress": "Stress set", "receipts": "Receipts"}  # closed until the line is frozen
-NEW = {"india2": "New Indian packets", "new2": "Other new packets"}  # the test of version 2, closed until its line is frozen
+NEW = {"india2": "New Indian packets", "new2": "Other new packets", "india3": "Newest Indian packets"}  # the two tests of version 2, closed until its line is frozen
 
 
 def form_of(name):

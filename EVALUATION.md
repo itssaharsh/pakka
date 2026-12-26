@@ -260,7 +260,7 @@ Run once, 24 December 2026, 4:10 to 5:01 AM in India. Patram's raw answers were 
 - **The labels, looked at again.** Three AI agents (Claude Sonnet), who saw only photos and value names, read 765 values: all 665 where Patram or Pakka differed from the label, and 100 random ones where they agreed. They gave the label's answer on 662 and on 100. The other 3 are too blurred to be sure and are no longer scored. After that, wrong among accepted is the same on both sets: 3.3% and 0.7%. No person has checked these labels.
 - After the run we changed only how `evaluate.py` names its tables.
 
-There is no version 3. The numbers of version 1 at the top stay the result of the entry; these stand next to them.
+There is no version 3. The numbers of version 1 at the top stay the result of the entry; these stand next to them. (27 December: version 2 had [a second test on Indian packets](#version-2-the-second-test-on-indian-packets).)
 
 ## Added when all results were known, 24 December 2026
 
@@ -386,3 +386,55 @@ They took 2 to 19 seconds each. A second run gave the same statuses and values.
 **The wrong total was our mistake.** Cash minus total must be the change, and Pakka allowed a gap of 100 there, because Indonesian receipts round to the hundred. On a receipt in euros that lets nearly anything pass: 50.00 minus 19.38 is 30.62, not 30.02. Now a gap is allowed only where the total itself is round: up to 100, and at most 0.5%, for round totals from 10,000 up, half a unit for other whole totals, and 0.03 for a total with cents. The bill got the same rule for paise. We changed this after we had seen the error, so the receipt no longer tests anything. Asked again on the same card, total, cash and change went to a person. The last part, for totals with cents, was written when the card was gone; it can only send more to a person.
 
 On the 200 saved receipts no status, no value and no reason changed. Three trust scores fell a little, one of them on the final set, so the curve in `results/receipts.png` moved slightly. All printed results are the same.
+
+## Version 2, the second test on Indian packets
+
+Run once, 27 December 2026, 2:00 to 2:52 AM in India. Version 2 is the one frozen on 24 December in `1a01ddb`. No question, rule, weight or line of it has changed since.
+
+**On 194 more Indian packets 97.3% of what version 2 accepts is right, and it accepts 59.7% of the printed values. In the first test it was 96.7% and 51.9%. Over both, 323 packets, 2.9% is wrong (95% range 1.3 to 4.8), so the 1% we aim for is not reached there.**
+
+| | First test, 129 | Second test, 194 | Both, 323 |
+|---|---|---|---|
+| Printed values | 1,020 | 1,559 | 2,579 |
+| **Version 2, wrong among accepted** | **3.3%**, 18 of 544 (0.6 to 7.6) | **2.7%**, 26 of 951 (1.2 to 4.7) | **2.9%**, 44 of 1,495 (1.3 to 4.8) |
+| Printed values accepted | 51.9% | 59.7% | 56.6% |
+| Sent to a person | 70.8% | 64.1% | 66.9% |
+| Version 1, wrong among accepted | 14.5%, 62.7% accepted | 13.0%, 68.1% accepted | 13.6%, 66.0% accepted |
+| Version 1, as strict as version 2 | 13.4% | 11.3% | 12.1% |
+| Two ways of asking agree | 28.5%, 68.7% accepted | 25.2%, 75.8% accepted | 26.5%, 73.0% accepted |
+| Patram alone | 39.8%, 74.4% accepted | 33.8%, 80.6% accepted | 36.2%, 78.1% accepted |
+| *Numbers only:* version 2 | 2.6%, 14 of 540 | 1.8%, 17 of 942 | 2.1%, 31 of 1,482 |
+| Patram's own confidence at the same share, plain question | 12.9% | 11.7% | 12.0% |
+| The same, our first question | 12.6% | 13.2% | 13.5% |
+| Patram alone | 22.9%, 214 of 933 | 20.5%, 311 of 1,514 | 21.5%, 525 of 2,447 |
+| Version 2 without the headings question (done afterwards) | 15.8%, 58.9% accepted | 13.6%, 66.1% accepted | |
+
+**The plan.** It was written and committed on a side branch at 0:42 AM, before anybody had looked at one of these photos and before a graphics card was switched on. It was the plan for a third version, to be printed next to version 2 on the same answers, whatever came out:
+
+- *The pages:* the next 215 Indian packets in the same order (hash of the barcode, same part of the public dump), after the 316 looked at before. Every usable packet is kept, and read once.
+- *The right answers:* made as in the first test and committed before Patram reads one of these pages.
+- *What is measured:* wrong among accepted with its 95% range, accepted share, and share sent to a person, for Patram alone, the simple rules and the versions.
+- *Afterwards* AI agents who see only photos and value names read every value again where a version let an error through, and 100 random ones where it did not. Numbers before and after are both given.
+
+A third version, with two changed sums, was tried on the same answers and not taken, because it was not better: 28 of 971 accepted were wrong, against 26 of 951.
+
+**The order of the commits.** The rules and the accept line on 24 December (`1a01ddb`). The plan at 0:42 AM. The right answers at 0:53 AM (`c124e04`). Patram's raw answers at 2:52 AM (`188723d`). Then the comparison. The two commits with data were first made on the side branch and copied here unchanged, with their author times.
+
+**The right answers.**
+
+- **194 Indian packets with 1,559 values.** Of the 215 photos 21 were left out: 9 have a serving of exactly 100 g or ml, or one column that means both, 5 show no nutrition table with any of our ten nutrients, 5 are photos of a screen, 2 are too blurred. Reasons and right answers are in `data/sets/india3_picks.csv`.
+- **Two sets of AI agents** (Claude Sonnet) each read all 215 photos without seeing each other's answers or Patram's. 206 were the same in every cell; 21 cells on 9 pages differed. They disagreed on whether to use 2 pages. We (Claude Opus) looked at all of these on the photo, and at the pages the readers called doubtful. A value that could not be read for sure, or where two answers can be defended, is not scored: 42 values.
+- **Checks before the run.** 14 random pages against the photo: all values right. 1,107 of the values had also been typed in by volunteers: 997 are the same. For the eight packets where a slip of ours seemed most likely we looked at the photo, and our label was right each time.
+- **Looked at again after the run.** Three AI agents (Claude Sonnet), who saw only photos and value names, read all 26 values where version 2 let an error through, and 100 random accepted ones. They gave the label's answer on every one, so the numbers before and after are the same. In the first test every difference between Patram and the label was read again, here only the errors that got through.
+- No person has checked these labels. The author's own check covers ten right answers and 30 finds from the earlier sets.
+
+**What else the second test says.**
+
+- **What the rules cost.** On 65 of the 194 packets nothing is accepted at all, on 112 of the 323.
+- **Empty tables and wrong columns.** Asked plainly, Patram returns an empty table on 26 of the 194 packets. On 11 others it puts three or more right numbers in a column that the packet does not print. Version 2 lets an error through on one of these 37.
+- **What is still wrong.** 26 errors on 13 packets. 9 are printed values on two packets that Pakka called "not printed", six of them on one packet full of zeros. The other 17 are numbers on 11 packets. 4 of those are a sugars value where the packet prints no total sugars.
+- **Without the four packets that show no amount** the numbers of version 2 are the same to a tenth: 2.7% and 59.7%.
+- **The card** was an NVIDIA A10G with the settings of version 1. No page failed.
+- Counting both tests as one set was added when both results were known. Both sets are whole; nothing was left out.
+
+![All new Indian packets](results/india2+india3.png)
