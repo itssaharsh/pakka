@@ -1,25 +1,29 @@
 """The page: every number it draws is the one in the result files, the marks stand on the printed numbers, and it names no product."""
-import html, json, re
+import html, json, re, sys
 from collections import Counter
 
 import check
 from pakka.data import ROOT, load_pages
 from scripts import database_check as db
 
+sys.path.append(str(ROOT / "scripts"))  # build_page imports its neighbours the way a script does
+from build_page import TESTS  # noqa: E402
+
 PAGE = (ROOT / "docs/index.html").read_text()
-INDIA = json.loads((ROOT / "results/results.json").read_text())["india2"]
+SETS = [json.loads((ROOT / "results/results.json").read_text())[s] for s in TESTS]  # the page adds the fresh sets up
 
 
 def test_the_proof_draws_the_numbers_of_the_results():
-    for name, m in (("Patram alone", INDIA["Patram alone, always accepted"]), ("Accepted by Pakka", INDIA["Pakka, version 2"])):
+    for name, who in (("Patram alone", "Patram alone, always accepted"), ("Accepted by Pakka", "Pakka, version 2")):
+        accepted, wrong = (sum(s[who][k] for s in SETS) for k in ("accepted", "wrong_accept"))
         sheet = PAGE.split(f"<h3>{name}</h3>")[1].split("</div></div>")[0]
-        assert f'<p class="big">{m["wrong_accept"]}</p>' in sheet and f' {m["accepted"]} numbers are wrong' in sheet
-        assert (sheet.count("<b></b>"), sheet.count("<b class=x></b>")) == (m["accepted"] - m["wrong_accept"], m["wrong_accept"])
+        assert f'<p class="big">{wrong}</p>' in sheet and f' {accepted} numbers are wrong' in sheet
+        assert (sheet.count("<b></b>"), sheet.count("<b class=x></b>")) == (accepted - wrong, wrong)
 
 
 def test_the_small_sheets_are_the_packets_of_the_test():
-    whole, pad = INDIA["whole table wrong"], PAGE.split('<div class="pad"')[1].split("</div>")[0]
-    assert (pad.count("<i"), pad.count('class="empty"'), pad.count('class="moved"')) == (len(load_pages("india2")), len(whole["empty"]), len(whole["in a column that is not printed"]))
+    pad, count = PAGE.split('<div class="pad"')[1].split("</div>")[0], lambda k: sum(len(s["whole table wrong"][k]) for s in SETS)
+    assert (pad.count("<i"), pad.count('class="empty"'), pad.count('class="moved"')) == (sum(len(load_pages(s)) for s in TESTS), count("empty"), count("in a column that is not printed"))
 
 
 def test_every_printed_number_of_the_packet_carries_its_answer():
