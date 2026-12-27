@@ -55,7 +55,7 @@ We compared the numbers Pakka accepts with what volunteers typed on Open Food Fa
 
 ## Failures, and what we do about them
 
-- **Indian packets:** 2.9% wrong among accepted, where we aimed at 1%, and 2 in 3 fields go to a person. Next: more Indian packets to tune on.
+- **Indian packets:** 2.9% wrong among accepted, and 2 in 3 fields go to a person. Next: more Indian packets to tune on.
 - **A slip that every reading repeats:** "6,9 g" came back as 6.99 each time, and no sum covers that row. Next: a number with more decimals than the rest of its column goes to a person.
 - **Shop receipts:** no better than Patram's own confidence there, 2.3% wrong against 2.0% at an equal share. The rounding rule is tighter now and sends a person the one total that a live try got wrong (19.38 for 19.98).
 
